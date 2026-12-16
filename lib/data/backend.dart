@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import '../models/models.dart';
+
+/// A user-facing failure. [code] is a stable key translated in the UI.
+class BackendException implements Exception {
+  const BackendException(this.code, [this.detail]);
+
+  /// e.g. `invalid-credential`, `email-already-in-use`, `weak-password`.
+  final String code;
+  final String? detail;
+
+  @override
+  String toString() =>
+      'BackendException($code${detail == null ? '' : ': $detail'})';
+}
+
+/// Everything the app needs from a server. Two implementations exist:
+/// [FirebaseBackend] (production) and [DemoBackend] (in-memory, used until
+/// Firebase is configured so the app can be tried right away).
+abstract interface class Backend {
+  bool get isDemo;
+
+  // ---- Auth ----
+  Stream<AppUser?> authChanges();
+  Future<void> signIn(String email, String password);
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+    required bool asTrainer,
+    String specialty = '',
+  });
+  Future<void> resetPassword(String email);
+  Future<void> signOut();
+  Future<void> updateProfile(AppUser user);
+
+  // ---- Admin ----
+  Future<List<AppUser>> pendingTrainers();
+  Future<List<AppUser>> allTrainers();
+  Future<void> setTrainerStatus(String userId, TrainerStatus status);
+
+  // ---- Courses ----
+  Future<List<Course>> publishedCourses();
+  Future<List<Course>> coursesByTrainer(String trainerId);
+  Future<Course?> course(String id);
+  Future<String> saveCourse(Course course);
+  Future<void> deleteCourse(String id);
+
+  // ---- Lessons ----
+  Future<List<Lesson>> lessons(String courseId);
+  Future<List<Lesson>> liveLessons();
+  Future<void> saveLesson(Lesson lesson);
+  Future<void> deleteLesson(String id);
+
+  // ---- Quizzes ----
+  Future<List<Quiz>> quizzes(String courseId);
+  Future<void> saveQuiz(Quiz quiz);
+  Future<void> deleteQuiz(String id);
+
+  // ---- Enrollment & progress ----
+  Future<List<Enrollment>> myEnrollments(String userId);
+  Future<int> enrollmentCount(String courseId);
+  Future<void> enroll(String userId, String courseId);
+  Future<void> setLessonDone(
+    String userId,
+    String courseId,
+    String lessonId, {
+    required bool done,
+  });
+
+  // ---- Quiz attempts ----
+  Future<void> saveAttempt(QuizAttempt attempt);
+  Future<List<QuizAttempt>> myAttempts(String userId);
+  Future<List<QuizAttempt>> attemptsForCourse(String courseId);
+}

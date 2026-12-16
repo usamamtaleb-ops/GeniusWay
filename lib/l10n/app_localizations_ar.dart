@@ -1,0 +1,592 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appName => 'GeniusWay';
+
+  @override
+  String get tagline => 'للتدريب والتطوير';
+
+  @override
+  String get ok => 'حسنًا';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get errorGeneric => 'حدث خطأ ما. حاول مرة أخرى.';
+
+  @override
+  String get confirmDelete => 'هل تريد حذف هذا العنصر؟ لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get requiredField => 'هذا الحقل مطلوب';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get login => 'تسجيل الدخول';
+
+  @override
+  String get register => 'إنشاء حساب';
+
+  @override
+  String get email => 'البريد الإلكتروني';
+
+  @override
+  String get password => 'كلمة المرور';
+
+  @override
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  @override
+  String get resetSent => 'أرسلنا رابط إعادة تعيين كلمة المرور إلى بريدك.';
+
+  @override
+  String get noAccount => 'جديد في GeniusWay؟ أنشئ حسابًا';
+
+  @override
+  String get haveAccount => 'لديك حساب؟ سجّل الدخول';
+
+  @override
+  String get iAmTrainer => 'أريد الانضمام كمدرب';
+
+  @override
+  String get specialty => 'التخصص';
+
+  @override
+  String get trainerPendingNote =>
+      'تتم مراجعة حسابات المدربين من الإدارة قبل نشر الدورات.';
+
+  @override
+  String get demoBanner =>
+      'وضع التجربة: البيانات لا تُحفظ. جرّب student@geniusway.app أو ibrahim@geniusway.app أو usama@geniusway.app أو admin@geniusway.app بكلمة المرور 123456.';
+
+  @override
+  String get errInvalidCredential =>
+      'البريد الإلكتروني أو كلمة المرور غير صحيحة.';
+
+  @override
+  String get errEmailInUse => 'هذا البريد مسجّل مسبقًا.';
+
+  @override
+  String get errWeakPassword => 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.';
+
+  @override
+  String get errInvalidEmail => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get errNetwork => 'لا يوجد اتصال بالإنترنت.';
+
+  @override
+  String get errPermission => 'ليست لديك صلاحية لهذا الإجراء.';
+
+  @override
+  String get navExplore => 'استكشف';
+
+  @override
+  String get navMyLearning => 'تعلّمي';
+
+  @override
+  String get navLive => 'مباشر';
+
+  @override
+  String get navProfile => 'حسابي';
+
+  @override
+  String get navDashboard => 'التدريس';
+
+  @override
+  String get navAdmin => 'الإدارة';
+
+  @override
+  String get searchCourses => 'ابحث عن دورة';
+
+  @override
+  String get allCategories => 'الكل';
+
+  @override
+  String get noCourses => 'لا توجد دورات بعد.';
+
+  @override
+  String welcomeUser(String name) {
+    return 'أهلًا، $name';
+  }
+
+  @override
+  String get exploreHeadline => 'ماذا تريد أن تتعلم اليوم؟';
+
+  @override
+  String lessonsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درس',
+      many: '$count درسًا',
+      few: '$count دروس',
+      two: 'درسان',
+      one: 'درس واحد',
+      zero: 'لا توجد دروس',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String studentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متدرب',
+      many: '$count متدربًا',
+      few: '$count متدربين',
+      two: 'متدربان',
+      one: 'متدرب واحد',
+      zero: 'لا يوجد متدربون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutes(int count) {
+    return '$count دقيقة';
+  }
+
+  @override
+  String get levelBeginner => 'مبتدئ';
+
+  @override
+  String get levelIntermediate => 'متوسط';
+
+  @override
+  String get levelAdvanced => 'متقدم';
+
+  @override
+  String byTrainer(String name) {
+    return 'تقديم $name';
+  }
+
+  @override
+  String get enroll => 'التحق مجانًا';
+
+  @override
+  String get enrolled => 'ملتحق';
+
+  @override
+  String get enrolledSuccess => 'تم التحاقك بالدورة. تعلّمًا ممتعًا!';
+
+  @override
+  String get aboutCourse => 'عن الدورة';
+
+  @override
+  String get lessons => 'الدروس';
+
+  @override
+  String get quizzes => 'الاختبارات';
+
+  @override
+  String get recorded => 'مسجّل';
+
+  @override
+  String get liveSession => 'جلسة مباشرة';
+
+  @override
+  String progress(int percent) {
+    return 'أُنجز $percent%';
+  }
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String shareText(String title) {
+    return 'انضم إليّ في منصة GeniusWay: $title';
+  }
+
+  @override
+  String get enrollToAccess => 'التحق بالدورة للوصول إلى الدروس والاختبارات.';
+
+  @override
+  String get noLessons => 'لا توجد دروس بعد.';
+
+  @override
+  String get noQuizzes => 'لا توجد اختبارات بعد.';
+
+  @override
+  String get noEnrollments => 'لم تلتحق بأي دورة بعد.';
+
+  @override
+  String get browseCourses => 'تصفّح الدورات';
+
+  @override
+  String get markComplete => 'تحديد كمكتمل';
+
+  @override
+  String get completed => 'مكتمل';
+
+  @override
+  String get openVideo => 'فتح الفيديو';
+
+  @override
+  String get videoUnavailable => 'لا يوجد رابط فيديو لهذا الدرس.';
+
+  @override
+  String get joinLive => 'انضم للجلسة المباشرة';
+
+  @override
+  String get addToCalendar => 'أضف إلى تقويم Google';
+
+  @override
+  String startsAt(String date) {
+    return 'تبدأ $date';
+  }
+
+  @override
+  String get liveNow => 'مباشر الآن';
+
+  @override
+  String get liveEnded => 'انتهت';
+
+  @override
+  String get liveUpcoming => 'قادمة';
+
+  @override
+  String get copyLink => 'نسخ الرابط';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get poweredByJitsi =>
+      'غرفة فيديو مجانية عبر Jitsi Meet — تعمل من المتصفح أو تطبيق Jitsi.';
+
+  @override
+  String get startQuiz => 'ابدأ الاختبار';
+
+  @override
+  String get externalQuiz => 'اختبار خارجي';
+
+  @override
+  String get openQuizLink => 'فتح رابط الاختبار';
+
+  @override
+  String questionOf(int index, int total) {
+    return 'السؤال $index من $total';
+  }
+
+  @override
+  String get next => 'التالي';
+
+  @override
+  String get previous => 'السابق';
+
+  @override
+  String get submit => 'إرسال';
+
+  @override
+  String yourScore(int score, int total, int percent) {
+    return 'نتيجتك: $score/$total ($percent%)';
+  }
+
+  @override
+  String get passed => 'ناجح — أحسنت!';
+
+  @override
+  String get failed => 'لم تجتز الاختبار بعد. راجع الدروس وحاول مجددًا.';
+
+  @override
+  String get retake => 'إعادة الاختبار';
+
+  @override
+  String get answerAll => 'يرجى الإجابة عن جميع الأسئلة.';
+
+  @override
+  String questionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سؤال',
+      many: '$count سؤالًا',
+      few: '$count أسئلة',
+      two: 'سؤالان',
+      one: 'سؤال واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String passMarkLabel(int percent) {
+    return 'درجة النجاح: $percent%';
+  }
+
+  @override
+  String get upcomingLive => 'الجلسات المباشرة';
+
+  @override
+  String get noLiveSessions => 'لا توجد جلسات مباشرة مجدولة لدوراتك.';
+
+  @override
+  String get language => 'اللغة';
+
+  @override
+  String get systemDefault => 'لغة الجهاز';
+
+  @override
+  String get signOut => 'تسجيل الخروج';
+
+  @override
+  String get editProfile => 'تعديل الملف الشخصي';
+
+  @override
+  String get bio => 'نبذة';
+
+  @override
+  String get roleStudent => 'متدرب';
+
+  @override
+  String get roleTrainer => 'مدرب';
+
+  @override
+  String get roleAdmin => 'مدير المنصة';
+
+  @override
+  String get pendingApproval => 'بانتظار الموافقة';
+
+  @override
+  String get myResults => 'نتائج اختباراتي';
+
+  @override
+  String get noResults => 'لا توجد محاولات اختبار بعد.';
+
+  @override
+  String get about => 'عن GeniusWay';
+
+  @override
+  String get myCourses => 'دوراتي';
+
+  @override
+  String get newCourse => 'دورة جديدة';
+
+  @override
+  String get published => 'منشورة';
+
+  @override
+  String get draft => 'مسودة';
+
+  @override
+  String get editCourse => 'تعديل الدورة';
+
+  @override
+  String get courseTitle => 'عنوان الدورة';
+
+  @override
+  String get description => 'الوصف';
+
+  @override
+  String get category => 'التصنيف';
+
+  @override
+  String get level => 'المستوى';
+
+  @override
+  String get teachingLanguage => 'لغة التدريس';
+
+  @override
+  String get coverUrl => 'رابط صورة الغلاف (اختياري)';
+
+  @override
+  String get publishCourse => 'نشر (ظاهرة للمتدربين)';
+
+  @override
+  String get addLesson => 'إضافة درس';
+
+  @override
+  String get editLesson => 'تعديل الدرس';
+
+  @override
+  String get lessonTitle => 'عنوان الدرس';
+
+  @override
+  String get lessonType => 'نوع الدرس';
+
+  @override
+  String get videoUrl => 'رابط الفيديو';
+
+  @override
+  String get videoUrlHint =>
+      'YouTube أو Vimeo أو Google Drive أو أي رابط فيديو';
+
+  @override
+  String get durationMin => 'المدة (بالدقائق)';
+
+  @override
+  String get liveDateTime => 'التاريخ والوقت';
+
+  @override
+  String get pickDateTime => 'اختر التاريخ والوقت';
+
+  @override
+  String get meetingUrl => 'رابط الاجتماع (اختياري)';
+
+  @override
+  String get meetingUrlHint =>
+      'اتركه فارغًا لإنشاء غرفة Jitsi Meet مجانية، أو الصق رابط Zoom / Google Meet';
+
+  @override
+  String get order => 'الترتيب';
+
+  @override
+  String get addQuiz => 'إضافة اختبار';
+
+  @override
+  String get editQuiz => 'تعديل الاختبار';
+
+  @override
+  String get quizTitle => 'عنوان الاختبار';
+
+  @override
+  String get quizType => 'نوع الاختبار';
+
+  @override
+  String get internalQuiz => 'اختبار داخلي (تصحيح تلقائي)';
+
+  @override
+  String get externalLink => 'رابط خارجي';
+
+  @override
+  String get externalUrl => 'رابط الاختبار';
+
+  @override
+  String get externalUrlHint => 'Google Forms أو Microsoft Forms أو Kahoot…';
+
+  @override
+  String get passMark => 'درجة النجاح (%)';
+
+  @override
+  String get addQuestion => 'إضافة سؤال';
+
+  @override
+  String questionN(int n) {
+    return 'السؤال $n';
+  }
+
+  @override
+  String optionN(int n) {
+    return 'الخيار $n';
+  }
+
+  @override
+  String get correctAnswerHint => 'اختر الإجابة الصحيحة';
+
+  @override
+  String get addOption => 'إضافة خيار';
+
+  @override
+  String get results => 'النتائج';
+
+  @override
+  String get accountPending =>
+      'حساب المدرب بانتظار موافقة الإدارة. ستتمكن من إنشاء الدورات بعد الموافقة.';
+
+  @override
+  String get accountRejected =>
+      'لم تتم الموافقة على طلب الانضمام كمدرب. تواصل مع فريق GeniusWay للتفاصيل.';
+
+  @override
+  String get emptyTrainerCourses => 'أنشئ دورتك الأولى لتبدأ التدريس.';
+
+  @override
+  String get pendingTrainers => 'طلبات المدربين';
+
+  @override
+  String get allTrainersTitle => 'كل المدربين';
+
+  @override
+  String get approve => 'موافقة';
+
+  @override
+  String get reject => 'رفض';
+
+  @override
+  String get noPending => 'لا توجد طلبات معلّقة.';
+
+  @override
+  String get approved => 'معتمد';
+
+  @override
+  String get rejected => 'مرفوض';
+
+  @override
+  String get saveCourseFirst => 'احفظ بيانات الدورة أولًا.';
+
+  @override
+  String get catEngCad => 'الرسم والنمذجة ثلاثية الأبعاد';
+
+  @override
+  String get catEngBim => 'نمذجة معلومات البناء BIM والعمارة';
+
+  @override
+  String get catEngCivil => 'الهندسة المدنية والبنية التحتية';
+
+  @override
+  String get catEngRender => 'الإظهار المعماري';
+
+  @override
+  String get catEngStructural => 'الهندسة الإنشائية';
+
+  @override
+  String get catManagement => 'الإدارة والقيادة';
+
+  @override
+  String get catHumanDev => 'التنمية البشرية';
+
+  @override
+  String get catLanguages => 'اللغات';
+
+  @override
+  String get catMedical => 'العلوم الطبية والصحية';
+
+  @override
+  String get catMethodologies => 'المنهجيات والمناهج';
+
+  @override
+  String get catOther => 'أخرى';
+
+  @override
+  String get engineeringSoftware => 'البرامج الهندسية';
+
+  @override
+  String get software => 'البرنامج (اختياري)';
+
+  @override
+  String get noSoftware => 'بدون';
+
+  @override
+  String get fieldsTitle => 'مجالات التدريب';
+
+  @override
+  String get catEngAi => 'الذكاء الاصطناعي المعماري';
+}

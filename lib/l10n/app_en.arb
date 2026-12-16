@@ -1,0 +1,282 @@
+{
+  "@@locale": "en",
+  "appName": "GeniusWay",
+  "tagline": "Training & Development",
+  "ok": "OK",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "retry": "Retry",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "confirmDelete": "Delete this item? This cannot be undone.",
+  "requiredField": "This field is required",
+  "saved": "Saved",
+  "login": "Sign in",
+  "register": "Create account",
+  "email": "Email",
+  "password": "Password",
+  "fullName": "Full name",
+  "forgotPassword": "Forgot password?",
+  "resetSent": "A password reset link was sent to your email.",
+  "noAccount": "New to GeniusWay? Create an account",
+  "haveAccount": "Already have an account? Sign in",
+  "iAmTrainer": "I want to join as a trainer",
+  "specialty": "Specialty",
+  "trainerPendingNote": "Trainer accounts are reviewed by the admin before you can publish courses.",
+  "demoBanner": "Demo mode: data is not saved. Try student@geniusway.app, ibrahim@geniusway.app, usama@geniusway.app or admin@geniusway.app with password 123456.",
+  "errInvalidCredential": "Incorrect email or password.",
+  "errEmailInUse": "This email is already registered.",
+  "errWeakPassword": "Password must be at least 6 characters.",
+  "errInvalidEmail": "Enter a valid email address.",
+  "errNetwork": "No internet connection.",
+  "errPermission": "You don't have permission to do this.",
+  "navExplore": "Explore",
+  "navMyLearning": "My learning",
+  "navLive": "Live",
+  "navProfile": "Profile",
+  "navDashboard": "Teach",
+  "navAdmin": "Admin",
+  "searchCourses": "Search courses",
+  "allCategories": "All",
+  "noCourses": "No courses yet.",
+  "welcomeUser": "Welcome, {name}",
+  "@welcomeUser": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "exploreHeadline": "What do you want to learn today?",
+  "lessonsCount": "{count, plural, =0{No lessons} =1{1 lesson} other{{count} lessons}}",
+  "@lessonsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "studentsCount": "{count, plural, =0{No students} =1{1 student} other{{count} students}}",
+  "@studentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
+  "byTrainer": "By {name}",
+  "@byTrainer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "enroll": "Enroll for free",
+  "enrolled": "Enrolled",
+  "enrolledSuccess": "You are enrolled. Enjoy learning!",
+  "aboutCourse": "About this course",
+  "lessons": "Lessons",
+  "quizzes": "Quizzes",
+  "recorded": "Recorded",
+  "liveSession": "Live session",
+  "progress": "{percent}% complete",
+  "@progress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "share": "Share",
+  "shareText": "Join me on GeniusWay: {title}",
+  "@shareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "enrollToAccess": "Enroll to access lessons and quizzes.",
+  "noLessons": "No lessons yet.",
+  "noQuizzes": "No quizzes yet.",
+  "noEnrollments": "You haven't enrolled in any course yet.",
+  "browseCourses": "Browse courses",
+  "markComplete": "Mark as complete",
+  "completed": "Completed",
+  "openVideo": "Open video",
+  "videoUnavailable": "No video link for this lesson.",
+  "joinLive": "Join live session",
+  "addToCalendar": "Add to Google Calendar",
+  "startsAt": "Starts {date}",
+  "@startsAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "liveNow": "Live now",
+  "liveEnded": "Ended",
+  "liveUpcoming": "Upcoming",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied",
+  "poweredByJitsi": "Free video room powered by Jitsi Meet — works in the browser and the Jitsi app.",
+  "startQuiz": "Start quiz",
+  "externalQuiz": "External quiz",
+  "openQuizLink": "Open quiz link",
+  "questionOf": "Question {index} of {total}",
+  "@questionOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "next": "Next",
+  "previous": "Previous",
+  "submit": "Submit",
+  "yourScore": "Your score: {score}/{total} ({percent}%)",
+  "@yourScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "passed": "Passed — well done!",
+  "failed": "Not passed yet. Review the lessons and try again.",
+  "retake": "Retake",
+  "answerAll": "Please answer every question.",
+  "questionsCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@questionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passMarkLabel": "Pass mark: {percent}%",
+  "@passMarkLabel": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "upcomingLive": "Live sessions",
+  "noLiveSessions": "No live sessions scheduled for your courses.",
+  "language": "Language",
+  "systemDefault": "Device language",
+  "signOut": "Sign out",
+  "editProfile": "Edit profile",
+  "bio": "Bio",
+  "roleStudent": "Learner",
+  "roleTrainer": "Trainer",
+  "roleAdmin": "Administrator",
+  "pendingApproval": "Pending approval",
+  "myResults": "My quiz results",
+  "noResults": "No quiz attempts yet.",
+  "about": "About GeniusWay",
+  "myCourses": "My courses",
+  "newCourse": "New course",
+  "published": "Published",
+  "draft": "Draft",
+  "editCourse": "Edit course",
+  "courseTitle": "Course title",
+  "description": "Description",
+  "category": "Category",
+  "level": "Level",
+  "teachingLanguage": "Teaching language",
+  "coverUrl": "Cover image URL (optional)",
+  "publishCourse": "Publish (visible to learners)",
+  "addLesson": "Add lesson",
+  "editLesson": "Edit lesson",
+  "lessonTitle": "Lesson title",
+  "lessonType": "Lesson type",
+  "videoUrl": "Video link",
+  "videoUrlHint": "YouTube, Vimeo, Google Drive or any video link",
+  "durationMin": "Duration (minutes)",
+  "liveDateTime": "Date and time",
+  "pickDateTime": "Pick date and time",
+  "meetingUrl": "Meeting link (optional)",
+  "meetingUrlHint": "Leave empty for a free Jitsi Meet room, or paste a Zoom / Google Meet link",
+  "order": "Order",
+  "addQuiz": "Add quiz",
+  "editQuiz": "Edit quiz",
+  "quizTitle": "Quiz title",
+  "quizType": "Quiz type",
+  "internalQuiz": "Built-in quiz (auto-graded)",
+  "externalLink": "External link",
+  "externalUrl": "Quiz link",
+  "externalUrlHint": "Google Forms, Microsoft Forms, Kahoot…",
+  "passMark": "Pass mark (%)",
+  "addQuestion": "Add question",
+  "questionN": "Question {n}",
+  "@questionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "optionN": "Option {n}",
+  "@optionN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "correctAnswerHint": "Select the correct option",
+  "addOption": "Add option",
+  "results": "Results",
+  "accountPending": "Your trainer account is awaiting admin approval. You'll be able to create courses once approved.",
+  "accountRejected": "Your trainer application was not approved. Contact the GeniusWay team for details.",
+  "emptyTrainerCourses": "Create your first course to start teaching.",
+  "pendingTrainers": "Trainer applications",
+  "allTrainersTitle": "All trainers",
+  "approve": "Approve",
+  "reject": "Reject",
+  "noPending": "No pending applications.",
+  "approved": "Approved",
+  "rejected": "Rejected",
+  "saveCourseFirst": "Save the course details first.",
+  "catEngCad": "CAD & 3D modeling",
+  "catEngBim": "BIM & architecture",
+  "catEngCivil": "Civil & infrastructure",
+  "catEngRender": "Visualization & rendering",
+  "catEngStructural": "Structural engineering",
+  "catManagement": "Management & leadership",
+  "catHumanDev": "Human development",
+  "catLanguages": "Languages",
+  "catMedical": "Medical & health",
+  "catMethodologies": "Methodologies & curricula",
+  "catOther": "Other",
+  "engineeringSoftware": "Engineering software",
+  "software": "Software (optional)",
+  "noSoftware": "None",
+  "fieldsTitle": "Training fields",
+  "catEngAi": "Architectural AI"
+}
