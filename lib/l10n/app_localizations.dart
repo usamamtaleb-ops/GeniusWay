@@ -1463,16 +1463,10 @@ abstract class AppLocalizations {
   /// **'{name} payment page link (from the bank)'**
   String gatewayLinkLabel(String name);
 
-  /// No description provided for @gatewayEnable.
-  ///
-  /// In en, this message translates to:
-  /// **'Show {name} to trainees'**
-  String gatewayEnable(String name);
-
   /// No description provided for @gatewayHint.
   ///
   /// In en, this message translates to:
-  /// **'Turn on once your merchant account is open and the bank gives you the payment page link.'**
+  /// **'Leave empty to show it as \"coming soon\". Once you paste the https payment page link from your bank and save, trainees can use it.'**
   String get gatewayHint;
 
   /// No description provided for @lessonsDoneOf.
@@ -1504,6 +1498,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Certificate requirements'**
   String get courseRequirements;
+
+  /// No description provided for @filterByTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainers'**
+  String get filterByTrainer;
+
+  /// No description provided for @noRatingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get noRatingsYet;
+
+  /// No description provided for @reviewsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviewsTitle;
+
+  /// No description provided for @reviewsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} reviews'**
+  String reviewsCount(int count);
+
+  /// No description provided for @noReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet.'**
+  String get noReviews;
+
+  /// No description provided for @rateCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate this course'**
+  String get rateCourse;
+
+  /// No description provided for @editYourReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit your review'**
+  String get editYourReview;
+
+  /// No description provided for @yourComment.
+  ///
+  /// In en, this message translates to:
+  /// **'Your comment (optional)'**
+  String get yourComment;
+
+  /// No description provided for @reviewSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks, your review is saved.'**
+  String get reviewSaved;
+
+  /// No description provided for @pickStars.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 1 to 5 stars'**
+  String get pickStars;
+
+  /// No description provided for @starsOf5.
+  ///
+  /// In en, this message translates to:
+  /// **'{stars} of 5 stars'**
+  String starsOf5(int stars);
+
+  /// No description provided for @trainerProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer'**
+  String get trainerProfileTitle;
+
+  /// No description provided for @trainerCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get trainerCourses;
+
+  /// No description provided for @trainerProfilesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer profiles'**
+  String get trainerProfilesTitle;
+
+  /// No description provided for @trainerProfilesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a trainer to edit their photo and bio.'**
+  String get trainerProfilesHint;
+
+  /// No description provided for @photoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo link'**
+  String get photoUrl;
+
+  /// No description provided for @photoUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A direct link to a picture (https://…)'**
+  String get photoUrlHint;
 }
 
 class _AppLocalizationsDelegate

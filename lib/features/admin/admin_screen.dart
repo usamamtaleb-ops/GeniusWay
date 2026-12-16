@@ -42,6 +42,7 @@ class AdminScreen extends ConsumerWidget {
               ref
                 ..invalidate(pendingPaymentsProvider)
                 ..invalidate(paymentSettingsProvider)
+                ..invalidate(trainerProfilesProvider)
                 ..invalidate(allTrainersProvider);
               await ref.read(allTrainersProvider.future);
             },
@@ -54,6 +55,7 @@ class AdminScreen extends ConsumerWidget {
                       const PaymentRequestsSection(),
                       const PaymentSettingsCard(),
                       const StarterCoursesCard(),
+                      const TrainerProfilesCard(),
                       AdminHeader(l.pendingTrainers),
                       if (pending.isEmpty)
                         ListTile(title: Text(l.noPending))

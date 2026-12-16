@@ -772,13 +772,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String gatewayEnable(String name) {
-    return 'Show $name to trainees';
-  }
-
-  @override
   String get gatewayHint =>
-      'Turn on once your merchant account is open and the bank gives you the payment page link.';
+      'Leave empty to show it as \"coming soon\". Once you paste the https payment page link from your bank and save, trainees can use it.';
 
   @override
   String lessonsDoneOf(int done, int total) {
@@ -799,4 +794,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courseRequirements => 'Certificate requirements';
+
+  @override
+  String get filterByTrainer => 'Trainers';
+
+  @override
+  String get noRatingsYet => 'New';
+
+  @override
+  String get reviewsTitle => 'Reviews';
+
+  @override
+  String reviewsCount(int count) {
+    return '$count reviews';
+  }
+
+  @override
+  String get noReviews => 'No reviews yet.';
+
+  @override
+  String get rateCourse => 'Rate this course';
+
+  @override
+  String get editYourReview => 'Edit your review';
+
+  @override
+  String get yourComment => 'Your comment (optional)';
+
+  @override
+  String get reviewSaved => 'Thanks, your review is saved.';
+
+  @override
+  String get pickStars => 'Choose 1 to 5 stars';
+
+  @override
+  String starsOf5(int stars) {
+    return '$stars of 5 stars';
+  }
+
+  @override
+  String get trainerProfileTitle => 'Trainer';
+
+  @override
+  String get trainerCourses => 'Courses';
+
+  @override
+  String get trainerProfilesTitle => 'Trainer profiles';
+
+  @override
+  String get trainerProfilesHint =>
+      'Choose a trainer to edit their photo and bio.';
+
+  @override
+  String get photoUrl => 'Photo link';
+
+  @override
+  String get photoUrlHint => 'A direct link to a picture (https://…)';
 }

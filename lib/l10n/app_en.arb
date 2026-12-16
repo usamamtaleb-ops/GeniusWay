@@ -370,15 +370,7 @@
       }
     }
   },
-  "gatewayEnable": "Show {name} to trainees",
-  "@gatewayEnable": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "gatewayHint": "Turn on once your merchant account is open and the bank gives you the payment page link.",
+  "gatewayHint": "Leave empty to show it as \"coming soon\". Once you paste the https payment page link from your bank and save, trainees can use it.",
   "lessonsDoneOf": "{done} of {total} lessons",
   "@lessonsDoneOf": {
     "placeholders": {
@@ -400,5 +392,36 @@
   },
   "allLessonsDone": "All lessons done",
   "passQuizForCertificate": "Pass the course quiz to get your certificate.",
-  "courseRequirements": "Certificate requirements"
+  "courseRequirements": "Certificate requirements",
+  "filterByTrainer": "Trainers",
+  "noRatingsYet": "New",
+  "reviewsTitle": "Reviews",
+  "reviewsCount": "{count} reviews",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noReviews": "No reviews yet.",
+  "rateCourse": "Rate this course",
+  "editYourReview": "Edit your review",
+  "yourComment": "Your comment (optional)",
+  "reviewSaved": "Thanks, your review is saved.",
+  "pickStars": "Choose 1 to 5 stars",
+  "starsOf5": "{stars} of 5 stars",
+  "@starsOf5": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "trainerProfileTitle": "Trainer",
+  "trainerCourses": "Courses",
+  "trainerProfilesTitle": "Trainer profiles",
+  "trainerProfilesHint": "Choose a trainer to edit their photo and bio.",
+  "photoUrl": "Photo link",
+  "photoUrlHint": "A direct link to a picture (https://…)"
 }

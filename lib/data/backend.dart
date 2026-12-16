@@ -89,4 +89,15 @@ abstract interface class Backend {
 
   /// Admin only. Approving enrolls the trainee in the course.
   Future<void> decidePayment(PaymentRequest request, {required bool approve});
+
+  // ---- Reviews ----
+  Future<List<Review>> reviews(String courseId);
+
+  /// Saves (or replaces) the trainee's own review of a course.
+  Future<void> saveReview(Review review);
+  Future<void> deleteReview(Review review);
+
+  // ---- Trainer profiles ----
+  Future<List<TrainerProfile>> trainerProfiles();
+  Future<void> saveTrainerProfile(TrainerProfile profile);
 }

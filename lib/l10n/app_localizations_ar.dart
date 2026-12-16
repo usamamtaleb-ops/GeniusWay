@@ -779,13 +779,8 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String gatewayEnable(String name) {
-    return 'إظهار $name للمتدربين';
-  }
-
-  @override
   String get gatewayHint =>
-      'فعّله بعد فتح حساب التاجر واستلام رابط صفحة الدفع من المصرف.';
+      'اتركه فارغًا ليظهر للمتدربين \"قريبًا\". بمجرد لصق رابط صفحة الدفع (https) من المصرف والحفظ، يصير متاحًا لهم.';
 
   @override
   String lessonsDoneOf(int done, int total) {
@@ -805,4 +800,59 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get courseRequirements => 'شروط الشهادة';
+
+  @override
+  String get filterByTrainer => 'المدربون';
+
+  @override
+  String get noRatingsYet => 'جديدة';
+
+  @override
+  String get reviewsTitle => 'التقييمات';
+
+  @override
+  String reviewsCount(int count) {
+    return '$count تقييم';
+  }
+
+  @override
+  String get noReviews => 'لا توجد تقييمات بعد.';
+
+  @override
+  String get rateCourse => 'قيّم الدورة';
+
+  @override
+  String get editYourReview => 'عدّل تقييمك';
+
+  @override
+  String get yourComment => 'تعليقك (اختياري)';
+
+  @override
+  String get reviewSaved => 'شكرًا، حُفظ تقييمك.';
+
+  @override
+  String get pickStars => 'اختر من 1 إلى 5 نجوم';
+
+  @override
+  String starsOf5(int stars) {
+    return '$stars من 5 نجوم';
+  }
+
+  @override
+  String get trainerProfileTitle => 'المدرب';
+
+  @override
+  String get trainerCourses => 'الدورات';
+
+  @override
+  String get trainerProfilesTitle => 'ملفات المدربين';
+
+  @override
+  String get trainerProfilesHint => 'اختر مدربًا لتعديل صورته ونبذته.';
+
+  @override
+  String get photoUrl => 'رابط الصورة';
+
+  @override
+  String get photoUrlHint => 'رابط مباشر لصورة (https://…)';
 }

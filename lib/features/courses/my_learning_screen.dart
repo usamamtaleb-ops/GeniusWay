@@ -59,6 +59,11 @@ class _EnrolledCard extends ConsumerWidget {
     final standing = CourseProgress(
       lessons: lessons ?? const [],
       enrollment: enrollment,
+      quizzes:
+          ref.watch(quizzesProvider(enrollment.courseId)).value ?? const [],
+      attempts: (ref.watch(myAttemptsProvider).value ?? const [])
+          .where((a) => a.courseId == enrollment.courseId)
+          .toList(),
     );
     final next = standing.nextLesson;
     return CourseCard(
@@ -66,10 +71,12 @@ class _EnrolledCard extends ConsumerWidget {
       progress: standing.fraction,
       progressNote: [
         l.lessonsDoneOf(standing.done, standing.total),
-        if (next != null)
+        if (standing.certificateEarned)
+          l.certificateReady
+        else if (next != null)
           l.nextLesson(next.title)
         else if (standing.allLessonsDone)
-          l.allLessonsDone,
+          l.passQuizForCertificate,
       ].join(' · '),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(

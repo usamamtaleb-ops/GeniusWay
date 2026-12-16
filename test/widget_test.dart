@@ -6,9 +6,11 @@ import 'package:geniusway/core/utils.dart';
 import 'package:geniusway/data/backend.dart';
 import 'package:geniusway/data/demo_backend.dart';
 import 'package:geniusway/data/providers.dart';
+import 'package:geniusway/data/starter_catalog.dart';
 import 'package:geniusway/features/certificates/certificate_screen.dart';
 import 'package:geniusway/l10n/app_localizations.dart';
 import 'package:geniusway/models/models.dart';
+import 'package:geniusway/widgets/common.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,15 +77,48 @@ void main() {
       expect(mine.map((e) => e.courseId), contains(course.id));
     });
 
-    test('gateways stay off until enabled with a link', () {
-      expect(const PaymentSettings(sadadEnabled: true).sadadReady, isFalse);
+    test('a gateway opens by itself once its https link is saved', () {
+      expect(const PaymentSettings().sadadReady, isFalse);
       expect(
-        const PaymentSettings(
-          mobicashEnabled: true,
-          mobicashLink: 'https://pay.example',
-        ).mobicashReady,
+        const PaymentSettings(sadadLink: 'not a link').sadadReady,
+        isFalse,
+      );
+      expect(
+        const PaymentSettings(sadadLink: 'http://pay.example').sadadReady,
+        isFalse,
+      );
+      expect(
+        const PaymentSettings(mobicashLink: 'https://pay.example')
+            .mobicashReady,
         isTrue,
       );
+    });
+  });
+
+  group('reviews', () {
+    test('only enrolled trainees can review, one review each', () async {
+      final b = DemoBackend();
+      Review r(int stars) => Review(
+        userId: 'student1',
+        courseId: 'c4',
+        userName: 'S',
+        stars: stars,
+      );
+      await expectLater(b.saveReview(r(5)), throwsA(isA<BackendException>()));
+      await b.enroll('student1', 'c4');
+      await b.saveReview(r(5));
+      await b.saveReview(r(3));
+      final list = await b.reviews('c4');
+      expect(list.single.stars, 3);
+    });
+
+    test('summary averages the stars', () {
+      const a = Review(userId: 'a', courseId: 'c', userName: 'A', stars: 5);
+      const b = Review(userId: 'b', courseId: 'c', userName: 'B', stars: 4);
+      final s = RatingSummary.of(const [a, b]);
+      expect(s.average, 4.5);
+      expect(s.count, 2);
+      expect(RatingSummary.of(const []).count, 0);
     });
   });
 
@@ -276,6 +311,36 @@ void main() {
       expect(find.text('أسامة بن طالب'), findsOneWidget);
     });
   }
+
+  testWidgets('filters by trainer and opens the trainer page', (tester) async {
+    tester.view.physicalSize = const Size(1280, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final backend = DemoBackend();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(backend)],
+        child: const GeniusWayApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => backend.signIn('student@geniusway.app', DemoBackend.demoPassword),
+    );
+    await settle(tester);
+
+    expect(find.text('المدربون'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilterChip, ibrahimName));
+    await settle(tester);
+    Finder onCards(String text) =>
+        find.descendant(of: find.byType(CourseCard), matching: find.text(text));
+    expect(onCards(usamaName), findsNothing);
+    expect(onCards(ibrahimName), findsWidgets);
+
+    await tester.tap(find.widgetWithText(TrainerLink, ibrahimName).first);
+    await settle(tester);
+    expect(find.text('AutoCAD · Civil 3D · SketchUp'), findsOneWidget);
+  });
 }
 
 /// Lets demo-backend delays and route animations finish without waiting for

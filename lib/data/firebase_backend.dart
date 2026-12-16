@@ -31,6 +31,10 @@ class FirebaseBackend implements Backend {
       _db.collection('enrollments');
   CollectionReference<Map<String, dynamic>> get _attempts =>
       _db.collection('attempts');
+  CollectionReference<Map<String, dynamic>> get _reviews =>
+      _db.collection('reviews');
+  CollectionReference<Map<String, dynamic>> get _trainerProfiles =>
+      _db.collection('trainerProfiles');
   CollectionReference<Map<String, dynamic>> get _payments =>
       _db.collection('paymentRequests');
   DocumentReference<Map<String, dynamic>> get _paymentSettings =>
@@ -399,4 +403,38 @@ class FirebaseBackend implements Backend {
     }
     await batch.commit();
   });
+
+  // ---------------- Reviews ----------------
+
+  @override
+  Future<List<Review>> reviews(String courseId) => _guard(() async {
+    final q = await _reviews.where('courseId', isEqualTo: courseId).get();
+    return q.docs.map((d) => Review.fromMap(d.data())).toList()..sort(
+      (a, b) =>
+          (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+    );
+  });
+
+  @override
+  Future<void> saveReview(Review review) =>
+      _guard(() => _reviews.doc(review.id).set(review.toMap()));
+
+  @override
+  Future<void> deleteReview(Review review) =>
+      _guard(() => _reviews.doc(review.id).delete());
+
+  // ---------------- Trainer profiles ----------------
+
+  @override
+  Future<List<TrainerProfile>> trainerProfiles() => _guard(() async {
+    final q = await _trainerProfiles.get();
+    return q.docs.map((d) => TrainerProfile.fromMap(d.data())).toList();
+  });
+
+  @override
+  Future<void> saveTrainerProfile(TrainerProfile profile) => _guard(
+    () => _trainerProfiles
+        .doc(TrainerProfile.docId(profile.name))
+        .set(profile.toMap()),
+  );
 }

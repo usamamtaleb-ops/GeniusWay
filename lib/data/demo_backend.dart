@@ -26,6 +26,8 @@ class DemoBackend implements Backend {
   final _enrollments = <String, Enrollment>{};
   final _attempts = <String, QuizAttempt>{};
   final _payments = <String, PaymentRequest>{};
+  final _reviews = <String, Review>{};
+  final _trainerProfiles = <String, TrainerProfile>{};
   var _paymentSettings = const PaymentSettings();
 
   final _auth = StreamController<AppUser?>.broadcast();
@@ -323,6 +325,42 @@ class DemoBackend implements Backend {
         }
       });
 
+  // ---------------- Reviews ----------------
+
+  @override
+  Future<List<Review>> reviews(String courseId) => _delay(
+    () => _reviews.values.where((r) => r.courseId == courseId).toList()
+      ..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      ),
+  );
+
+  @override
+  Future<void> saveReview(Review review) => _delay(() {
+    if (!_enrollments.containsKey(
+      Enrollment.docId(review.userId, review.courseId),
+    )) {
+      throw const BackendException('permission-denied');
+    }
+    _reviews[review.id] = review;
+  });
+
+  @override
+  Future<void> deleteReview(Review review) =>
+      _delay(() => _reviews.remove(review.id));
+
+  // ---------------- Trainer profiles ----------------
+
+  @override
+  Future<List<TrainerProfile>> trainerProfiles() =>
+      _delay(() => _trainerProfiles.values.toList());
+
+  @override
+  Future<void> saveTrainerProfile(TrainerProfile profile) => _delay(
+    () => _trainerProfiles[TrainerProfile.docId(profile.name)] = profile,
+  );
+
   // ---------------- Seed data ----------------
 
   static const _ibrahim = 'ibrahim';
@@ -522,5 +560,19 @@ class DemoBackend implements Backend {
       completedLessons: const ['l1'],
       enrolledAt: now.subtract(const Duration(days: 2)),
     );
+
+    for (final p in const [
+      TrainerProfile(
+        name: ibrahimName,
+        specialty: 'AutoCAD · Civil 3D · SketchUp',
+      ),
+      TrainerProfile(
+        name: usamaName,
+        specialty: 'Revit · ArchiCAD · 3ds Max · Lumion · V-Ray · Corona',
+        bio: 'مهندس معماري ومدرب في النمذجة والإظهار المعماري.',
+      ),
+    ]) {
+      _trainerProfiles[TrainerProfile.docId(p.name)] = p;
+    }
   }
 }

@@ -134,3 +134,29 @@ final videoLessonsProvider = FutureProvider<List<(Course, Lesson)>>((
   );
   return perCourse.expand((e) => e).take(12).toList();
 });
+
+// ---------------- Reviews & trainers ----------------
+
+final reviewsProvider = FutureProvider.family<List<Review>, String>(
+  (ref, courseId) => ref.watch(backendProvider).reviews(courseId),
+);
+
+final ratingProvider = Provider.family<RatingSummary?, String>(
+  (ref, courseId) => switch (ref.watch(reviewsProvider(courseId))) {
+    AsyncData(:final value) => RatingSummary.of(value),
+    _ => null,
+  },
+);
+
+final trainerProfilesProvider = FutureProvider<List<TrainerProfile>>(
+  (ref) => ref.watch(backendProvider).trainerProfiles(),
+);
+
+/// The admin-written profile for a trainer name, or a bare one.
+final trainerProfileProvider = Provider.family<TrainerProfile, String>(
+  (ref, name) =>
+      (ref.watch(trainerProfilesProvider).value ?? const [])
+          .where((p) => p.name == name)
+          .firstOrNull ??
+      TrainerProfile(name: name),
+);

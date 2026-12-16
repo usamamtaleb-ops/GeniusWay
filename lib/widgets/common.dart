@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/categories.dart';
 import '../core/theme.dart';
 import '../core/utils.dart';
+import '../data/providers.dart';
+import '../features/trainers/trainer_profile_screen.dart';
 import '../models/models.dart';
 
 class LoadingView extends StatelessWidget {
@@ -419,19 +421,12 @@ class CourseCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.person_outline, size: 16),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            course.trainerName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        ?trailing,
+                        Expanded(child: TrainerLink(course.trainerName)),
+                        RatingBadge(courseId: course.id),
+                        if (trailing != null) ...[
+                          const SizedBox(width: 6),
+                          trailing!,
+                        ],
                       ],
                     ),
                     if (progress == null && showRegister) ...[
@@ -523,4 +518,111 @@ Future<bool> confirmDialog(BuildContext context, String message) async {
     ),
   );
   return ok ?? false;
+}
+
+/// Trainer name that opens the trainer's profile page.
+class TrainerLink extends StatelessWidget {
+  const TrainerLink(this.name, {this.style, super.key});
+
+  final String name;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return InkWell(
+      borderRadius: BorderRadius.circular(6),
+      onTap: name.isEmpty
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TrainerProfileScreen(name: name),
+              ),
+            ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.person_outline, size: 16),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    style ??
+                    t.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationStyle: TextDecorationStyle.dotted,
+                    ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Five stars, filled up to [value] (halves shown).
+class StarRow extends StatelessWidget {
+  const StarRow(this.value, {this.size = 18, super.key});
+
+  final double value;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 1; i <= 5; i++)
+          Icon(
+            value >= i
+                ? Icons.star_rounded
+                : value >= i - 0.5
+                ? Icons.star_half_rounded
+                : Icons.star_outline_rounded,
+            size: size,
+            color: Brand.star,
+          ),
+      ],
+    );
+  }
+}
+
+/// "★ 4.5 (12)" for a course, or "New" when it has no reviews yet.
+class RatingBadge extends ConsumerWidget {
+  const RatingBadge({required this.courseId, super.key});
+
+  final String courseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final r = ref.watch(ratingProvider(courseId));
+    if (r == null) return const SizedBox.shrink();
+    final t = Theme.of(context).textTheme.labelMedium;
+    if (r.count == 0) {
+      return Text(context.l10n.noRatingsYet, style: t);
+    }
+    return Semantics(
+      label: context.l10n.starsOf5(r.average.round()),
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.star_rounded, size: 16, color: Brand.star),
+            const SizedBox(width: 2),
+            Text(
+              '${r.average.toStringAsFixed(1)} (${r.count})',
+              style: t?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

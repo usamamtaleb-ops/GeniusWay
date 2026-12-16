@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../data/starter_catalog.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../trainers/trainer_profile_screen.dart';
 
 /// Section title used across the admin tab.
 class AdminHeader extends StatelessWidget {
@@ -130,8 +131,6 @@ class _PaymentSettingsCardState extends ConsumerState<PaymentSettingsCard> {
   final _transfer = TextEditingController();
   final _sadad = TextEditingController();
   final _mobicash = TextEditingController();
-  var _sadadOn = false;
-  var _mobicashOn = false;
   var _loaded = false;
   var _busy = false;
 
@@ -149,8 +148,6 @@ class _PaymentSettingsCardState extends ConsumerState<PaymentSettingsCard> {
     _transfer.text = s.transferInstructions;
     _sadad.text = s.sadadLink;
     _mobicash.text = s.mobicashLink;
-    _sadadOn = s.sadadEnabled;
-    _mobicashOn = s.mobicashEnabled;
   }
 
   Future<void> _save() async {
@@ -163,9 +160,7 @@ class _PaymentSettingsCardState extends ConsumerState<PaymentSettingsCard> {
           .savePaymentSettings(
             PaymentSettings(
               transferInstructions: _transfer.text.trim(),
-              sadadEnabled: _sadadOn,
               sadadLink: _sadad.text.trim(),
-              mobicashEnabled: _mobicashOn,
               mobicashLink: _mobicash.text.trim(),
             ),
           ),
@@ -182,28 +177,18 @@ class _PaymentSettingsCardState extends ConsumerState<PaymentSettingsCard> {
     final settings = ref.watch(paymentSettingsProvider);
     if (settings case AsyncData(:final value)) _load(value);
 
-    List<Widget> gateway(
-      String name,
-      TextEditingController link,
-      bool on,
-      ValueChanged<bool> setOn,
-    ) => [
+    List<Widget> gateway(String name, TextEditingController link) => [
       const SizedBox(height: 12),
       TextField(
         controller: link,
         keyboardType: TextInputType.url,
         decoration: InputDecoration(
           labelText: l.gatewayLinkLabel(name),
+          helperText: l.gatewayHint,
+          helperMaxLines: 3,
           hintText: 'https://',
           border: const OutlineInputBorder(),
         ),
-      ),
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        title: Text(l.gatewayEnable(name)),
-        subtitle: Text(l.gatewayHint),
-        value: on,
-        onChanged: (v) => setState(() => setOn(v)),
       ),
     ];
 
@@ -228,13 +213,8 @@ class _PaymentSettingsCardState extends ConsumerState<PaymentSettingsCard> {
                     border: const OutlineInputBorder(),
                   ),
                 ),
-                ...gateway(l.payBySadad, _sadad, _sadadOn, (v) => _sadadOn = v),
-                ...gateway(
-                  l.payByMobicash,
-                  _mobicash,
-                  _mobicashOn,
-                  (v) => _mobicashOn = v,
-                ),
+                ...gateway(l.payBySadad, _sadad),
+                ...gateway(l.payByMobicash, _mobicash),
                 const SizedBox(height: 8),
                 FilledButton.icon(
                   onPressed: _busy || !_loaded ? null : _save,
@@ -310,6 +290,152 @@ class _StarterCoursesCardState extends ConsumerState<StarterCoursesCard> {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// Photo, specialty and bio of each trainer, shown on their public page.
+class TrainerProfilesCard extends ConsumerWidget {
+  const TrainerProfilesCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final courses = ref.watch(publishedCoursesProvider).value ?? const [];
+    final profiles = ref.watch(trainerProfilesProvider).value ?? const [];
+    final names = {
+      for (final c in courses)
+        if (c.trainerName.isNotEmpty) c.trainerName,
+      for (final p in profiles) p.name,
+    }.toList()..sort();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AdminHeader(l.trainerProfilesTitle),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l.trainerProfilesHint),
+        ),
+        for (final name in names)
+          ListTile(
+            leading: TrainerAvatar(
+              profile: ref.watch(trainerProfileProvider(name)),
+            ),
+            title: Text(name),
+            subtitle: Text(
+              ref.watch(trainerProfileProvider(name)).specialty,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => _TrainerProfileDialog(
+                profile: ref.read(trainerProfileProvider(name)),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TrainerProfileDialog extends ConsumerStatefulWidget {
+  const _TrainerProfileDialog({required this.profile});
+
+  final TrainerProfile profile;
+
+  @override
+  ConsumerState<_TrainerProfileDialog> createState() =>
+      _TrainerProfileDialogState();
+}
+
+class _TrainerProfileDialogState extends ConsumerState<_TrainerProfileDialog> {
+  late final _specialty = TextEditingController(text: widget.profile.specialty);
+  late final _bio = TextEditingController(text: widget.profile.bio);
+  late final _photo = TextEditingController(text: widget.profile.photoUrl);
+  var _busy = false;
+
+  @override
+  void dispose() {
+    _specialty.dispose();
+    _bio.dispose();
+    _photo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l = context.l10n;
+    setState(() => _busy = true);
+    final ok = await runGuarded(
+      context,
+      () => ref
+          .read(backendProvider)
+          .saveTrainerProfile(
+            TrainerProfile(
+              name: widget.profile.name,
+              specialty: _specialty.text.trim(),
+              bio: _bio.text.trim(),
+              photoUrl: _photo.text.trim(),
+            ),
+          ),
+    );
+    ref.invalidate(trainerProfilesProvider);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) {
+      final messenger = ScaffoldMessenger.of(context);
+      Navigator.of(context).pop();
+      messenger.showSnackBar(SnackBar(content: Text(l.saved)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      title: Text(widget.profile.name),
+      content: SizedBox(
+        width: 460,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _photo,
+                keyboardType: TextInputType.url,
+                decoration: InputDecoration(
+                  labelText: l.photoUrl,
+                  helperText: l.photoUrlHint,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _specialty,
+                decoration: InputDecoration(labelText: l.specialty),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _bio,
+                minLines: 3,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  labelText: l.bio,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.cancel),
+        ),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l.save)),
       ],
     );
   }

@@ -108,5 +108,29 @@ service cloud.firestore {
           && request.resource.data.status == 'pending');
       allow delete: if isAdmin();
     }
+
+    // ---------------- Reviews ----------------
+    // One review per trainee and course: id "<userId>_<courseId>".
+    // Only enrolled trainees review; anyone can read; admins can delete.
+    match /reviews/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.userId == uid()
+        && id == uid() + '_' + request.resource.data.courseId
+        && exists(/databases/$(db)/documents/enrollments/$(id))
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 500;
+      allow delete: if signedIn() && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ---------------- Trainer profiles ----------------
+    // Public trainer pages, written by admins only.
+    match /trainerProfiles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }

@@ -441,37 +441,35 @@ enum PaymentStatus { pending, approved, rejected }
 class PaymentSettings {
   const PaymentSettings({
     this.transferInstructions = '',
-    this.sadadEnabled = false,
     this.sadadLink = '',
-    this.mobicashEnabled = false,
     this.mobicashLink = '',
   });
 
   factory PaymentSettings.fromMap(Map<String, dynamic> m) => PaymentSettings(
     transferInstructions: (m['transferInstructions'] as String?) ?? '',
-    sadadEnabled: (m['sadadEnabled'] as bool?) ?? false,
     sadadLink: (m['sadadLink'] as String?) ?? '',
-    mobicashEnabled: (m['mobicashEnabled'] as bool?) ?? false,
     mobicashLink: (m['mobicashLink'] as String?) ?? '',
   );
 
   /// Bank transfer details shown to trainees, written by the admin.
   final String transferInstructions;
-  final bool sadadEnabled;
 
-  /// Merchant payment page from the bank, once the academy has one.
+  /// Merchant payment page from the bank. Sadad shows as "coming soon"
+  /// until the admin saves a link here, then opens by itself.
   final String sadadLink;
-  final bool mobicashEnabled;
+
+  /// Same for MobiCash.
   final String mobicashLink;
 
-  bool get sadadReady => sadadEnabled && sadadLink.isNotEmpty;
-  bool get mobicashReady => mobicashEnabled && mobicashLink.isNotEmpty;
+  static bool _isLink(String v) =>
+      Uri.tryParse(v.trim())?.isScheme('https') ?? false;
+
+  bool get sadadReady => _isLink(sadadLink);
+  bool get mobicashReady => _isLink(mobicashLink);
 
   Map<String, dynamic> toMap() => {
     'transferInstructions': transferInstructions,
-    'sadadEnabled': sadadEnabled,
     'sadadLink': sadadLink,
-    'mobicashEnabled': mobicashEnabled,
     'mobicashLink': mobicashLink,
   };
 }
@@ -542,5 +540,105 @@ class PaymentRequest {
     'reference': reference,
     'status': status.name,
     'createdAt': createdAt ?? DateTime.now(),
+  };
+}
+
+/// A trainee's rating of a course (`reviews`). Document id is
+/// `<userId>_<courseId>`, so each trainee has one review per course.
+class Review {
+  const Review({
+    required this.userId,
+    required this.courseId,
+    required this.userName,
+    required this.stars,
+    this.comment = '',
+    this.createdAt,
+  });
+
+  factory Review.fromMap(Map<String, dynamic> m) => Review(
+    userId: (m['userId'] as String?) ?? '',
+    courseId: (m['courseId'] as String?) ?? '',
+    userName: (m['userName'] as String?) ?? '',
+    stars: ((m['stars'] as num?)?.toInt() ?? 0).clamp(1, 5),
+    comment: (m['comment'] as String?) ?? '',
+    createdAt: _date(m['createdAt']),
+  );
+
+  static String docId(String userId, String courseId) => '${userId}_$courseId';
+
+  /// Longest comment the rules accept.
+  static const maxComment = 500;
+
+  final String userId;
+  final String courseId;
+  final String userName;
+
+  /// 1 to 5.
+  final int stars;
+  final String comment;
+  final DateTime? createdAt;
+
+  String get id => docId(userId, courseId);
+
+  Map<String, dynamic> toMap() => {
+    'userId': userId,
+    'courseId': courseId,
+    'userName': userName,
+    'stars': stars,
+    'comment': comment,
+    'createdAt': createdAt ?? DateTime.now(),
+  };
+}
+
+/// Average and count of a course's reviews.
+class RatingSummary {
+  const RatingSummary(this.average, this.count);
+
+  factory RatingSummary.of(List<Review> reviews) => reviews.isEmpty
+      ? const RatingSummary(0, 0)
+      : RatingSummary(
+          reviews.fold<int>(0, (s, r) => s + r.stars) / reviews.length,
+          reviews.length,
+        );
+
+  final double average;
+  final int count;
+}
+
+/// Public profile of a trainer (`trainerProfiles`), edited by an admin.
+///
+/// Keyed by the trainer's display name as it appears on courses, so the
+/// starter courses (added by the admin) link to the right trainer too.
+class TrainerProfile {
+  const TrainerProfile({
+    required this.name,
+    this.bio = '',
+    this.specialty = '',
+    this.photoUrl = '',
+  });
+
+  factory TrainerProfile.fromMap(Map<String, dynamic> m) => TrainerProfile(
+    name: (m['name'] as String?) ?? '',
+    bio: (m['bio'] as String?) ?? '',
+    specialty: (m['specialty'] as String?) ?? '',
+    photoUrl: (m['photoUrl'] as String?) ?? '',
+  );
+
+  /// Firestore document id for a trainer name (ids cannot contain `/`).
+  static String docId(String name) =>
+      name.trim().replaceAll('/', '-').replaceAll(RegExp(r'\s+'), '_');
+
+  final String name;
+  final String bio;
+  final String specialty;
+
+  /// Link to a photo (e.g. from Google Drive or the trainer's site).
+  final String photoUrl;
+
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'bio': bio,
+    'specialty': specialty,
+    'photoUrl': photoUrl,
   };
 }

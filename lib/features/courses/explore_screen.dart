@@ -7,6 +7,7 @@ import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../trainers/trainer_profile_screen.dart';
 import 'course_detail_screen.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
@@ -20,8 +21,16 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   String _query = '';
   String? _category;
   String? _software;
+  String? _trainer;
+
+  bool get _filtering =>
+      _query.isNotEmpty ||
+      _category != null ||
+      _software != null ||
+      _trainer != null;
 
   bool _matches(Course c) {
+    if (_trainer != null && c.trainerName != _trainer) return false;
     if (_category != null && c.category != _category) return false;
     if (_software != null && c.software != _software) return false;
     if (_query.isEmpty) return true;
@@ -112,6 +121,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   List<Widget> _content(BuildContext context, List<Course> all) {
     final l = context.l10n;
     final list = all.where(_matches).toList();
+    final trainers = {
+      for (final c in all)
+        if (c.trainerName.isNotEmpty) c.trainerName,
+    }.toList()..sort();
     final t = Theme.of(context).textTheme;
 
     Widget header(String text) => Padding(
@@ -159,10 +172,12 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         child: row([
           ChoiceChip(
             label: Text(l.allCategories),
-            selected: _category == null && _software == null,
+            selected:
+                _category == null && _software == null && _trainer == null,
             onSelected: (_) => setState(() {
               _category = null;
               _software = null;
+              _trainer = null;
             }),
           ),
           for (final c in TrainingCategory.all)
@@ -177,7 +192,25 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
         ]),
       ),
-      if (_query.isEmpty && _category == null && _software == null) ...[
+      if (trainers.isNotEmpty) ...[
+        SliverToBoxAdapter(child: header(l.filterByTrainer)),
+        SliverToBoxAdapter(
+          child: row([
+            for (final name in trainers)
+              FilterChip(
+                avatar: TrainerAvatar(
+                  profile: ref.watch(trainerProfileProvider(name)),
+                  radius: 12,
+                ),
+                label: Text(name),
+                selected: _trainer == name,
+                onSelected: (sel) =>
+                    setState(() => _trainer = sel ? name : null),
+              ),
+          ]),
+        ),
+      ],
+      if (!_filtering) ...[
         SliverToBoxAdapter(child: header(l.videoLessons)),
         const SliverToBoxAdapter(child: _VideoLessonsShelf()),
         SliverToBoxAdapter(child: header(l.navExplore)),

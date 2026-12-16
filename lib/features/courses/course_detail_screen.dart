@@ -13,6 +13,7 @@ import '../payments/payment_sheet.dart';
 import '../quiz/quiz_screen.dart';
 import '../trainer/course_editor_screen.dart';
 import 'lesson_screen.dart';
+import 'reviews_section.dart';
 
 class CourseDetailScreen extends ConsumerWidget {
   const CourseDetailScreen({required this.courseId, super.key});
@@ -139,7 +140,13 @@ class _CourseBody extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(l.byTrainer(course.trainerName), style: t.titleSmall),
+                  Row(
+                    children: [
+                      Flexible(child: TrainerLink(course.trainerName)),
+                      const SizedBox(width: 12),
+                      RatingBadge(courseId: course.id),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   if (enrollment != null) ...[
                     LinearProgressIndicator(
@@ -327,6 +334,11 @@ class _CourseBody extends ConsumerWidget {
           ],
           _ => [const SliverToBoxAdapter(child: LoadingView())],
         },
+        SliverToBoxAdapter(
+          child: MaxWidth(
+            child: ReviewsSection(course: course, enrolled: enrollment != null),
+          ),
+        ),
         const SliverToBoxAdapter(child: SizedBox(height: 32)),
       ],
     );

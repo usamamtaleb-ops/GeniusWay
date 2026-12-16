@@ -8,6 +8,9 @@ abstract final class Brand {
   static const gray = Color(0xFF5F6368);
   static const grayLight = Color(0xFF8A8D91);
 
+  /// Rating stars.
+  static const star = Color(0xFFF5A623);
+
   static const gradient = LinearGradient(
     colors: [purple, purpleLight],
     begin: Alignment.topLeft,
