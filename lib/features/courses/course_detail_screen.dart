@@ -56,7 +56,9 @@ class _CourseBody extends ConsumerWidget {
         .where((e) => e.courseId == course.id)
         .firstOrNull;
     final isOwner = user.id == course.trainerId || user.isAdmin;
-    final hasAccess = enrollment != null || isOwner;
+    final sub = ref.watch(mySubscriptionProvider).value;
+    final subActive = sub?.isActive() ?? false;
+    final hasAccess = (enrollment?.grantsAccess(sub) ?? false) || isOwner;
     final lessons = ref.watch(lessonsProvider(course.id));
     final quizzes = ref.watch(quizzesProvider(course.id));
     final lessonList = lessons.value ?? const <Lesson>[];
@@ -163,7 +165,45 @@ class _CourseBody extends ConsumerWidget {
                     if (standing.nextLesson case final next?)
                       Text(l.nextLesson(next.title), style: t.bodySmall),
                     const SizedBox(height: 12),
+                    if (!hasAccess) ...[
+                      _Notice(
+                        icon: Icons.event_busy_rounded,
+                        text: l.subscriptionEnded(
+                          formatDate(context, sub?.expiresAt ?? DateTime.now()),
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => showSubscriptionSheet(context),
+                        icon: const Icon(Icons.autorenew_rounded),
+                        label: Text(l.renewSubscription),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     _CertificateCard(course: course, standing: standing),
+                  ] else if (!isOwner && course.isPaid && subActive) ...[
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        icon: const Icon(Icons.workspace_premium_rounded),
+                        label: Text(l.startWithSubscription),
+                        onPressed: () async {
+                          final ok = await runGuarded(
+                            context,
+                            () => ref
+                                .read(backendProvider)
+                                .enroll(
+                                  user.id,
+                                  course.id,
+                                  viaSubscription: true,
+                                ),
+                          );
+                          ref.invalidate(myEnrollmentsProvider);
+                          if (ok && context.mounted) {
+                            context.toast(l.enrolledSuccess);
+                          }
+                        },
+                      ),
+                    ),
                   ] else if (!isOwner) ...[
                     if (request?.status == PaymentStatus.pending)
                       _Notice(
@@ -204,6 +244,14 @@ class _CourseBody extends ConsumerWidget {
                               },
                       ),
                     ),
+                    if (course.isPaid)
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: () => showSubscriptionSheet(context),
+                          icon: const Icon(Icons.workspace_premium_outlined),
+                          label: Text(l.orSubscribeAll),
+                        ),
+                      ),
                   ],
                   const SizedBox(height: 20),
                   Text(
@@ -253,7 +301,7 @@ class _CourseBody extends ConsumerWidget {
                       builder: (_) => LessonScreen(
                         course: course,
                         lesson: list[i],
-                        enrolled: enrollment != null,
+                        enrolled: enrollment != null && hasAccess,
                       ),
                     ),
                   ),

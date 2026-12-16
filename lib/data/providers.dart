@@ -194,3 +194,37 @@ final certificateLookupProvider =
     FutureProvider.family<CertificateRecord?, String>(
       (ref, number) => ref.watch(backendProvider).certificate(number),
     );
+
+// ---- Site content and subscriptions ----
+
+final siteContentProvider = FutureProvider<SiteContent>(
+  (ref) => ref.watch(backendProvider).siteContent(),
+);
+
+final plansProvider = FutureProvider<List<SubscriptionPlan>>(
+  (ref) => ref.watch(backendProvider).plans(),
+);
+
+final mySubscriptionProvider = FutureProvider<Subscription?>((ref) async {
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return null;
+  return ref.watch(backendProvider).mySubscription(user.id);
+});
+
+/// Free sample lessons of published courses, grouped by course. Works for
+/// visitors who haven't signed in.
+final freeLessonsProvider = FutureProvider<List<(Course, List<Lesson>)>>((
+  ref,
+) async {
+  final courses = await ref.watch(publishedCoursesProvider.future);
+  final lessons = await ref.watch(backendProvider).freeLessons();
+  final byCourse = <String, List<Lesson>>{};
+  for (final l in lessons) {
+    if (!l.isLive) (byCourse[l.courseId] ??= []).add(l);
+  }
+  return [
+    for (final c in courses)
+      if (byCourse[c.id] case final list?)
+        (c, list..sort((a, b) => a.order.compareTo(b.order))),
+  ];
+});

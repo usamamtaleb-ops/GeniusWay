@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geniusway/app.dart';
+import 'package:geniusway/core/offline/downloads.dart';
 import 'package:geniusway/core/progress.dart';
 import 'package:geniusway/core/reminders.dart';
 import 'package:geniusway/core/utils.dart';
@@ -12,6 +13,7 @@ import 'package:geniusway/features/certificates/certificate_screen.dart';
 import 'package:geniusway/l10n/app_localizations.dart';
 import 'package:geniusway/models/models.dart';
 import 'package:geniusway/widgets/common.dart';
+import 'package:geniusway/widgets/site_footer.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -236,6 +238,111 @@ void main() {
     });
   });
 
+  group('subscriptions, site content, downloads', () {
+    test('an approved plan opens paid courses until it ends', () async {
+      final b = DemoBackend();
+      await b.savePlan(
+        const SubscriptionPlan(id: '', name: 'شهري', months: 1, price: 50),
+      );
+      final plan = (await b.plans()).single;
+      final paid = (await b.publishedCourses()).firstWhere((c) => c.isPaid);
+      await expectLater(
+        b.enroll('student1', paid.id, viaSubscription: true),
+        throwsA(isA<Object>()),
+      );
+      await b.requestPayment(
+        PaymentRequest.subscription(
+          user: const AppUser(id: 'student1', name: 'S', email: 's@x.com'),
+          plan: plan,
+          method: PaymentMethod.transfer,
+          reference: 'T-9',
+        ),
+      );
+      final req = (await b.pendingPaymentRequests()).single;
+      expect(req.isSubscription, isTrue);
+      await b.decidePayment(req, approve: true);
+      final sub = await b.mySubscription('student1');
+      expect(sub?.isActive(), isTrue);
+      await b.enroll('student1', paid.id, viaSubscription: true);
+      final e = (await b.myEnrollments('student1'))
+          .firstWhere((e) => e.courseId == paid.id);
+      expect(e.grantsAccess(sub), isTrue);
+      expect(
+        e.grantsAccess(sub, sub!.expiresAt.add(const Duration(days: 1))),
+        isFalse,
+      );
+      expect(
+        (await b.myNotifications('student1')).single.kind,
+        NotificationKind.subscriptionActivated,
+      );
+    });
+
+    test('renewing adds months to a subscription that is still on', () {
+      final now = DateTime(2027, 1, 10);
+      final req = PaymentRequest(
+        id: 'r',
+        userId: 'u',
+        userName: '',
+        userEmail: '',
+        courseId: 'sub-p-1',
+        courseTitle: 'P',
+        amount: 10,
+        months: 3,
+      );
+      final fresh = Subscription.extend(null, req, now);
+      expect(fresh.expiresAt, DateTime(2027, 4, 10));
+      expect(
+        Subscription.extend(fresh, req, now).expiresAt,
+        DateTime(2027, 7, 10),
+      );
+    });
+
+    test('site content round-trips and starts empty', () async {
+      final b = DemoBackend();
+      expect((await b.siteContent()).page('about'), isEmpty);
+      await b.saveSiteContent(
+        const SiteContent(
+          pages: {'about': 'نحن'},
+          socials: {'whatsapp': '218900000000'},
+          achievements: [Achievement(title: 'جائزة')],
+        ),
+      );
+      final site = SiteContent.fromMap((await b.siteContent()).toMap());
+      expect(site.page('about'), 'نحن');
+      expect(site.achievements.single.title, 'جائزة');
+      expect(
+        socialUrl('whatsapp', site.social('whatsapp')),
+        'https://wa.me/218900000000',
+      );
+    });
+
+    test('only direct video files can be saved offline', () {
+      expect(isDownloadableVideo('https://cdn.example.com/a/b.MP4'), isTrue);
+      expect(isDownloadableVideo('http://cdn.example.com/b.mp4'), isFalse);
+      expect(isDownloadableVideo('https://youtu.be/abc'), isFalse);
+      expect(
+        isDownloadableVideo('https://drive.google.com/file/d/x/view'),
+        isFalse,
+      );
+    });
+  });
+
+  testWidgets('visitors can browse free lessons without an account', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(DemoBackend())],
+        child: const GeniusWayApp(),
+      ),
+    );
+    await settle(tester);
+    await tester.tap(find.text('تصفّح الدروس المجانية'));
+    await settle(tester);
+    expect(find.text('سجّل لتكمل التعلم'), findsOneWidget);
+    expect(find.byIcon(Icons.play_circle_fill_rounded), findsWidgets);
+  });
+
   group('utils', () {
     test('youTubeId parses common URL shapes', () {
       expect(youTubeId('https://www.youtube.com/watch?v=abc123'), 'abc123');
@@ -268,8 +375,9 @@ void main() {
         child: const GeniusWayApp(),
       ),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.byType(TextFormField), findsNWidgets(2));
+    expect(find.text('تصفّح الدروس المجانية'), findsOneWidget);
   });
 
   testWidgets('opens in Arabic and switches to English', (tester) async {

@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/offline/offline_files.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../downloads/downloads_screen.dart';
+import '../payments/payment_sheet.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -64,6 +67,17 @@ class ProfileScreen extends ConsumerWidget {
                   ),
                 const SizedBox(height: 8),
                 const Divider(),
+                const _SubscriptionTile(),
+                if (offlineSupported)
+                  ListTile(
+                    leading: const Icon(Icons.download_for_offline_outlined),
+                    title: Text(l.downloadsTitle),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const DownloadsScreen(),
+                      ),
+                    ),
+                  ),
                 ListTile(
                   leading: const Icon(Icons.edit_outlined),
                   title: Text(l.editProfile),
@@ -212,5 +226,37 @@ class ProfileScreen extends ConsumerWidget {
     name.dispose();
     bio.dispose();
     specialty.dispose();
+  }
+}
+
+/// All-access subscription status, with a button to subscribe or renew.
+class _SubscriptionTile extends ConsumerWidget {
+  const _SubscriptionTile();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final sub = ref.watch(mySubscriptionProvider).value;
+    final active = sub?.isActive() ?? false;
+    return ListTile(
+      leading: Icon(
+        Icons.workspace_premium_rounded,
+        color: active ? Brand.star : null,
+      ),
+      title: Text(
+        active ? l.subscriptionActive(sub!.planName) : l.allAccessTitle,
+      ),
+      subtitle: Text(
+        sub == null
+            ? l.noSubscription
+            : active
+            ? l.subscriptionUntil(formatDate(context, sub.expiresAt))
+            : l.subscriptionEnded(formatDate(context, sub.expiresAt)),
+      ),
+      trailing: TextButton(
+        onPressed: () => showSubscriptionSheet(context),
+        child: Text(active ? l.renewSubscription : l.subscribe),
+      ),
+    );
   }
 }

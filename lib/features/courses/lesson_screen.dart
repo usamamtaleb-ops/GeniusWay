@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:video_player/video_player.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+
+import '../../core/offline/downloads.dart';
+import '../../core/offline/offline_files.dart';
 
 import '../../core/utils.dart';
 import '../../data/providers.dart';
@@ -24,7 +30,7 @@ class LessonScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
-    final user = ref.watch(currentUserProvider)!;
+    final user = ref.watch(currentUserProvider);
     final enrollment = (ref.watch(myEnrollmentsProvider).value ?? const [])
         .where((e) => e.courseId == course.id)
         .firstOrNull;
@@ -41,7 +47,7 @@ class LessonScreen extends ConsumerWidget {
                 if (lesson.isLive)
                   _LivePanel(course: course, lesson: lesson)
                 else
-                  _VideoPanel(url: lesson.videoUrl),
+                  LessonVideo(lessonId: lesson.id, url: lesson.videoUrl),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -59,8 +65,15 @@ class LessonScreen extends ConsumerWidget {
                         const SizedBox(height: 12),
                         Text(lesson.description, style: t.bodyLarge),
                       ],
+                      if (offlineSupported &&
+                          !lesson.isLive &&
+                          (enrolled || lesson.freePreview) &&
+                          isDownloadableVideo(lesson.videoUrl)) ...[
+                        const SizedBox(height: 16),
+                        _DownloadButton(course: course, lesson: lesson),
+                      ],
                       const SizedBox(height: 24),
-                      if (enrolled)
+                      if (enrolled && user != null)
                         done
                             ? OutlinedButton.icon(
                                 icon: const Icon(
@@ -104,18 +117,23 @@ class LessonScreen extends ConsumerWidget {
   }
 }
 
-/// Plays YouTube links inline; other links (Vimeo, Drive…) open externally.
-class _VideoPanel extends StatefulWidget {
-  const _VideoPanel({required this.url});
+/// Plays a lesson video: the saved copy when there is one, direct video
+/// files with the built-in player, YouTube inline, and other links (Vimeo,
+/// Drive…) in the browser.
+class LessonVideo extends StatefulWidget {
+  const LessonVideo({required this.lessonId, required this.url, super.key});
 
+  final String lessonId;
   final String url;
 
   @override
-  State<_VideoPanel> createState() => _VideoPanelState();
+  State<LessonVideo> createState() => _LessonVideoState();
 }
 
-class _VideoPanelState extends State<_VideoPanel> {
+class _LessonVideoState extends State<LessonVideo> {
   YoutubePlayerController? _yt;
+  VideoPlayerController? _video;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -130,26 +148,62 @@ class _VideoPanelState extends State<_VideoPanel> {
         ),
       );
     }
+    unawaited(_openPlayer());
+  }
+
+  Future<void> _openPlayer() async {
+    final local = offlineSupported
+        ? await localVideoPath(widget.lessonId)
+        : null;
+    final VideoPlayerController? c;
+    if (local != null) {
+      c = fileVideoController(local);
+    } else if (_yt == null && isDownloadableVideo(widget.url)) {
+      c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
+    } else {
+      c = null;
+    }
+    if (c == null || !mounted) return;
+    try {
+      await c.initialize();
+    } on Object catch (e) {
+      debugPrint('Video failed to open: $e');
+      await c.dispose();
+      if (mounted) setState(() => _failed = true);
+      return;
+    }
+    if (!mounted) {
+      await c.dispose();
+      return;
+    }
+    setState(() => _video = c);
   }
 
   @override
   void dispose() {
     _yt?.close();
+    _video?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final video = _video;
+    if (video != null) return _FilePlayer(controller: video);
     final yt = _yt;
     if (yt != null) return YoutubePlayer(controller: yt);
     final scheme = Theme.of(context).colorScheme;
+    final waiting =
+        !_failed && isDownloadableVideo(widget.url) && widget.url.isNotEmpty;
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: ColoredBox(
         color: scheme.surfaceContainerHighest,
         child: Center(
-          child: widget.url.isEmpty
+          child: waiting
+              ? const CircularProgressIndicator()
+              : widget.url.isEmpty
               ? Text(l.videoUnavailable)
               : FilledButton.icon(
                   icon: const Icon(Icons.play_arrow_rounded),
@@ -159,6 +213,116 @@ class _VideoPanelState extends State<_VideoPanel> {
         ),
       ),
     );
+  }
+}
+
+class _FilePlayer extends StatefulWidget {
+  const _FilePlayer({required this.controller});
+
+  final VideoPlayerController controller;
+
+  @override
+  State<_FilePlayer> createState() => _FilePlayerState();
+}
+
+class _FilePlayerState extends State<_FilePlayer> {
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.controller;
+    return AspectRatio(
+      aspectRatio: c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio,
+      child: Stack(
+        alignment: Alignment.bottomCenter,
+        children: [
+          GestureDetector(
+            onTap: () async {
+              c.value.isPlaying ? await c.pause() : await c.play();
+              if (mounted) setState(() {});
+            },
+            child: VideoPlayer(c),
+          ),
+          ValueListenableBuilder(
+            valueListenable: c,
+            builder: (context, value, _) => value.isPlaying
+                ? const SizedBox.shrink()
+                : const Center(
+                    child: Icon(
+                      Icons.play_circle_fill_rounded,
+                      size: 64,
+                      color: Colors.white70,
+                    ),
+                  ),
+          ),
+          VideoProgressIndicator(c, allowScrubbing: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// Saves the lesson's video on the phone, or removes the saved copy.
+class _DownloadButton extends ConsumerStatefulWidget {
+  const _DownloadButton({required this.course, required this.lesson});
+
+  final Course course;
+  final Lesson lesson;
+
+  @override
+  ConsumerState<_DownloadButton> createState() => _DownloadButtonState();
+}
+
+class _DownloadButtonState extends ConsumerState<_DownloadButton> {
+  double? _progress;
+
+  Future<void> _download() async {
+    setState(() => _progress = 0);
+    final ok = await runGuarded(
+      context,
+      () => ref
+          .read(downloadsProvider.notifier)
+          .download(
+            widget.course,
+            widget.lesson,
+            (p) => mounted ? setState(() => _progress = p) : null,
+          ),
+    );
+    if (!mounted) return;
+    setState(() => _progress = null);
+    if (ok) context.toast(context.l10n.savedForOffline);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final saved = (ref.watch(downloadsProvider).value ?? const []).any(
+      (d) => d.lessonId == widget.lesson.id,
+    );
+    final progress = _progress;
+    if (progress != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LinearProgressIndicator(value: progress == 0 ? null : progress),
+          const SizedBox(height: 6),
+          Text(l.downloading((progress * 100).round())),
+        ],
+      );
+    }
+    return saved
+        ? OutlinedButton.icon(
+            icon: const Icon(Icons.download_done_rounded, color: Colors.green),
+            label: Text(l.removeDownload),
+            onPressed: () => runGuarded(
+              context,
+              () =>
+                  ref.read(downloadsProvider.notifier).remove(widget.lesson.id),
+            ),
+          )
+        : OutlinedButton.icon(
+            icon: const Icon(Icons.download_rounded),
+            label: Text(l.downloadForOffline),
+            onPressed: _download,
+          );
   }
 }
 

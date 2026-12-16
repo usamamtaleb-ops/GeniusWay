@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/site_footer.dart';
+import '../courses/free_lessons_screen.dart';
 import '../profile/language_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -105,6 +107,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       style: t.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const FreeLessonsScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.play_circle_outline_rounded),
+                      label: Text(l.browseFreeLessons),
                     ),
                     const SizedBox(height: 20),
                     if (isDemo) ...[
@@ -222,7 +234,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 setState(() => _registerMode = !_registerMode),
                       child: Text(_registerMode ? l.haveAccount : l.noAccount),
                     ),
-                    const SizedBox(height: 24),
+                    const AchievementsSection(),
+                    const SiteFooter(),
                   ],
                 ),
               ),

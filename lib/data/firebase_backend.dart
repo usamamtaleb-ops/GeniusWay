@@ -35,6 +35,12 @@ class FirebaseBackend implements Backend {
       _db.collection('reviews');
   CollectionReference<Map<String, dynamic>> get _trainerProfiles =>
       _db.collection('trainerProfiles');
+  CollectionReference<Map<String, dynamic>> get _plans =>
+      _db.collection('plans');
+  CollectionReference<Map<String, dynamic>> get _subscriptions =>
+      _db.collection('subscriptions');
+  DocumentReference<Map<String, dynamic>> get _site =>
+      _db.collection('settings').doc('site');
   CollectionReference<Map<String, dynamic>> get _certificates =>
       _db.collection('certificates');
   CollectionReference<Map<String, dynamic>> get _notifications =>
@@ -257,6 +263,12 @@ class FirebaseBackend implements Backend {
   });
 
   @override
+  Future<List<Lesson>> freeLessons() => _guard(() async {
+    final q = await _lessons.where('freePreview', isEqualTo: true).get();
+    return q.docs.map((d) => Lesson.fromMap(d.id, d.data())).toList();
+  });
+
+  @override
   Future<void> saveLesson(Lesson lesson) => _guard(() async {
     if (lesson.id.isEmpty) {
       await _lessons.add(lesson.toMap());
@@ -307,10 +319,20 @@ class FirebaseBackend implements Backend {
   });
 
   @override
-  Future<void> enroll(String userId, String courseId) => _guard(
+  Future<void> enroll(
+    String userId,
+    String courseId, {
+    bool viaSubscription = false,
+  }) => _guard(
     () => _enrollments
         .doc(Enrollment.docId(userId, courseId))
-        .set(Enrollment(userId: userId, courseId: courseId).toMap()),
+        .set(
+          Enrollment(
+            userId: userId,
+            courseId: courseId,
+            viaSubscription: viaSubscription,
+          ).toMap(),
+        ),
   );
 
   @override
@@ -393,17 +415,27 @@ class FirebaseBackend implements Backend {
     PaymentRequest request, {
     required bool approve,
   }) => _guard(() async {
+    final current = approve && request.isSubscription
+        ? await mySubscription(request.userId)
+        : null;
     final batch = _db.batch()
       ..update(_payments.doc(request.id), {
         'status': approve ? 'approved' : 'rejected',
         'decidedAt': DateTime.now(),
       });
-    if (approve) {
+    if (approve && request.isSubscription) {
+      batch.set(
+        _subscriptions.doc(request.userId),
+        Subscription.extend(current, request).toMap(),
+      );
+    } else if (approve) {
       batch.set(
         _enrollments.doc(Enrollment.docId(request.userId, request.courseId)),
         Enrollment(userId: request.userId, courseId: request.courseId).toMap(),
         SetOptions(merge: true),
       );
+    }
+    if (approve) {
       final note = AppNotification.activated(request);
       batch.set(_notifications.doc(note.id), note.toMap());
     }
@@ -483,4 +515,42 @@ class FirebaseBackend implements Backend {
         }
         await batch.commit();
       });
+
+  // ---------------- Site content ----------------
+
+  @override
+  Future<SiteContent> siteContent() => _guard(() async {
+    final d = await _site.get();
+    return SiteContent.fromMap(d.data() ?? const {});
+  });
+
+  @override
+  Future<void> saveSiteContent(SiteContent content) =>
+      _guard(() => _site.set(content.toMap()));
+
+  // ---------------- Subscriptions ----------------
+
+  @override
+  Future<List<SubscriptionPlan>> plans() => _guard(() async {
+    final q = await _plans.get();
+    return q.docs.map((d) => SubscriptionPlan.fromMap(d.id, d.data())).toList()
+      ..sort((a, b) => a.months.compareTo(b.months));
+  });
+
+  @override
+  Future<void> savePlan(SubscriptionPlan plan) => _guard(
+    () => (plan.id.isEmpty ? _plans.doc() : _plans.doc(plan.id)).set(
+      plan.toMap(),
+    ),
+  );
+
+  @override
+  Future<void> deletePlan(String id) => _guard(() => _plans.doc(id).delete());
+
+  @override
+  Future<Subscription?> mySubscription(String userId) => _guard(() async {
+    final d = await _subscriptions.doc(userId).get();
+    final data = d.data();
+    return data == null ? null : Subscription.fromMap(d.id, data);
+  });
 }

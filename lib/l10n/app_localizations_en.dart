@@ -910,4 +910,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earlierSection => 'Earlier';
+
+  @override
+  String get browseFreeLessons => 'Browse free lessons';
+
+  @override
+  String get noFreeLessons => 'No free lessons yet';
+
+  @override
+  String get freeLessonsHint =>
+      'Watch sample lessons from our courses, no account needed.';
+
+  @override
+  String get signUpToContinue => 'Sign up to continue';
+
+  @override
+  String get subscribeAll => 'All-access subscription';
+
+  @override
+  String get subscribeAllHint =>
+      'Opens every paid course for the length of your plan.';
+
+  @override
+  String get noPlansYet => 'Subscription plans aren\'t available yet.';
+
+  @override
+  String planMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orSubscribeAll => 'Or subscribe to all courses';
+
+  @override
+  String get startWithSubscription => 'Start with your subscription';
+
+  @override
+  String subscriptionEnded(String date) {
+    return 'Your subscription ended on $date';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'Active until $date';
+  }
+
+  @override
+  String subscriptionActive(String plan) {
+    return 'Subscription: $plan';
+  }
+
+  @override
+  String get allAccessTitle => 'All-access subscription';
+
+  @override
+  String get noSubscription => 'No subscription';
+
+  @override
+  String get subscribe => 'Subscribe';
+
+  @override
+  String get renewSubscription => 'Renew';
+
+  @override
+  String get subscriptionActivatedTitle => 'Your subscription is active';
+
+  @override
+  String subscriptionActivatedBody(String plan) {
+    return '$plan is on. Every paid course is open to you now.';
+  }
+
+  @override
+  String get plansTitle => 'Subscription plans';
+
+  @override
+  String get plansHint =>
+      'Each plan opens all paid courses for its months. Trainees pay the same way as for a course, and you activate the request.';
+
+  @override
+  String get addPlan => 'Add a plan';
+
+  @override
+  String get planName => 'Plan name';
+
+  @override
+  String get planDurationMonths => 'Length (months)';
+
+  @override
+  String get planPrice => 'Price (LYD)';
+
+  @override
+  String get planInvalid => 'Enter a name, months and a price above 0.';
+
+  @override
+  String get siteContentTitle => 'Site pages and links';
+
+  @override
+  String get siteContentHint =>
+      'Pages with text show as links at the bottom of the site. Empty ones stay hidden.';
+
+  @override
+  String get pageAbout => 'About us';
+
+  @override
+  String get pageHelp => 'Help and FAQ';
+
+  @override
+  String get pageContact => 'Contact us';
+
+  @override
+  String get pagePrivacy => 'Privacy policy';
+
+  @override
+  String get pageTerms => 'Terms of use';
+
+  @override
+  String get pageTextHint =>
+      'Plain text. Leave a blank line between paragraphs.';
+
+  @override
+  String get notWrittenYet => 'Not written yet';
+
+  @override
+  String get socialLinksTitle => 'Social links';
+
+  @override
+  String socialLinksCount(int count) {
+    return '$count filled in';
+  }
+
+  @override
+  String get whatsappHint => 'A number with country code, e.g. 2189…';
+
+  @override
+  String get achievementsTitle => 'Achievements and recognition';
+
+  @override
+  String get addAchievement => 'Add an achievement';
+
+  @override
+  String get achievementTitle => 'Title';
+
+  @override
+  String get achievementYear => 'Year';
+
+  @override
+  String get downloadForOffline => 'Save to watch offline';
+
+  @override
+  String get removeDownload => 'Remove saved copy';
+
+  @override
+  String get savedForOffline => 'Saved. You can watch it without internet.';
+
+  @override
+  String downloading(int percent) {
+    return 'Saving… $percent%';
+  }
+
+  @override
+  String get downloadsTitle => 'Saved lessons';
+
+  @override
+  String get noDownloads =>
+      'No saved lessons. Open a lesson and tap \"Save to watch offline\".';
 }

@@ -458,5 +458,102 @@
         "type": "String"
       }
     }
+  },
+  "browseFreeLessons": "Browse free lessons",
+  "noFreeLessons": "No free lessons yet",
+  "freeLessonsHint": "Watch sample lessons from our courses, no account needed.",
+  "signUpToContinue": "Sign up to continue",
+  "subscribeAll": "All-access subscription",
+  "subscribeAllHint": "Opens every paid course for the length of your plan.",
+  "noPlansYet": "Subscription plans aren't available yet.",
+  "planMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "orSubscribeAll": "Or subscribe to all courses",
+  "startWithSubscription": "Start with your subscription",
+  "subscriptionEnded": "Your subscription ended on {date}",
+  "subscriptionUntil": "Active until {date}",
+  "subscriptionActive": "Subscription: {plan}",
+  "allAccessTitle": "All-access subscription",
+  "noSubscription": "No subscription",
+  "subscribe": "Subscribe",
+  "renewSubscription": "Renew",
+  "subscriptionActivatedTitle": "Your subscription is active",
+  "subscriptionActivatedBody": "{plan} is on. Every paid course is open to you now.",
+  "plansTitle": "Subscription plans",
+  "plansHint": "Each plan opens all paid courses for its months. Trainees pay the same way as for a course, and you activate the request.",
+  "addPlan": "Add a plan",
+  "planName": "Plan name",
+  "planDurationMonths": "Length (months)",
+  "planPrice": "Price (LYD)",
+  "planInvalid": "Enter a name, months and a price above 0.",
+  "siteContentTitle": "Site pages and links",
+  "siteContentHint": "Pages with text show as links at the bottom of the site. Empty ones stay hidden.",
+  "pageAbout": "About us",
+  "pageHelp": "Help and FAQ",
+  "pageContact": "Contact us",
+  "pagePrivacy": "Privacy policy",
+  "pageTerms": "Terms of use",
+  "pageTextHint": "Plain text. Leave a blank line between paragraphs.",
+  "notWrittenYet": "Not written yet",
+  "socialLinksTitle": "Social links",
+  "socialLinksCount": "{count} filled in",
+  "whatsappHint": "A number with country code, e.g. 2189…",
+  "achievementsTitle": "Achievements and recognition",
+  "addAchievement": "Add an achievement",
+  "achievementTitle": "Title",
+  "achievementYear": "Year",
+  "@planMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@subscriptionEnded": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionActive": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "@subscriptionActivatedBody": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "@socialLinksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadForOffline": "Save to watch offline",
+  "removeDownload": "Remove saved copy",
+  "savedForOffline": "Saved. You can watch it without internet.",
+  "downloading": "Saving… {percent}%",
+  "downloadsTitle": "Saved lessons",
+  "noDownloads": "No saved lessons. Open a lesson and tap \"Save to watch offline\".",
+  "@downloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
   }
 }

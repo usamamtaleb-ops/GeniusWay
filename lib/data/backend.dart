@@ -54,6 +54,9 @@ abstract interface class Backend {
   // ---- Lessons ----
   Future<List<Lesson>> lessons(String courseId);
   Future<List<Lesson>> liveLessons();
+
+  /// Lessons marked as free samples. Readable without an account.
+  Future<List<Lesson>> freeLessons();
   Future<void> saveLesson(Lesson lesson);
   Future<void> deleteLesson(String id);
 
@@ -65,7 +68,13 @@ abstract interface class Backend {
   // ---- Enrollment & progress ----
   Future<List<Enrollment>> myEnrollments(String userId);
   Future<int> enrollmentCount(String courseId);
-  Future<void> enroll(String userId, String courseId);
+
+  /// [viaSubscription] marks a paid course opened by an all-access plan.
+  Future<void> enroll(
+    String userId,
+    String courseId, {
+    bool viaSubscription = false,
+  });
   Future<void> setLessonDone(
     String userId,
     String courseId,
@@ -111,4 +120,16 @@ abstract interface class Backend {
   // ---- Notifications ----
   Future<List<AppNotification>> myNotifications(String userId);
   Future<void> markNotificationsRead(List<AppNotification> items);
+
+  // ---- Site content (public pages, social links, achievements) ----
+  Future<SiteContent> siteContent();
+  Future<void> saveSiteContent(SiteContent content);
+
+  // ---- Subscriptions ----
+  Future<List<SubscriptionPlan>> plans();
+
+  /// Admin only. A plan with an empty id is created.
+  Future<void> savePlan(SubscriptionPlan plan);
+  Future<void> deletePlan(String id);
+  Future<Subscription?> mySubscription(String userId);
 }

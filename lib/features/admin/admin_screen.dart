@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 import 'admin_sections.dart';
+import 'site_admin.dart';
 
 /// Admin: activate paid courses, payment settings, starter courses, and
 /// trainer applications.
@@ -42,6 +43,8 @@ class AdminScreen extends ConsumerWidget {
               ref
                 ..invalidate(pendingPaymentsProvider)
                 ..invalidate(paymentSettingsProvider)
+                ..invalidate(plansProvider)
+                ..invalidate(siteContentProvider)
                 ..invalidate(trainerProfilesProvider)
                 ..invalidate(allTrainersProvider);
               await ref.read(allTrainersProvider.future);
@@ -54,6 +57,8 @@ class AdminScreen extends ConsumerWidget {
                     children: [
                       const PaymentRequestsSection(),
                       const PaymentSettingsCard(),
+                      const PlansCard(),
+                      const SiteContentCard(),
                       const StarterCoursesCard(),
                       const TrainerProfilesCard(),
                       AdminHeader(l.pendingTrainers),

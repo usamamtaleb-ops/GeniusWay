@@ -7,9 +7,11 @@ import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/site_footer.dart';
 import '../notifications/notifications_screen.dart';
 import '../trainers/trainer_profile_screen.dart';
 import 'course_detail_screen.dart';
+import 'free_lessons_screen.dart';
 
 class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
@@ -23,14 +25,17 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   String? _category;
   String? _software;
   String? _trainer;
+  String? _level;
 
   bool get _filtering =>
       _query.isNotEmpty ||
       _category != null ||
       _software != null ||
-      _trainer != null;
+      _trainer != null ||
+      _level != null;
 
   bool _matches(Course c) {
+    if (_level != null && c.level != _level) return false;
     if (_trainer != null && c.trainerName != _trainer) return false;
     if (_category != null && c.category != _category) return false;
     if (_software != null && c.software != _software) return false;
@@ -184,11 +189,15 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
           ChoiceChip(
             label: Text(l.allCategories),
             selected:
-                _category == null && _software == null && _trainer == null,
+                _category == null &&
+                _software == null &&
+                _trainer == null &&
+                _level == null,
             onSelected: (_) => setState(() {
               _category = null;
               _software = null;
               _trainer = null;
+              _level = null;
             }),
           ),
           for (final c in TrainingCategory.all)
@@ -200,6 +209,22 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 _category = sel ? c.key : null;
                 _software = null;
               }),
+            ),
+        ]),
+      ),
+      SliverToBoxAdapter(child: header(l.level)),
+      SliverToBoxAdapter(
+        child: row([
+          for (final lv in const ['beginner', 'intermediate', 'advanced'])
+            FilterChip(
+              avatar: Icon(switch (lv) {
+                'advanced' => Icons.signal_cellular_alt_rounded,
+                'intermediate' => Icons.signal_cellular_alt_2_bar_rounded,
+                _ => Icons.signal_cellular_alt_1_bar_rounded,
+              }, size: 18),
+              label: Text(levelLabel(context, lv)),
+              selected: _level == lv,
+              onSelected: (sel) => setState(() => _level = sel ? lv : null),
             ),
         ]),
       ),
@@ -222,7 +247,26 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ),
       ],
       if (!_filtering) ...[
-        SliverToBoxAdapter(child: header(l.videoLessons)),
+        const SliverToBoxAdapter(child: AchievementsSection()),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: Row(
+              children: [
+                Expanded(child: header(l.videoLessons)),
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const FreeLessonsScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.play_circle_outline_rounded),
+                  label: Text(l.browseFreeLessons),
+                ),
+              ],
+            ),
+          ),
+        ),
         const SliverToBoxAdapter(child: _VideoLessonsShelf()),
         SliverToBoxAdapter(child: header(l.navExplore)),
       ],
@@ -244,7 +288,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
           ),
         ),
-      const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      const SliverToBoxAdapter(child: SiteFooter()),
     ];
   }
 }

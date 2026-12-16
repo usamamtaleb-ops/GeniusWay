@@ -142,7 +142,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                           ),
                           title: Text(
-                            l.courseActivatedTitle,
+                            n.kind == NotificationKind.subscriptionActivated
+                                ? l.subscriptionActivatedTitle
+                                : l.courseActivatedTitle,
                             style: TextStyle(
                               fontWeight: n.read
                                   ? FontWeight.w500
@@ -159,7 +161,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                                     color: Brand.gray,
                                   ),
                                 ),
-                          onTap: () => open(n.courseId),
+                          onTap: n.kind == NotificationKind.courseActivated
+                              ? () => open(n.courseId)
+                              : null,
                         ),
                     ],
                   ),

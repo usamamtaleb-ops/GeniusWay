@@ -29,6 +29,9 @@ class DemoBackend implements Backend {
   final _reviews = <String, Review>{};
   final _trainerProfiles = <String, TrainerProfile>{};
   final _certificates = <String, CertificateRecord>{};
+  final _plans = <String, SubscriptionPlan>{};
+  final _subscriptions = <String, Subscription>{};
+  var _site = const SiteContent();
   final _notifications = <String, AppNotification>{};
   var _paymentSettings = const PaymentSettings();
 
@@ -191,6 +194,10 @@ class DemoBackend implements Backend {
   );
 
   @override
+  Future<List<Lesson>> freeLessons() =>
+      _delay(() => _lessons.values.where((l) => l.freePreview).toList());
+
+  @override
   Future<void> saveLesson(Lesson lesson) => _delay(() {
     final id = lesson.id.isEmpty ? _id('l') : lesson.id;
     _lessons[id] = Lesson.fromMap(id, lesson.toMap());
@@ -228,13 +235,25 @@ class DemoBackend implements Backend {
   );
 
   @override
-  Future<void> enroll(String userId, String courseId) => _delay(() {
+  Future<void> enroll(
+    String userId,
+    String courseId, {
+    bool viaSubscription = false,
+  }) => _delay(() {
+    final course = _courses[courseId];
+    if (course != null && course.isPaid) {
+      final sub = _subscriptions[userId];
+      if (!viaSubscription || sub == null || !sub.isActive()) {
+        throw const BackendException('permission-denied');
+      }
+    }
     _enrollments.putIfAbsent(
       Enrollment.docId(userId, courseId),
       () => Enrollment(
         userId: userId,
         courseId: courseId,
         enrolledAt: DateTime.now(),
+        viaSubscription: viaSubscription,
       ),
     );
   });
@@ -315,19 +334,55 @@ class DemoBackend implements Backend {
           ...request.toMap(),
           'status': approve ? 'approved' : 'rejected',
         });
-        if (approve) {
-          _enrollments.putIfAbsent(
-            Enrollment.docId(request.userId, request.courseId),
-            () => Enrollment(
-              userId: request.userId,
-              courseId: request.courseId,
-              enrolledAt: DateTime.now(),
-            ),
+        if (approve && request.isSubscription) {
+          _subscriptions[request.userId] = Subscription.extend(
+            _subscriptions[request.userId],
+            request,
           );
+        } else if (approve) {
+          final key = Enrollment.docId(request.userId, request.courseId);
+          final had = _enrollments[key];
+          _enrollments[key] = Enrollment(
+            userId: request.userId,
+            courseId: request.courseId,
+            completedLessons: had?.completedLessons ?? const [],
+            enrolledAt: had?.enrolledAt ?? DateTime.now(),
+          );
+        }
+        if (approve) {
           final note = AppNotification.activated(request);
           _notifications[note.id] = note;
         }
       });
+
+  // ---------------- Site content ----------------
+
+  @override
+  Future<SiteContent> siteContent() => _delay(() => _site);
+
+  @override
+  Future<void> saveSiteContent(SiteContent content) =>
+      _delay(() => _site = content);
+
+  // ---------------- Subscriptions ----------------
+
+  @override
+  Future<List<SubscriptionPlan>> plans() => _delay(
+    () => _plans.values.toList()..sort((a, b) => a.months.compareTo(b.months)),
+  );
+
+  @override
+  Future<void> savePlan(SubscriptionPlan plan) => _delay(() {
+    final id = plan.id.isEmpty ? _id('plan') : plan.id;
+    _plans[id] = SubscriptionPlan.fromMap(id, plan.toMap());
+  });
+
+  @override
+  Future<void> deletePlan(String id) => _delay(() => _plans.remove(id));
+
+  @override
+  Future<Subscription?> mySubscription(String userId) =>
+      _delay(() => _subscriptions[userId]);
 
   // ---------------- Certificates ----------------
 

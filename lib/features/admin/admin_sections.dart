@@ -70,12 +70,18 @@ class PaymentRequestsSection extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       ListTile(
-                        leading: const CircleAvatar(
-                          child: Icon(Icons.receipt_long_outlined),
+                        leading: CircleAvatar(
+                          child: Icon(
+                            r.isSubscription
+                                ? Icons.workspace_premium_outlined
+                                : Icons.receipt_long_outlined,
+                          ),
                         ),
                         title: Text(r.courseTitle),
                         subtitle: Text(
                           [
+                            if (r.isSubscription)
+                              '${l.allAccessTitle} · ${l.planMonths(r.months)}',
                             if (r.userName.isNotEmpty) r.userName,
                             r.userEmail,
                             '${l.priceLyd(r.amount)} · ${method(r.method)}',

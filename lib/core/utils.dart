@@ -75,6 +75,11 @@ Future<void> openLink(BuildContext context, String url) async {
   if (!ok && context.mounted) context.toast(context.l10n.errorGeneric);
 }
 
+String formatDate(BuildContext context, DateTime dt) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  return DateFormat.yMMMMd(locale).format(dt);
+}
+
 String formatDateTime(BuildContext context, DateTime dt) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   return DateFormat.yMMMEd(locale).add_jm().format(dt);

@@ -15,12 +15,22 @@ Future<void> showPaymentSheet(BuildContext context, Course course) =>
       builder: (_) => PaymentSheet(course: course),
     );
 
+/// Opens the sheet for an all-access subscription.
+Future<void> showSubscriptionSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => const PaymentSheet(),
+    );
+
 /// Manual activation: the trainee pays by transfer (or a gateway link once
 /// the academy has one), then sends a request an admin approves.
 class PaymentSheet extends ConsumerStatefulWidget {
-  const PaymentSheet({required this.course, super.key});
+  const PaymentSheet({this.course, super.key});
 
-  final Course course;
+  /// The course to open, or null for an all-access subscription.
+  final Course? course;
 
   @override
   ConsumerState<PaymentSheet> createState() => _PaymentSheetState();
@@ -30,6 +40,7 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
   final _reference = TextEditingController();
   var _method = PaymentMethod.transfer;
   var _busy = false;
+  SubscriptionPlan? _plan;
 
   @override
   void dispose() {
@@ -41,23 +52,29 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
     final l = context.l10n;
     final user = ref.read(currentUserProvider)!;
     setState(() => _busy = true);
+    final course = widget.course;
+    final reference = _reference.text.trim();
+    final request = course == null
+        ? PaymentRequest.subscription(
+            user: user,
+            plan: _plan!,
+            method: _method,
+            reference: reference,
+          )
+        : PaymentRequest(
+            id: '',
+            userId: user.id,
+            userName: user.name,
+            userEmail: user.email,
+            courseId: course.id,
+            courseTitle: course.title,
+            amount: course.price,
+            method: _method,
+            reference: reference,
+          );
     final ok = await runGuarded(
       context,
-      () => ref
-          .read(backendProvider)
-          .requestPayment(
-            PaymentRequest(
-              id: '',
-              userId: user.id,
-              userName: user.name,
-              userEmail: user.email,
-              courseId: widget.course.id,
-              courseTitle: widget.course.title,
-              amount: widget.course.price,
-              method: _method,
-              reference: _reference.text.trim(),
-            ),
-          ),
+      () => ref.read(backendProvider).requestPayment(request),
     );
     ref.invalidate(myPaymentRequestsProvider);
     if (!mounted) return;
@@ -73,6 +90,12 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final t = Theme.of(context).textTheme;
+    final course = widget.course;
+    final plans = [
+      for (final p
+          in ref.watch(plansProvider).value ?? const <SubscriptionPlan>[])
+        if (p.active) p,
+    ];
     final settings =
         ref.watch(paymentSettingsProvider).value ?? const PaymentSettings();
     final gatewayLink = switch (_method) {
@@ -93,16 +116,45 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              l.payToOpen,
+              course == null ? l.subscribeAll : l.payToOpen,
               style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 4),
-            Text(widget.course.title, style: t.titleSmall),
-            const SizedBox(height: 4),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: PricePill(widget.course),
-            ),
+            if (course != null) ...[
+              Text(course.title, style: t.titleSmall),
+              const SizedBox(height: 4),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: PricePill(course),
+              ),
+            ] else ...[
+              Text(l.subscribeAllHint, style: t.bodyMedium),
+              const SizedBox(height: 8),
+              if (plans.isEmpty)
+                Card.outlined(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(l.noPlansYet),
+                  ),
+                ),
+              for (final p in plans)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  selected: _plan?.id == p.id,
+                  leading: Icon(
+                    _plan?.id == p.id
+                        ? Icons.radio_button_checked
+                        : Icons.radio_button_unchecked,
+                  ),
+                  title: Text(p.name),
+                  subtitle: Text(l.planMonths(p.months)),
+                  trailing: Text(
+                    l.priceLyd(p.price),
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                  onTap: () => setState(() => _plan = p),
+                ),
+            ],
             const SizedBox(height: 16),
             Text(l.paymentMethods, style: t.labelLarge),
             _MethodTile(
@@ -164,7 +216,9 @@ class _PaymentSheetState extends ConsumerState<PaymentSheet> {
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
-              onPressed: _busy ? null : _send,
+              onPressed: _busy || (course == null && _plan == null)
+                  ? null
+                  : _send,
               icon: const Icon(Icons.send_rounded),
               label: Text(l.sendActivationRequest),
             ),

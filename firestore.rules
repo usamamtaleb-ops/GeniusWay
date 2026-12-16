@@ -48,7 +48,8 @@ service cloud.firestore {
 
     // ---------------- Lessons & quizzes ----------------
     match /lessons/{id} {
-      allow read: if signedIn();
+      // Free sample lessons can be watched by visitors without an account.
+      allow read: if signedIn() || resource.data.get('freePreview', false) == true;
       allow create: if canTeach() && (ownsCourse(request.resource.data.courseId) || isAdmin());
       allow update, delete: if canTeach() && (ownsCourse(resource.data.courseId) || isAdmin());
     }
@@ -71,7 +72,13 @@ service cloud.firestore {
           && get(/databases/$(db)/documents/courses/$(request.resource.data.courseId))
                .data.get('price', 0) == 0)
         || (isAdmin()
-          && id == request.resource.data.userId + '_' + request.resource.data.courseId);
+          && id == request.resource.data.userId + '_' + request.resource.data.courseId)
+        // Paid courses opened by an all-access subscription that hasn't ended.
+        || (signedIn() && request.resource.data.userId == uid()
+          && id == uid() + '_' + request.resource.data.courseId
+          && request.resource.data.viaSubscription == true
+          && exists(/databases/$(db)/documents/subscriptions/$(uid()))
+          && get(/databases/$(db)/documents/subscriptions/$(uid())).data.expiresAt > request.time);
       allow update: if signedIn() && resource.data.userId == uid()
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['completedLessons']);
@@ -90,7 +97,8 @@ service cloud.firestore {
     // Academy payment settings: transfer details and gateway links.
     // Readable by every signed-in user, so never store secret keys here.
     match /settings/{id} {
-      allow read: if signedIn();
+      // "site" holds the public pages, social links and achievements.
+      allow read: if id == 'site' || signedIn();
       allow write: if isAdmin();
     }
 
@@ -130,6 +138,18 @@ service cloud.firestore {
     // Public trainer pages, written by admins only.
     match /trainerProfiles/{id} {
       allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------------- Subscriptions ----------------
+    // Plans are public; an admin sets names, months and prices.
+    match /plans/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    // One per trainee, written by an admin when a payment is approved.
+    match /subscriptions/{userId} {
+      allow read: if signedIn() && (userId == uid() || isAdmin());
       allow write: if isAdmin();
     }
 

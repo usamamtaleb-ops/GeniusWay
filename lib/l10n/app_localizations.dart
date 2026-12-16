@@ -1708,6 +1708,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Earlier'**
   String get earlierSection;
+
+  /// No description provided for @browseFreeLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse free lessons'**
+  String get browseFreeLessons;
+
+  /// No description provided for @noFreeLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No free lessons yet'**
+  String get noFreeLessons;
+
+  /// No description provided for @freeLessonsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch sample lessons from our courses, no account needed.'**
+  String get freeLessonsHint;
+
+  /// No description provided for @signUpToContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up to continue'**
+  String get signUpToContinue;
+
+  /// No description provided for @subscribeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All-access subscription'**
+  String get subscribeAll;
+
+  /// No description provided for @subscribeAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens every paid course for the length of your plan.'**
+  String get subscribeAllHint;
+
+  /// No description provided for @noPlansYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans aren\'t available yet.'**
+  String get noPlansYet;
+
+  /// No description provided for @planMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String planMonths(int count);
+
+  /// No description provided for @orSubscribeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Or subscribe to all courses'**
+  String get orSubscribeAll;
+
+  /// No description provided for @startWithSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your subscription'**
+  String get startWithSubscription;
+
+  /// No description provided for @subscriptionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription ended on {date}'**
+  String subscriptionEnded(String date);
+
+  /// No description provided for @subscriptionUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Active until {date}'**
+  String subscriptionUntil(String date);
+
+  /// No description provided for @subscriptionActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription: {plan}'**
+  String subscriptionActive(String plan);
+
+  /// No description provided for @allAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All-access subscription'**
+  String get allAccessTitle;
+
+  /// No description provided for @noSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription'**
+  String get noSubscription;
+
+  /// No description provided for @subscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get subscribe;
+
+  /// No description provided for @renewSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew'**
+  String get renewSubscription;
+
+  /// No description provided for @subscriptionActivatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is active'**
+  String get subscriptionActivatedTitle;
+
+  /// No description provided for @subscriptionActivatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{plan} is on. Every paid course is open to you now.'**
+  String subscriptionActivatedBody(String plan);
+
+  /// No description provided for @plansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription plans'**
+  String get plansTitle;
+
+  /// No description provided for @plansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each plan opens all paid courses for its months. Trainees pay the same way as for a course, and you activate the request.'**
+  String get plansHint;
+
+  /// No description provided for @addPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a plan'**
+  String get addPlan;
+
+  /// No description provided for @planName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan name'**
+  String get planName;
+
+  /// No description provided for @planDurationMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Length (months)'**
+  String get planDurationMonths;
+
+  /// No description provided for @planPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (LYD)'**
+  String get planPrice;
+
+  /// No description provided for @planInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name, months and a price above 0.'**
+  String get planInvalid;
+
+  /// No description provided for @siteContentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Site pages and links'**
+  String get siteContentTitle;
+
+  /// No description provided for @siteContentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages with text show as links at the bottom of the site. Empty ones stay hidden.'**
+  String get siteContentHint;
+
+  /// No description provided for @pageAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About us'**
+  String get pageAbout;
+
+  /// No description provided for @pageHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and FAQ'**
+  String get pageHelp;
+
+  /// No description provided for @pageContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact us'**
+  String get pageContact;
+
+  /// No description provided for @pagePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get pagePrivacy;
+
+  /// No description provided for @pageTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of use'**
+  String get pageTerms;
+
+  /// No description provided for @pageTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text. Leave a blank line between paragraphs.'**
+  String get pageTextHint;
+
+  /// No description provided for @notWrittenYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written yet'**
+  String get notWrittenYet;
+
+  /// No description provided for @socialLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Social links'**
+  String get socialLinksTitle;
+
+  /// No description provided for @socialLinksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} filled in'**
+  String socialLinksCount(int count);
+
+  /// No description provided for @whatsappHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A number with country code, e.g. 2189…'**
+  String get whatsappHint;
+
+  /// No description provided for @achievementsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Achievements and recognition'**
+  String get achievementsTitle;
+
+  /// No description provided for @addAchievement.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an achievement'**
+  String get addAchievement;
+
+  /// No description provided for @achievementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get achievementTitle;
+
+  /// No description provided for @achievementYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get achievementYear;
+
+  /// No description provided for @downloadForOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to watch offline'**
+  String get downloadForOffline;
+
+  /// No description provided for @removeDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved copy'**
+  String get removeDownload;
+
+  /// No description provided for @savedForOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. You can watch it without internet.'**
+  String get savedForOffline;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving… {percent}%'**
+  String downloading(int percent);
+
+  /// No description provided for @downloadsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved lessons'**
+  String get downloadsTitle;
+
+  /// No description provided for @noDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved lessons. Open a lesson and tap \"Save to watch offline\".'**
+  String get noDownloads;
 }
 
 class _AppLocalizationsDelegate

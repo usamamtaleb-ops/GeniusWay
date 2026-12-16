@@ -915,4 +915,173 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get earlierSection => 'سابقًا';
+
+  @override
+  String get browseFreeLessons => 'تصفّح الدروس المجانية';
+
+  @override
+  String get noFreeLessons => 'لا توجد دروس مجانية بعد';
+
+  @override
+  String get freeLessonsHint => 'شاهد دروسًا نموذجية من دوراتنا بدون ما تسجّل.';
+
+  @override
+  String get signUpToContinue => 'سجّل لتكمل التعلم';
+
+  @override
+  String get subscribeAll => 'اشتراك شامل';
+
+  @override
+  String get subscribeAllHint => 'يفتح كل الدورات المدفوعة طول مدة خطتك.';
+
+  @override
+  String get noPlansYet => 'خطط الاشتراك غير متاحة بعد.';
+
+  @override
+  String planMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      few: '$count أشهر',
+      two: 'شهرين',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get orSubscribeAll => 'أو اشترك في كل الدورات';
+
+  @override
+  String get startWithSubscription => 'ابدأ الدورة ضمن اشتراكك';
+
+  @override
+  String subscriptionEnded(String date) {
+    return 'انتهى اشتراكك في $date';
+  }
+
+  @override
+  String subscriptionUntil(String date) {
+    return 'ساري حتى $date';
+  }
+
+  @override
+  String subscriptionActive(String plan) {
+    return 'اشتراكك: $plan';
+  }
+
+  @override
+  String get allAccessTitle => 'الاشتراك الشامل';
+
+  @override
+  String get noSubscription => 'لا يوجد اشتراك';
+
+  @override
+  String get subscribe => 'اشترك';
+
+  @override
+  String get renewSubscription => 'جدّد';
+
+  @override
+  String get subscriptionActivatedTitle => 'تفعّل اشتراكك';
+
+  @override
+  String subscriptionActivatedBody(String plan) {
+    return 'خطة $plan شغالة، وكل الدورات المدفوعة مفتوحة لك الآن.';
+  }
+
+  @override
+  String get plansTitle => 'خطط الاشتراك';
+
+  @override
+  String get plansHint =>
+      'كل خطة تفتح كل الدورات المدفوعة لعدد أشهرها. المتدرب يدفع بنفس طريقة الدورة، وأنت تفعّل الطلب.';
+
+  @override
+  String get addPlan => 'أضف خطة';
+
+  @override
+  String get planName => 'اسم الخطة';
+
+  @override
+  String get planDurationMonths => 'المدة (بالأشهر)';
+
+  @override
+  String get planPrice => 'السعر (د.ل)';
+
+  @override
+  String get planInvalid => 'اكتب الاسم والمدة والسعر بأرقام أكبر من 0.';
+
+  @override
+  String get siteContentTitle => 'صفحات الموقع وروابطه';
+
+  @override
+  String get siteContentHint =>
+      'الصفحات اللي فيها نص تظهر روابطها أسفل الموقع، والفارغة تبقى مخفية.';
+
+  @override
+  String get pageAbout => 'من نحن';
+
+  @override
+  String get pageHelp => 'المساعدة والأسئلة الشائعة';
+
+  @override
+  String get pageContact => 'تواصل معنا';
+
+  @override
+  String get pagePrivacy => 'سياسة الخصوصية';
+
+  @override
+  String get pageTerms => 'شروط الاستخدام';
+
+  @override
+  String get pageTextHint => 'نص عادي، واترك سطرًا فارغًا بين الفقرات.';
+
+  @override
+  String get notWrittenYet => 'لم يُكتب بعد';
+
+  @override
+  String get socialLinksTitle => 'روابط التواصل';
+
+  @override
+  String socialLinksCount(int count) {
+    return '$count مُعبّأ';
+  }
+
+  @override
+  String get whatsappHint => 'رقم مع مفتاح الدولة، مثل 2189…';
+
+  @override
+  String get achievementsTitle => 'الإنجازات والتكريمات';
+
+  @override
+  String get addAchievement => 'أضف إنجازًا';
+
+  @override
+  String get achievementTitle => 'العنوان';
+
+  @override
+  String get achievementYear => 'السنة';
+
+  @override
+  String get downloadForOffline => 'احفظ للمشاهدة بدون نت';
+
+  @override
+  String get removeDownload => 'احذف النسخة المحفوظة';
+
+  @override
+  String get savedForOffline => 'تم الحفظ، تقدر تشوفه بدون نت.';
+
+  @override
+  String downloading(int percent) {
+    return 'جاري الحفظ… $percent%';
+  }
+
+  @override
+  String get downloadsTitle => 'الدروس المحفوظة';
+
+  @override
+  String get noDownloads =>
+      'لا توجد دروس محفوظة. افتح درسًا واضغط \"احفظ للمشاهدة بدون نت\".';
 }

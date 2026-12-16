@@ -358,6 +358,7 @@ class Enrollment {
     required this.courseId,
     this.completedLessons = const [],
     this.enrolledAt,
+    this.viaSubscription = false,
   });
 
   factory Enrollment.fromMap(Map<String, dynamic> m) => Enrollment(
@@ -366,6 +367,7 @@ class Enrollment {
     completedLessons: ((m['completedLessons'] as List?) ?? const [])
         .cast<String>(),
     enrolledAt: _date(m['enrolledAt']),
+    viaSubscription: (m['viaSubscription'] as bool?) ?? false,
   );
 
   static String docId(String userId, String courseId) => '${userId}_$courseId';
@@ -375,11 +377,20 @@ class Enrollment {
   final List<String> completedLessons;
   final DateTime? enrolledAt;
 
+  /// Opened by an all-access subscription rather than a course payment, so
+  /// access ends when the subscription does.
+  final bool viaSubscription;
+
+  /// Whether the trainee can open the course's lessons now.
+  bool grantsAccess(Subscription? sub, [DateTime? now]) =>
+      !viaSubscription || (sub?.isActive(now) ?? false);
+
   Map<String, dynamic> toMap() => {
     'userId': userId,
     'courseId': courseId,
     'completedLessons': completedLessons,
     'enrolledAt': enrolledAt ?? DateTime.now(),
+    'viaSubscription': viaSubscription,
   };
 }
 
@@ -489,7 +500,33 @@ class PaymentRequest {
     this.reference = '',
     this.status = PaymentStatus.pending,
     this.createdAt,
+    this.planId = '',
+    this.months = 0,
   });
+
+  /// A request for an all-access subscription. Each one gets its own id
+  /// (`sub-<planId>-<time>` in place of a course id) so trainees can renew.
+  factory PaymentRequest.subscription({
+    required AppUser user,
+    required SubscriptionPlan plan,
+    required PaymentMethod method,
+    required String reference,
+  }) {
+    final key = 'sub-${plan.id}-${DateTime.now().millisecondsSinceEpoch}';
+    return PaymentRequest(
+      id: docId(user.id, key),
+      userId: user.id,
+      userName: user.name,
+      userEmail: user.email,
+      courseId: key,
+      courseTitle: plan.name,
+      amount: plan.price,
+      method: method,
+      reference: reference,
+      planId: plan.id,
+      months: plan.months,
+    );
+  }
 
   factory PaymentRequest.fromMap(String id, Map<String, dynamic> m) =>
       PaymentRequest(
@@ -508,6 +545,8 @@ class PaymentRequest {
         reference: (m['reference'] as String?) ?? '',
         status: _enum(PaymentStatus.values, m['status'], PaymentStatus.pending),
         createdAt: _date(m['createdAt']),
+        planId: (m['planId'] as String?) ?? '',
+        months: (m['months'] as num?)?.toInt() ?? 0,
       );
 
   /// One request per trainee and course: `<userId>_<courseId>`.
@@ -529,6 +568,12 @@ class PaymentRequest {
   final PaymentStatus status;
   final DateTime? createdAt;
 
+  /// Set for subscription requests: the plan and how many months it adds.
+  final String planId;
+  final int months;
+
+  bool get isSubscription => months > 0;
+
   Map<String, dynamic> toMap() => {
     'userId': userId,
     'userName': userName,
@@ -540,6 +585,8 @@ class PaymentRequest {
     'reference': reference,
     'status': status.name,
     'createdAt': createdAt ?? DateTime.now(),
+    'planId': planId,
+    'months': months,
   };
 }
 
@@ -689,7 +736,7 @@ class CertificateRecord {
 }
 
 /// Kinds of stored in-app notifications.
-enum NotificationKind { courseActivated }
+enum NotificationKind { courseActivated, subscriptionActivated }
 
 /// A message for one trainee (`notifications`), written by an admin action.
 class AppNotification {
@@ -721,7 +768,9 @@ class AppNotification {
   factory AppNotification.activated(PaymentRequest r) => AppNotification(
     id: 'activated_${r.id}',
     userId: r.userId,
-    kind: NotificationKind.courseActivated,
+    kind: r.isSubscription
+        ? NotificationKind.subscriptionActivated
+        : NotificationKind.courseActivated,
     courseId: r.courseId,
     courseTitle: r.courseTitle,
     createdAt: DateTime.now(),
@@ -742,5 +791,183 @@ class AppNotification {
     'courseTitle': courseTitle,
     'read': read,
     'createdAt': createdAt ?? DateTime.now(),
+  };
+}
+
+/// An all-access plan (`plans`), named and priced by the admin.
+class SubscriptionPlan {
+  const SubscriptionPlan({
+    required this.id,
+    required this.name,
+    required this.months,
+    required this.price,
+    this.active = true,
+  });
+
+  factory SubscriptionPlan.fromMap(String id, Map<String, dynamic> m) =>
+      SubscriptionPlan(
+        id: id,
+        name: (m['name'] as String?) ?? '',
+        months: (m['months'] as num?)?.toInt() ?? 1,
+        price: (m['price'] as num?)?.toInt() ?? 0,
+        active: (m['active'] as bool?) ?? true,
+      );
+
+  final String id;
+  final String name;
+
+  /// How long one payment lasts.
+  final int months;
+
+  /// Price in Libyan dinars.
+  final int price;
+
+  /// Hidden from trainees when false.
+  final bool active;
+
+  Map<String, dynamic> toMap() => {
+    'name': name,
+    'months': months,
+    'price': price,
+    'active': active,
+  };
+}
+
+/// A trainee's all-access subscription (`subscriptions/{userId}`), written
+/// by an admin when a subscription payment is approved.
+class Subscription {
+  const Subscription({
+    required this.userId,
+    required this.planName,
+    required this.expiresAt,
+  });
+
+  factory Subscription.fromMap(String userId, Map<String, dynamic> m) =>
+      Subscription(
+        userId: userId,
+        planName: (m['planName'] as String?) ?? '',
+        expiresAt: _date(m['expiresAt']) ?? DateTime(2000),
+      );
+
+  /// The subscription after approving [request]: months are added to the
+  /// current expiry if it hasn't passed, otherwise to [now].
+  static Subscription extend(
+    Subscription? current,
+    PaymentRequest request, [
+    DateTime? now,
+  ]) {
+    final t = now ?? DateTime.now();
+    final base = current != null && current.expiresAt.isAfter(t)
+        ? current.expiresAt
+        : t;
+    return Subscription(
+      userId: request.userId,
+      planName: request.courseTitle,
+      expiresAt: DateTime(
+        base.year,
+        base.month + request.months,
+        base.day,
+        base.hour,
+        base.minute,
+      ),
+    );
+  }
+
+  final String userId;
+  final String planName;
+  final DateTime expiresAt;
+
+  bool isActive([DateTime? now]) => expiresAt.isAfter(now ?? DateTime.now());
+
+  Map<String, dynamic> toMap() => {
+    'userId': userId,
+    'planName': planName,
+    'expiresAt': expiresAt,
+  };
+}
+
+/// One award or recognition shown on the home page.
+class Achievement {
+  const Achievement({
+    required this.title,
+    this.year = '',
+    this.description = '',
+    this.imageUrl = '',
+  });
+
+  factory Achievement.fromMap(Map<String, dynamic> m) => Achievement(
+    title: (m['title'] as String?) ?? '',
+    year: (m['year'] as String?) ?? '',
+    description: (m['description'] as String?) ?? '',
+    imageUrl: (m['imageUrl'] as String?) ?? '',
+  );
+
+  final String title;
+  final String year;
+  final String description;
+  final String imageUrl;
+
+  Map<String, dynamic> toMap() => {
+    'title': title,
+    'year': year,
+    'description': description,
+    'imageUrl': imageUrl,
+  };
+}
+
+/// Public site content (`settings/site`): info pages, social links and
+/// achievements, all edited by the admin and empty until filled in.
+class SiteContent {
+  const SiteContent({
+    this.pages = const {},
+    this.socials = const {},
+    this.achievements = const [],
+  });
+
+  factory SiteContent.fromMap(Map<String, dynamic> m) => SiteContent(
+    pages: {
+      for (final e in ((m['pages'] as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value ?? ''}',
+    },
+    socials: {
+      for (final e in ((m['socials'] as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value ?? ''}',
+    },
+    achievements: [
+      for (final a in (m['achievements'] as List?) ?? const [])
+        if (a is Map) Achievement.fromMap(a.cast<String, dynamic>()),
+    ],
+  );
+
+  /// Page keys, in footer order.
+  static const pageKeys = ['about', 'help', 'contact', 'privacy', 'terms'];
+
+  /// Social link keys, in footer order.
+  static const socialKeys = [
+    'facebook',
+    'instagram',
+    'youtube',
+    'tiktok',
+    'linkedin',
+    'x',
+    'telegram',
+    'whatsapp',
+    'email',
+  ];
+
+  /// Page key to its text. Missing or empty means not written yet.
+  final Map<String, String> pages;
+
+  /// Social key to its link (or address, for email).
+  final Map<String, String> socials;
+  final List<Achievement> achievements;
+
+  String page(String key) => (pages[key] ?? '').trim();
+  String social(String key) => (socials[key] ?? '').trim();
+
+  Map<String, dynamic> toMap() => {
+    'pages': pages,
+    'socials': socials,
+    'achievements': [for (final a in achievements) a.toMap()],
   };
 }
