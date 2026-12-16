@@ -321,5 +321,6 @@
   "appAndroid": "Android",
   "appIos": "iPhone (iOS)",
   "appLinksTitle": "روابط تحميل التطبيق",
-  "appLinkHint": "اتركه فارغًا ليظهر الزر \"قريبًا\"."
+  "appLinkHint": "اتركه فارغًا ليظهر الزر \"قريبًا\".",
+  "downloadApp": "حمّل التطبيق"
 }

@@ -2026,6 +2026,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leave empty to show the button as \"coming soon\".'**
   String get appLinkHint;
+
+  /// No description provided for @downloadApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the app'**
+  String get downloadApp;
 }
 
 class _AppLocalizationsDelegate

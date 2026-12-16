@@ -1096,4 +1096,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appLinkHint =>
       'Leave empty to show the button as \"coming soon\".';
+
+  @override
+  String get downloadApp => 'Download the app';
 }

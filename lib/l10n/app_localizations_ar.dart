@@ -1099,4 +1099,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appLinkHint => 'اتركه فارغًا ليظهر الزر \"قريبًا\".';
+
+  @override
+  String get downloadApp => 'حمّل التطبيق';
 }

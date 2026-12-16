@@ -560,5 +560,6 @@
   "appAndroid": "Android",
   "appIos": "iPhone (iOS)",
   "appLinksTitle": "App download links",
-  "appLinkHint": "Leave empty to show the button as \"coming soon\"."
+  "appLinkHint": "Leave empty to show the button as \"coming soon\".",
+  "downloadApp": "Download the app"
 }

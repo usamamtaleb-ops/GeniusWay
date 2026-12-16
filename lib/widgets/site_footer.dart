@@ -275,27 +275,16 @@ class AppDownloadButtons extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!kIsWeb) return const SizedBox.shrink();
-    final l = context.l10n;
     final site = ref.watch(siteContentProvider).value ?? const SiteContent();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 8,
         children: [
-          Text(
-            l.getTheApp,
-            style: Theme.of(context).textTheme.titleSmall
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final k in SiteContent.appKeys)
-                _AppButton(platform: k, url: site.app(k)),
-            ],
-          ),
+          for (final k in SiteContent.appKeys)
+            _AppButton(platform: k, url: site.app(k)),
         ],
       ),
     );
@@ -312,20 +301,20 @@ class _AppButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final ready = url.isNotEmpty;
+    // The platform's own logo says which store; the text says what it does.
     final icon = Icon(
-      platform == 'ios' ? Icons.phone_iphone : Icons.phone_android,
+      platform == 'ios' ? Icons.apple : Icons.android,
+      size: 24,
+      semanticLabel: appLabel(l, platform),
     );
-    final label = Text(
-      ready
-          ? appLabel(l, platform)
-          : '${appLabel(l, platform)} · ${l.comingSoon}',
-    );
-    return ready
+    final label = Text(ready ? l.downloadApp : l.comingSoon);
+    final button = ready
         ? FilledButton.icon(
             onPressed: () => openLink(context, url),
             icon: icon,
             label: label,
           )
         : OutlinedButton.icon(onPressed: null, icon: icon, label: label);
+    return Tooltip(message: appLabel(l, platform), child: button);
   }
 }
