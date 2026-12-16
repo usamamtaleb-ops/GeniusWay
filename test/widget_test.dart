@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geniusway/app.dart';
 import 'package:geniusway/core/progress.dart';
+import 'package:geniusway/core/reminders.dart';
 import 'package:geniusway/core/utils.dart';
 import 'package:geniusway/data/backend.dart';
 import 'package:geniusway/data/demo_backend.dart';
@@ -75,6 +76,11 @@ void main() {
       expect(await b.pendingPaymentRequests(), isEmpty);
       final mine = await b.myEnrollments('student1');
       expect(mine.map((e) => e.courseId), contains(course.id));
+      final notes = await b.myNotifications('student1');
+      expect(notes.single.courseId, course.id);
+      expect(notes.single.read, isFalse);
+      await b.markNotificationsRead(notes);
+      expect((await b.myNotifications('student1')).single.read, isTrue);
     });
 
     test('a gateway opens by itself once its https link is saved', () {
@@ -174,6 +180,59 @@ void main() {
       expect(certificateNumber('u', 'c'), certificateNumber('u', 'c'));
       expect(certificateNumber('u', 'c'), isNot(certificateNumber('u', 'd')));
       expect(certificateNumber('u', 'c'), startsWith('GW-'));
+    });
+  });
+
+  group('certificate check and reminders', () {
+    test(
+      'an enrolled trainee records a certificate anyone can look up',
+      () async {
+        final b = DemoBackend();
+        await b.signIn('student@geniusway.app', DemoBackend.demoPassword);
+        final me = (await b.authChanges().first)!;
+        final mine = {for (final e in await b.myEnrollments(me.id)) e.courseId};
+        final course = (await b.publishedCourses()).firstWhere(
+          (c) => !c.isPaid && !mine.contains(c.id),
+        );
+        final record = CertificateRecord(
+          number: certificateNumber(me.id, course.id),
+          userId: me.id,
+          traineeName: me.name,
+          courseId: course.id,
+          courseTitle: course.title,
+          trainerName: course.trainerName,
+          completedAt: DateTime(2026, 12, 16),
+        );
+        await expectLater(b.issueCertificate(record), throwsA(isA<Object>()));
+        await b.enroll(me.id, course.id);
+        await b.issueCertificate(record);
+        expect((await b.certificate(record.number))?.courseTitle, course.title);
+        expect(await b.certificate('GW-00000000'), isNull);
+        expect(CertificateRecord.pattern.hasMatch(record.number), isTrue);
+      },
+    );
+
+    test('reminders show my live lessons within a day or on now', () {
+      final now = DateTime(2030, 1, 1, 12);
+      Lesson live(String id, String course, DateTime at) => Lesson(
+        id: id,
+        courseId: course,
+        trainerId: 't',
+        title: id,
+        type: LessonType.live,
+        liveAt: at,
+      );
+      final lessons = [
+        live('soon', 'mine', now.add(const Duration(hours: 5))),
+        live('on', 'mine', now.subtract(const Duration(minutes: 5))),
+        live('later', 'mine', now.add(const Duration(days: 3))),
+        live('over', 'mine', now.subtract(const Duration(hours: 5))),
+        live('other', 'theirs', now.add(const Duration(hours: 1))),
+      ];
+      expect(liveReminders(lessons, {'mine'}, now).map((l) => l.id), [
+        'on',
+        'soon',
+      ]);
     });
   });
 
@@ -309,6 +368,52 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('أسامة بن طالب'), findsOneWidget);
+    });
+  }
+
+  for (final found in [true, false]) {
+    testWidgets('verify page shows ${found ? 'a valid' : 'no'} certificate', (
+      tester,
+    ) async {
+      final b = DemoBackend();
+      String number = 'GW-00000000';
+      if (found) {
+        await tester.runAsync(() async {
+          await b.signIn('student@geniusway.app', DemoBackend.demoPassword);
+          final me = (await b.authChanges().first)!;
+          await b.enroll(me.id, 'c1');
+          final course = (await b.course('c1'))!;
+          number = certificateNumber(me.id, course.id);
+          await b.issueCertificate(
+            CertificateRecord(
+              number: number,
+              userId: me.id,
+              traineeName: 'متدرب تجريبي',
+              courseId: course.id,
+              courseTitle: course.title,
+              trainerName: course.trainerName,
+              completedAt: DateTime(2026, 12, 16),
+            ),
+          );
+        });
+      }
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [backendProvider.overrideWithValue(b)],
+          child: GeniusWayApp(verifyNumber: number),
+        ),
+      );
+      await settle(tester);
+      if (found) {
+        expect(find.text('هذه الشهادة صحيحة'), findsOneWidget);
+        expect(find.text('متدرب تجريبي'), findsOneWidget);
+      } else {
+        expect(find.text('لا توجد شهادة بهذا الرقم'), findsOneWidget);
+      }
+      await tester.ensureVisible(find.text('افتح GeniusWay'));
+      await tester.tap(find.text('افتح GeniusWay'));
+      await settle(tester);
+      expect(find.text('هذه الشهادة صحيحة'), findsNothing);
     });
   }
 

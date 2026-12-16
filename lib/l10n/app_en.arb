@@ -423,5 +423,40 @@
   "trainerProfilesTitle": "Trainer profiles",
   "trainerProfilesHint": "Choose a trainer to edit their photo and bio.",
   "photoUrl": "Photo link",
-  "photoUrlHint": "A direct link to a picture (https://…)"
+  "photoUrlHint": "A direct link to a picture (https://…)",
+  "scanToVerify": "Scan to verify",
+  "verifyTitle": "Certificate check",
+  "verifyValid": "This certificate is valid",
+  "verifyNotFound": "No certificate with this number",
+  "verifyNotFoundHint": "Check the number printed under the QR code, or ask the trainee for a new copy.",
+  "traineeLabel": "Trainee",
+  "courseLabel": "Course",
+  "openGeniusWay": "Open GeniusWay",
+  "certificateNotRecorded": "The QR check could not be recorded yet. It will work once you open the certificate again.",
+  "notificationsTitle": "Notifications",
+  "noNotifications": "Nothing new for now",
+  "courseActivatedTitle": "Your course is active",
+  "courseActivatedBody": "{course} is open now. You can start the lessons.",
+  "liveReminderTitle": "Live lesson soon",
+  "liveNowTitle": "Live lesson on now",
+  "liveReminderBody": "{lesson} · {time}",
+  "upcomingLiveSection": "Coming up",
+  "earlierSection": "Earlier",
+  "@courseActivatedBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "@liveReminderBody": {
+    "placeholders": {
+      "lesson": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

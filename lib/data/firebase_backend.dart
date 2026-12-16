@@ -35,6 +35,10 @@ class FirebaseBackend implements Backend {
       _db.collection('reviews');
   CollectionReference<Map<String, dynamic>> get _trainerProfiles =>
       _db.collection('trainerProfiles');
+  CollectionReference<Map<String, dynamic>> get _certificates =>
+      _db.collection('certificates');
+  CollectionReference<Map<String, dynamic>> get _notifications =>
+      _db.collection('notifications');
   CollectionReference<Map<String, dynamic>> get _payments =>
       _db.collection('paymentRequests');
   DocumentReference<Map<String, dynamic>> get _paymentSettings =>
@@ -400,6 +404,8 @@ class FirebaseBackend implements Backend {
         Enrollment(userId: request.userId, courseId: request.courseId).toMap(),
         SetOptions(merge: true),
       );
+      final note = AppNotification.activated(request);
+      batch.set(_notifications.doc(note.id), note.toMap());
     }
     await batch.commit();
   });
@@ -437,4 +443,44 @@ class FirebaseBackend implements Backend {
         .doc(TrainerProfile.docId(profile.name))
         .set(profile.toMap()),
   );
+
+  // ---------------- Certificates ----------------
+
+  @override
+  Future<void> issueCertificate(CertificateRecord record) =>
+      _guard(() => _certificates.doc(record.number).set(record.toMap()));
+
+  @override
+  Future<CertificateRecord?> certificate(String number) => _guard(() async {
+    if (!CertificateRecord.pattern.hasMatch(number)) return null;
+    final d = await _certificates.doc(number).get();
+    final data = d.data();
+    return data == null ? null : CertificateRecord.fromMap(d.id, data);
+  });
+
+  // ---------------- Notifications ----------------
+
+  @override
+  Future<List<AppNotification>> myNotifications(
+    String userId,
+  ) => _guard(() async {
+    final q = await _notifications.where('userId', isEqualTo: userId).get();
+    return q.docs.map((d) => AppNotification.fromMap(d.id, d.data())).toList()
+      ..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      );
+  });
+
+  @override
+  Future<void> markNotificationsRead(List<AppNotification> items) =>
+      _guard(() async {
+        final unread = items.where((n) => !n.read).toList();
+        if (unread.isEmpty) return;
+        final batch = _db.batch();
+        for (final n in unread) {
+          batch.update(_notifications.doc(n.id), {'read': true});
+        }
+        await batch.commit();
+      });
 }

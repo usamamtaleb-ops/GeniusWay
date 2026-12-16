@@ -132,5 +132,36 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    // ---------------- Certificates ----------------
+    // Public so the QR code on a certificate can be checked by anyone.
+    // A trainee records their own certificate for a course they are enrolled
+    // in; the course title and trainer must match the course itself.
+    match /certificates/{number} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && number.matches('GW-[0-9A-F]{8}')
+        && request.resource.data.userId == uid()
+        && (resource == null || resource.data.userId == uid())
+        && exists(/databases/$(db)/documents/enrollments/$(uid() + '_' + request.resource.data.courseId))
+        && request.resource.data.courseTitle
+          == get(/databases/$(db)/documents/courses/$(request.resource.data.courseId)).data.title
+        && request.resource.data.trainerName
+          == get(/databases/$(db)/documents/courses/$(request.resource.data.courseId)).data.trainerName
+        && request.resource.data.traineeName is string
+        && request.resource.data.traineeName.size() <= 120;
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Notifications ----------------
+    // Written by an admin action (e.g. activating a paid course); the
+    // trainee reads them and may only flip `read`.
+    match /notifications/{id} {
+      allow read: if signedIn() && resource.data.userId == uid();
+      allow create: if isAdmin();
+      allow update: if signedIn() && resource.data.userId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.userId == uid());
+    }
   }
 }

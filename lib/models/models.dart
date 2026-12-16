@@ -642,3 +642,105 @@ class TrainerProfile {
     'photoUrl': photoUrl,
   };
 }
+
+/// An issued certificate (`certificates/{number}`), readable by anyone so the
+/// QR code printed on it can be checked on the public verification page.
+class CertificateRecord {
+  const CertificateRecord({
+    required this.number,
+    required this.userId,
+    required this.traineeName,
+    required this.courseId,
+    required this.courseTitle,
+    required this.trainerName,
+    required this.completedAt,
+  });
+
+  factory CertificateRecord.fromMap(String number, Map<String, dynamic> m) =>
+      CertificateRecord(
+        number: number,
+        userId: (m['userId'] as String?) ?? '',
+        traineeName: (m['traineeName'] as String?) ?? '',
+        courseId: (m['courseId'] as String?) ?? '',
+        courseTitle: (m['courseTitle'] as String?) ?? '',
+        trainerName: (m['trainerName'] as String?) ?? '',
+        completedAt: _date(m['completedAt']) ?? DateTime.now(),
+      );
+
+  /// Shape of a certificate number, e.g. `GW-1A2B3C4D`.
+  static final pattern = RegExp(r'^GW-[0-9A-F]{8}$');
+
+  final String number;
+  final String userId;
+  final String traineeName;
+  final String courseId;
+  final String courseTitle;
+  final String trainerName;
+  final DateTime completedAt;
+
+  Map<String, dynamic> toMap() => {
+    'userId': userId,
+    'traineeName': traineeName,
+    'courseId': courseId,
+    'courseTitle': courseTitle,
+    'trainerName': trainerName,
+    'completedAt': completedAt,
+  };
+}
+
+/// Kinds of stored in-app notifications.
+enum NotificationKind { courseActivated }
+
+/// A message for one trainee (`notifications`), written by an admin action.
+class AppNotification {
+  const AppNotification({
+    required this.id,
+    required this.userId,
+    required this.kind,
+    required this.courseId,
+    required this.courseTitle,
+    this.read = false,
+    this.createdAt,
+  });
+
+  factory AppNotification.fromMap(String id, Map<String, dynamic> m) =>
+      AppNotification(
+        id: id,
+        userId: (m['userId'] as String?) ?? '',
+        kind: NotificationKind.values.firstWhere(
+          (k) => k.name == m['kind'],
+          orElse: () => NotificationKind.courseActivated,
+        ),
+        courseId: (m['courseId'] as String?) ?? '',
+        courseTitle: (m['courseTitle'] as String?) ?? '',
+        read: (m['read'] as bool?) ?? false,
+        createdAt: _date(m['createdAt']),
+      );
+
+  /// The notification sent when a payment request is approved.
+  factory AppNotification.activated(PaymentRequest r) => AppNotification(
+    id: 'activated_${r.id}',
+    userId: r.userId,
+    kind: NotificationKind.courseActivated,
+    courseId: r.courseId,
+    courseTitle: r.courseTitle,
+    createdAt: DateTime.now(),
+  );
+
+  final String id;
+  final String userId;
+  final NotificationKind kind;
+  final String courseId;
+  final String courseTitle;
+  final bool read;
+  final DateTime? createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'userId': userId,
+    'kind': kind.name,
+    'courseId': courseId,
+    'courseTitle': courseTitle,
+    'read': read,
+    'createdAt': createdAt ?? DateTime.now(),
+  };
+}

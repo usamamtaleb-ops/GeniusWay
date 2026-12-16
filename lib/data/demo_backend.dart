@@ -28,6 +28,8 @@ class DemoBackend implements Backend {
   final _payments = <String, PaymentRequest>{};
   final _reviews = <String, Review>{};
   final _trainerProfiles = <String, TrainerProfile>{};
+  final _certificates = <String, CertificateRecord>{};
+  final _notifications = <String, AppNotification>{};
   var _paymentSettings = const PaymentSettings();
 
   final _auth = StreamController<AppUser?>.broadcast();
@@ -322,8 +324,53 @@ class DemoBackend implements Backend {
               enrolledAt: DateTime.now(),
             ),
           );
+          final note = AppNotification.activated(request);
+          _notifications[note.id] = note;
         }
       });
+
+  // ---------------- Certificates ----------------
+
+  @override
+  Future<void> issueCertificate(CertificateRecord record) => _delay(() {
+    final user = _current;
+    if (user == null ||
+        user.id != record.userId ||
+        !_enrollments.containsKey(
+          Enrollment.docId(record.userId, record.courseId),
+        )) {
+      throw const BackendException('permission-denied');
+    }
+    _certificates[record.number] = record;
+  });
+
+  @override
+  Future<CertificateRecord?> certificate(String number) =>
+      _delay(() => _certificates[number]);
+
+  // ---------------- Notifications ----------------
+
+  @override
+  Future<List<AppNotification>> myNotifications(String userId) => _delay(
+    () => _notifications.values.where((n) => n.userId == userId).toList()
+      ..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      ),
+  );
+
+  @override
+  Future<void> markNotificationsRead(List<AppNotification> items) => _delay(() {
+    for (final n in items) {
+      final cur = _notifications[n.id];
+      if (cur != null) {
+        _notifications[n.id] = AppNotification.fromMap(n.id, {
+          ...cur.toMap(),
+          'read': true,
+        });
+      }
+    }
+  });
 
   // ---------------- Reviews ----------------
 

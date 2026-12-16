@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/reminders.dart';
 import '../models/models.dart';
 import 'backend.dart';
 import 'locale_store.dart';
@@ -160,3 +161,36 @@ final trainerProfileProvider = Provider.family<TrainerProfile, String>(
           .firstOrNull ??
       TrainerProfile(name: name),
 );
+
+// ---- Notifications ----
+
+final myNotificationsProvider = FutureProvider<List<AppNotification>>((
+  ref,
+) async {
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return const [];
+  return ref.watch(backendProvider).myNotifications(user.id);
+});
+
+/// Live lessons of my courses starting within a day, or on now.
+final liveRemindersProvider = FutureProvider<List<Lesson>>((ref) async {
+  final enrollments = await ref.watch(myEnrollmentsProvider.future);
+  if (enrollments.isEmpty) return const [];
+  final lessons = await ref.watch(liveLessonsProvider.future);
+  return liveReminders(lessons, {for (final e in enrollments) e.courseId});
+});
+
+/// Number shown on the bell: unread notifications plus live reminders.
+final notificationBadgeProvider = Provider<int>((ref) {
+  final unread = (ref.watch(myNotificationsProvider).value ?? const [])
+      .where((n) => !n.read)
+      .length;
+  final reminders = ref.watch(liveRemindersProvider).value?.length ?? 0;
+  return unread + reminders;
+});
+
+/// Public certificate lookup for the verification page.
+final certificateLookupProvider =
+    FutureProvider.family<CertificateRecord?, String>(
+      (ref, number) => ref.watch(backendProvider).certificate(number),
+    );

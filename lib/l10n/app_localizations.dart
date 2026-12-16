@@ -1600,6 +1600,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A direct link to a picture (https://…)'**
   String get photoUrlHint;
+
+  /// No description provided for @scanToVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to verify'**
+  String get scanToVerify;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate check'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyValid.
+  ///
+  /// In en, this message translates to:
+  /// **'This certificate is valid'**
+  String get verifyValid;
+
+  /// No description provided for @verifyNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificate with this number'**
+  String get verifyNotFound;
+
+  /// No description provided for @verifyNotFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the number printed under the QR code, or ask the trainee for a new copy.'**
+  String get verifyNotFoundHint;
+
+  /// No description provided for @traineeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainee'**
+  String get traineeLabel;
+
+  /// No description provided for @courseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get courseLabel;
+
+  /// No description provided for @openGeniusWay.
+  ///
+  /// In en, this message translates to:
+  /// **'Open GeniusWay'**
+  String get openGeniusWay;
+
+  /// No description provided for @certificateNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'The QR check could not be recorded yet. It will work once you open the certificate again.'**
+  String get certificateNotRecorded;
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new for now'**
+  String get noNotifications;
+
+  /// No description provided for @courseActivatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your course is active'**
+  String get courseActivatedTitle;
+
+  /// No description provided for @courseActivatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} is open now. You can start the lessons.'**
+  String courseActivatedBody(String course);
+
+  /// No description provided for @liveReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lesson soon'**
+  String get liveReminderTitle;
+
+  /// No description provided for @liveNowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live lesson on now'**
+  String get liveNowTitle;
+
+  /// No description provided for @liveReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{lesson} · {time}'**
+  String liveReminderBody(String lesson, String time);
+
+  /// No description provided for @upcomingLiveSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming up'**
+  String get upcomingLiveSection;
+
+  /// No description provided for @earlierSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get earlierSection;
 }
 
 class _AppLocalizationsDelegate

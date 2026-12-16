@@ -41,7 +41,8 @@ class PaymentRequestsSection extends ConsumerWidget {
       );
       ref
         ..invalidate(pendingPaymentsProvider)
-        ..invalidate(enrollmentCountProvider(r.courseId));
+        ..invalidate(enrollmentCountProvider(r.courseId))
+        ..invalidate(myNotificationsProvider);
       if (ok && approve && context.mounted) context.toast(l.paymentActivated);
     }
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/theme.dart';
 import '../../core/utils.dart';
@@ -33,6 +35,39 @@ class CertificateScreen extends ConsumerStatefulWidget {
 class _CertificateScreenState extends ConsumerState<CertificateScreen> {
   final _boundary = GlobalKey();
   bool _busy = false;
+  bool _recordFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_record());
+  }
+
+  /// Saves the public record behind the QR code. A failure doesn't block the
+  /// certificate; it shows a short note instead.
+  Future<void> _record() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final c = widget.course;
+    try {
+      await ref
+          .read(backendProvider)
+          .issueCertificate(
+            CertificateRecord(
+              number: certificateNumber(user.id, c.id),
+              userId: user.id,
+              traineeName: _nameOf(user),
+              courseId: c.id,
+              courseTitle: c.title,
+              trainerName: c.trainerName,
+              completedAt: widget.completedAt,
+            ),
+          );
+    } on Object catch (e) {
+      debugPrint('Certificate record failed: $e');
+      if (mounted) setState(() => _recordFailed = true);
+    }
+  }
 
   Future<void> _download() async {
     setState(() => _busy = true);
@@ -80,13 +115,21 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
                 child: RepaintBoundary(
                   key: _boundary,
                   child: CertificateView(
-                    traineeName: user.name.isNotEmpty ? user.name : user.email,
+                    traineeName: _nameOf(user),
                     course: widget.course,
                     date: widget.completedAt,
                     number: certificateNumber(user.id, widget.course.id),
                   ),
                 ),
               ),
+              if (_recordFailed) ...[
+                const SizedBox(height: 12),
+                Text(
+                  l.certificateNotRecorded,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _busy ? null : _download,
@@ -100,6 +143,14 @@ class _CertificateScreenState extends ConsumerState<CertificateScreen> {
     );
   }
 }
+
+String _nameOf(AppUser user) => user.name.isNotEmpty ? user.name : user.email;
+
+/// Public address of the site, used for links printed on certificates.
+const siteUrl = 'https://usamamtaleb-ops.github.io/GeniusWay/';
+
+/// The page that the certificate's QR code opens.
+String verifyUrl(String number) => '$siteUrl?verify=$number';
 
 /// A short, stable reference printed on the certificate.
 String certificateNumber(String userId, String courseId) {
@@ -150,7 +201,7 @@ class CertificateView extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 64, vertical: 36),
           child: Column(
             children: [
-              const BrandLogo(size: 120),
+              const BrandLogo(size: 96),
               const SizedBox(height: 12),
               Text(
                 l.certificateTitle,
@@ -189,6 +240,27 @@ class CertificateView extends StatelessWidget {
                     software: course.software,
                     category: course.category,
                     size: 72,
+                  ),
+                  const SizedBox(width: 24),
+                  Column(
+                    children: [
+                      QrImageView(
+                        data: verifyUrl(number),
+                        size: 84,
+                        padding: EdgeInsets.zero,
+                        backgroundColor: Colors.white,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: Brand.purple,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: ink,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(l.scanToVerify, style: s(12, c: Brand.gray)),
+                    ],
                   ),
                   const Spacer(),
                   _Field(

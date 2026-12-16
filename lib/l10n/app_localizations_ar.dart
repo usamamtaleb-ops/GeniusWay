@@ -855,4 +855,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get photoUrlHint => 'رابط مباشر لصورة (https://…)';
+
+  @override
+  String get scanToVerify => 'امسح للتحقق';
+
+  @override
+  String get verifyTitle => 'التحقق من الشهادة';
+
+  @override
+  String get verifyValid => 'هذه الشهادة صحيحة';
+
+  @override
+  String get verifyNotFound => 'لا توجد شهادة بهذا الرقم';
+
+  @override
+  String get verifyNotFoundHint =>
+      'تأكد من الرقم المطبوع تحت رمز QR، أو اطلب من المتدرب نسخة جديدة.';
+
+  @override
+  String get traineeLabel => 'المتدرب';
+
+  @override
+  String get courseLabel => 'الدورة';
+
+  @override
+  String get openGeniusWay => 'افتح GeniusWay';
+
+  @override
+  String get certificateNotRecorded =>
+      'لم يُسجَّل التحقق بعد. سيعمل رمز QR لما تفتح الشهادة مرة ثانية.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get noNotifications => 'لا جديد حاليًا';
+
+  @override
+  String get courseActivatedTitle => 'تفعّلت دورتك';
+
+  @override
+  String courseActivatedBody(String course) {
+    return 'دورة $course مفتوحة الآن، تقدر تبدأ الدروس.';
+  }
+
+  @override
+  String get liveReminderTitle => 'درس مباشر قريبًا';
+
+  @override
+  String get liveNowTitle => 'درس مباشر الآن';
+
+  @override
+  String liveReminderBody(String lesson, String time) {
+    return '$lesson · $time';
+  }
+
+  @override
+  String get upcomingLiveSection => 'قريبًا';
+
+  @override
+  String get earlierSection => 'سابقًا';
 }

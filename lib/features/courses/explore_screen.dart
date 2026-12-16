@@ -7,6 +7,7 @@ import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../notifications/notifications_screen.dart';
 import '../trainers/trainer_profile_screen.dart';
 import 'course_detail_screen.dart';
 
@@ -70,9 +71,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        l.welcomeUser(user?.name ?? ''),
-                        style: t.titleMedium?.copyWith(color: Colors.white70),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l.welcomeUser(user?.name ?? ''),
+                              style: t.titleMedium?.copyWith(
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ),
+                          if (user != null)
+                            const NotificationBell(color: Colors.white),
+                        ],
                       ),
                       const SizedBox(height: 4),
                       Text(

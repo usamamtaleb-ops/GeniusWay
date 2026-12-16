@@ -850,4 +850,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get photoUrlHint => 'A direct link to a picture (https://…)';
+
+  @override
+  String get scanToVerify => 'Scan to verify';
+
+  @override
+  String get verifyTitle => 'Certificate check';
+
+  @override
+  String get verifyValid => 'This certificate is valid';
+
+  @override
+  String get verifyNotFound => 'No certificate with this number';
+
+  @override
+  String get verifyNotFoundHint =>
+      'Check the number printed under the QR code, or ask the trainee for a new copy.';
+
+  @override
+  String get traineeLabel => 'Trainee';
+
+  @override
+  String get courseLabel => 'Course';
+
+  @override
+  String get openGeniusWay => 'Open GeniusWay';
+
+  @override
+  String get certificateNotRecorded =>
+      'The QR check could not be recorded yet. It will work once you open the certificate again.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get noNotifications => 'Nothing new for now';
+
+  @override
+  String get courseActivatedTitle => 'Your course is active';
+
+  @override
+  String courseActivatedBody(String course) {
+    return '$course is open now. You can start the lessons.';
+  }
+
+  @override
+  String get liveReminderTitle => 'Live lesson soon';
+
+  @override
+  String get liveNowTitle => 'Live lesson on now';
+
+  @override
+  String liveReminderBody(String lesson, String time) {
+    return '$lesson · $time';
+  }
+
+  @override
+  String get upcomingLiveSection => 'Coming up';
+
+  @override
+  String get earlierSection => 'Earlier';
 }

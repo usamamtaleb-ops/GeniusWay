@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,9 +23,16 @@ Future<void> main() async {
         backendProvider.overrideWithValue(backend),
         savedLocaleProvider.overrideWithValue(locale),
       ],
-      child: const GeniusWayApp(),
+      child: GeniusWayApp(verifyNumber: _verifyParam()),
     ),
   );
+}
+
+/// The certificate number in a `?verify=` web link, upper-cased and trimmed.
+String? _verifyParam() {
+  if (!kIsWeb) return null;
+  final v = Uri.base.queryParameters['verify']?.trim().toUpperCase();
+  return (v == null || v.isEmpty) ? null : v;
 }
 
 Future<Backend> _createBackend() async {

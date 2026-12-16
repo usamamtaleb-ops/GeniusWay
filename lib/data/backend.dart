@@ -100,4 +100,15 @@ abstract interface class Backend {
   // ---- Trainer profiles ----
   Future<List<TrainerProfile>> trainerProfiles();
   Future<void> saveTrainerProfile(TrainerProfile profile);
+
+  // ---- Certificates ----
+  /// Records (or refreshes) the signed-in trainee's certificate.
+  Future<void> issueCertificate(CertificateRecord record);
+
+  /// Public lookup for the verification page. Null when there is none.
+  Future<CertificateRecord?> certificate(String number);
+
+  // ---- Notifications ----
+  Future<List<AppNotification>> myNotifications(String userId);
+  Future<void> markNotificationsRead(List<AppNotification> items);
 }
