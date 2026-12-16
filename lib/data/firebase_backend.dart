@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 
+import '../core/owner.dart';
 import '../models/models.dart';
 import 'backend.dart';
 
@@ -67,9 +68,15 @@ class FirebaseBackend implements Backend {
 
   @override
   Stream<AppUser?> authChanges() {
-    return _auth.authStateChanges().asyncExpand((user) {
-      if (user == null) return Stream<AppUser?>.value(null);
-      return _users.doc(user.uid).snapshots().map((snap) {
+    return _auth.authStateChanges().asyncExpand((user) async* {
+      if (user == null) {
+        yield null;
+        return;
+      }
+      if (isOwnerAccount(user.email, verified: user.emailVerified)) {
+        await _ensureOwnerIsAdmin(user);
+      }
+      yield* _users.doc(user.uid).snapshots().map((snap) {
         final data = snap.data();
         if (data == null) {
           return AppUser(
@@ -81,6 +88,32 @@ class FirebaseBackend implements Backend {
         return AppUser.fromMap(user.uid, data);
       });
     });
+  }
+
+  /// Makes the owner's account an admin, creating its profile if needed.
+  /// Fails quietly (for example before the new rules are published), and
+  /// the account then stays as it was.
+  Future<void> _ensureOwnerIsAdmin(User user) async {
+    try {
+      final doc = _users.doc(user.uid);
+      final snap = await doc.get();
+      if (!snap.exists) {
+        final admin = AppUser(
+          id: user.uid,
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          role: UserRole.admin,
+        );
+        await doc.set({
+          ...admin.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      } else if (snap.data()?['role'] != UserRole.admin.name) {
+        await doc.update({'role': UserRole.admin.name});
+      }
+    } on Object catch (e) {
+      debugPrint('Owner admin setup skipped: $e');
+    }
   }
 
   @override
@@ -118,10 +151,12 @@ class FirebaseBackend implements Backend {
     final doc = _users.doc(fbUser.uid);
     if ((await doc.get()).exists) return;
     // First Google sign-in: create a learner profile from the Google account.
+    final owner = isOwnerAccount(fbUser.email, verified: fbUser.emailVerified);
     final user = AppUser(
       id: fbUser.uid,
       name: fbUser.displayName ?? '',
       email: fbUser.email ?? '',
+      role: owner ? UserRole.admin : UserRole.student,
     );
     await doc.set({...user.toMap(), 'createdAt': FieldValue.serverTimestamp()});
   });

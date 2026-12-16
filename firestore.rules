@@ -8,7 +8,17 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function uid() { return request.auth.uid; }
     function me() { return get(/databases/$(db)/documents/users/$(uid())).data; }
-    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    // The site owner's Google account, matched by the SHA-256 of its
+    // verified email (the same hash as lib/core/owner.dart), is always an
+    // admin. Other admins are still set with role = 'admin'.
+    function isOwnerAccount() {
+      return signedIn() && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower()
+          == 'a8b7b5c42880d5b5a772d45ca8083b5fbf25db89af6c2857da4e0d9e8d4adebb';
+    }
+    function isAdmin() {
+      return signedIn() && (isOwnerAccount() || me().role == 'admin');
+    }
     // Approved trainers (and admins) may publish content.
     function canTeach() {
       return signedIn() && (isAdmin() ||
@@ -22,9 +32,11 @@ service cloud.firestore {
     // ---------------- Users ----------------
     match /users/{userId} {
       allow read: if signedIn() && (userId == uid() || isAdmin());
-      // Self sign-up: learner, or trainer awaiting approval. Never admin.
+      // Self sign-up: learner, or trainer awaiting approval. Only the
+      // owner's account may start as admin.
       allow create: if signedIn() && userId == uid()
-        && ((request.resource.data.role == 'student'
+        && ((request.resource.data.role == 'admin' && isOwnerAccount())
+          || (request.resource.data.role == 'student'
               && request.resource.data.trainerStatus == 'none')
           || (request.resource.data.role == 'trainer'
               && request.resource.data.trainerStatus == 'pending'));

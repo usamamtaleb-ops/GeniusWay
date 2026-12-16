@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geniusway/core/owner.dart';
 import 'package:geniusway/app.dart';
 import 'package:geniusway/core/offline/downloads.dart';
 import 'package:geniusway/core/progress.dart';
@@ -553,6 +554,13 @@ void main() {
     await tester.tap(find.widgetWithText(TrainerLink, ibrahimName).first);
     await settle(tester);
     expect(find.text('AutoCAD · Civil 3D · SketchUp'), findsOneWidget);
+  });
+
+  test('only the verified owner account is made admin', () {
+    expect(isOwnerAccount('someone@example.com', verified: true), isFalse);
+    expect(isOwnerAccount('', verified: true), isFalse);
+    expect(isOwnerAccount(null, verified: true), isFalse);
+    expect(ownerEmailSha256, hasLength(64));
   });
 }
 
