@@ -29,6 +29,12 @@ android {
         versionName = flutter.versionName
     }
 
+    // Release lint crashes inside the Firebase plugin's Kotlin sources
+    // (a lint bug, not an app error), so it is skipped for release builds.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
