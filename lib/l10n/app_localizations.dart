@@ -2032,6 +2032,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download the app'**
   String get downloadApp;
+
+  /// No description provided for @coursesAndLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses & lessons'**
+  String get coursesAndLessons;
+
+  /// No description provided for @coursesAndLessonsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.'**
+  String get coursesAndLessonsHint;
+
+  /// No description provided for @allCoursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All courses'**
+  String get allCoursesTitle;
 }
 
 class _AppLocalizationsDelegate

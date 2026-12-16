@@ -160,6 +160,9 @@ class DemoBackend implements Backend {
   );
 
   @override
+  Future<List<Course>> allCourses() => _delay(() => _sorted(_courses.values));
+
+  @override
   Future<Course?> course(String id) => _delay(() => _courses[id]);
 
   @override

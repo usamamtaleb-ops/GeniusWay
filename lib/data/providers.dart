@@ -55,6 +55,11 @@ final trainerCoursesProvider = FutureProvider.family<List<Course>, String>(
   (ref, trainerId) => ref.watch(backendProvider).coursesByTrainer(trainerId),
 );
 
+/// Every course on the platform, for the admin's course and lesson manager.
+final allCoursesProvider = FutureProvider<List<Course>>(
+  (ref) => ref.watch(backendProvider).allCourses(),
+);
+
 final courseProvider = FutureProvider.family<Course?, String>(
   (ref, id) => ref.watch(backendProvider).course(id),
 );

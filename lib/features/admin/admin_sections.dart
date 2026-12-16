@@ -6,6 +6,8 @@ import '../../data/providers.dart';
 import '../../data/starter_catalog.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../trainer/course_editor_screen.dart';
+import '../trainer/lesson_editor_screen.dart';
 import '../trainers/trainer_profile_screen.dart';
 
 /// Section title used across the admin tab.
@@ -23,6 +25,161 @@ class AdminHeader extends StatelessWidget {
           ?.copyWith(fontWeight: FontWeight.w700),
     ),
   );
+}
+
+/// Every course on the platform with a direct "Add lesson" button, so the
+/// admin can add lessons to any course without hunting through the tabs.
+class AdminCoursesCard extends ConsumerWidget {
+  const AdminCoursesCard({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    final courses = ref.watch(allCoursesProvider);
+
+    void editCourse([Course? c]) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CourseEditorScreen(course: c)),
+    );
+
+    Future<void> addLesson(Course c) async {
+      var next = 1;
+      final ok = await runGuarded(context, () async {
+        final lessons = await ref.read(backendProvider).lessons(c.id);
+        for (final x in lessons) {
+          if (x.order >= next) next = x.order + 1;
+        }
+      });
+      if (!ok || !context.mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => LessonEditorScreen(course: c, nextOrder: next),
+        ),
+      );
+      ref.invalidate(lessonsProvider(c.id));
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AdminHeader(l.coursesAndLessons),
+        Card(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l.coursesAndLessonsHint),
+                const SizedBox(height: 12),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FilledButton.tonalIcon(
+                    onPressed: editCourse,
+                    icon: const Icon(Icons.add),
+                    label: Text(l.newCourse),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                switch (courses) {
+                  AsyncData(:final value) when value.isEmpty => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(l.emptyTrainerCourses),
+                  ),
+                  AsyncData(:final value) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final c in value) ...[
+                        const Divider(height: 16),
+                        _AdminCourseRow(
+                          course: c,
+                          onEdit: () => editCourse(c),
+                          onAddLesson: () => addLesson(c),
+                        ),
+                      ],
+                    ],
+                  ),
+                  AsyncError() => TextButton.icon(
+                    onPressed: () => ref.invalidate(allCoursesProvider),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l.retry),
+                  ),
+                  _ => const Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                },
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AdminCourseRow extends StatelessWidget {
+  const _AdminCourseRow({
+    required this.course,
+    required this.onEdit,
+    required this.onAddLesson,
+  });
+
+  final Course course;
+  final VoidCallback onEdit;
+  final VoidCallback onAddLesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    course.title,
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  if (course.trainerName.isNotEmpty)
+                    Text(
+                      course.trainerName,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Pill(
+              course.published ? l.published : l.draft,
+              color: course.published ? Colors.green : Colors.orange,
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed: onAddLesson,
+              icon: const Icon(Icons.playlist_add_rounded),
+              label: Text(l.addLesson),
+            ),
+            OutlinedButton.icon(
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l.editCourse),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 /// Paid-course activation requests waiting for the admin.

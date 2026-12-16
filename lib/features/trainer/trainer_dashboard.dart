@@ -26,13 +26,18 @@ class TrainerDashboard extends ConsumerWidget {
       );
     }
 
-    final courses = ref.watch(trainerCoursesProvider(user.id));
+    // Admins manage every course; trainers see their own.
+    final courses = user.isAdmin
+        ? ref.watch(allCoursesProvider)
+        : ref.watch(trainerCoursesProvider(user.id));
     void openEditor([Course? c]) => Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => CourseEditorScreen(course: c)),
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.myCourses)),
+      appBar: AppBar(
+        title: Text(user.isAdmin ? l.allCoursesTitle : l.myCourses),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: openEditor,
         icon: const Icon(Icons.add),
@@ -40,7 +45,11 @@ class TrainerDashboard extends ConsumerWidget {
       ),
       body: AsyncBody(
         value: courses,
-        onRetry: () => ref.invalidate(trainerCoursesProvider(user.id)),
+        onRetry: () {
+          ref
+            ..invalidate(allCoursesProvider)
+            ..invalidate(trainerCoursesProvider(user.id));
+        },
         builder: (list) => list.isEmpty
             ? EmptyView(
                 icon: Icons.cast_for_education_outlined,
