@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/models.dart';
 import 'backend.dart';
+import 'locale_store.dart';
 
 /// Overridden in `main.dart` with [FirebaseBackend] or [DemoBackend].
 final backendProvider = Provider<Backend>(
@@ -18,15 +21,26 @@ final currentUserProvider = Provider<AppUser?>(
   (ref) => ref.watch(authUserProvider).value,
 );
 
-/// App language. `null` follows the device language.
-class LocaleNotifier extends Notifier<Locale?> {
-  @override
-  Locale? build() => null;
+/// The language saved on this device, read in `main.dart` before the app
+/// starts. Arabic when nothing has been saved yet.
+final savedLocaleProvider = Provider<Locale>((ref) => defaultLocale);
 
-  void set(Locale? locale) => state = locale;
+/// App language: Arabic by default, English on request. The choice is saved
+/// on the device so the app reopens in the same language.
+class LocaleNotifier extends Notifier<Locale> {
+  @override
+  Locale build() => ref.watch(savedLocaleProvider);
+
+  void set(Locale locale) {
+    state = locale;
+    unawaited(saveLocale(locale));
+  }
+
+  /// Switches between Arabic and English.
+  void toggle() => set(Locale(state.languageCode == 'ar' ? 'en' : 'ar'));
 }
 
-final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(
+final localeProvider = NotifierProvider<LocaleNotifier, Locale>(
   LocaleNotifier.new,
 );
 

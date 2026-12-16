@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../models/models.dart';
 import 'backend.dart';
@@ -70,6 +71,41 @@ class FirebaseBackend implements Backend {
       email: email.trim(),
       password: password,
     );
+  });
+
+  /// Error codes that only mean the person closed the Google window.
+  static const _cancelCodes = {
+    'popup-closed-by-user',
+    'cancelled-popup-request',
+    'web-context-canceled',
+    'web-context-cancelled',
+    'canceled',
+  };
+
+  @override
+  Future<void> signInWithGoogle() => _guard(() async {
+    final provider = GoogleAuthProvider()
+      ..setCustomParameters({'prompt': 'select_account'});
+    final UserCredential cred;
+    try {
+      cred = kIsWeb
+          ? await _auth.signInWithPopup(provider)
+          : await _auth.signInWithProvider(provider);
+    } on FirebaseAuthException catch (e) {
+      if (_cancelCodes.contains(e.code)) return;
+      rethrow;
+    }
+    final fbUser = cred.user;
+    if (fbUser == null) return;
+    final doc = _users.doc(fbUser.uid);
+    if ((await doc.get()).exists) return;
+    // First Google sign-in: create a learner profile from the Google account.
+    final user = AppUser(
+      id: fbUser.uid,
+      name: fbUser.displayName ?? '',
+      email: fbUser.email ?? '',
+    );
+    await doc.set({...user.toMap(), 'createdAt': FieldValue.serverTimestamp()});
   });
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geniusway/app.dart';
 import 'package:geniusway/core/utils.dart';
+import 'package:geniusway/data/backend.dart';
 import 'package:geniusway/data/demo_backend.dart';
 import 'package:geniusway/data/providers.dart';
 import 'package:geniusway/models/models.dart';
@@ -81,5 +82,34 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(TextFormField), findsNWidgets(2));
+  });
+
+  testWidgets('opens in Arabic and switches to English', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(DemoBackend())],
+        child: const GeniusWayApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('الدخول بحساب Google'), findsOneWidget);
+
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
+  });
+
+  test('Google sign-in explains it needs Firebase in demo mode', () async {
+    await expectLater(
+      DemoBackend().signInWithGoogle(),
+      throwsA(
+        isA<BackendException>().having(
+          (e) => e.code,
+          'code',
+          'google-needs-firebase',
+        ),
+      ),
+    );
   });
 }

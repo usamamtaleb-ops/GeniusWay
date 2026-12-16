@@ -41,7 +41,7 @@ flutter test
 ## ربط Firebase (مجاني: خطة Spark)
 
 1. أنشئ مشروعًا من <https://console.firebase.google.com>.
-2. فعّل **Authentication** ثم اختر **Email/Password**.
+2. فعّل **Authentication**، ومن Sign-in method فعّل **Email/Password** و **Google**.
 3. أنشئ قاعدة **Firestore Database** (اختر Production mode وأقرب منطقة).
 4. اربط التطبيق من داخل مجلد المشروع:
    ```bash
@@ -52,6 +52,15 @@ flutter test
 5. انشر قواعد الحماية: الصق محتوى `firestore.rules` في Firestore ثم Rules، أو نفّذ `firebase deploy --only firestore:rules`.
 6. **أول مدير للمنصة:** سجّل حسابًا من التطبيق، ثم افتح في Firestore المستند `users/<uid>` وغيّر الحقل `role` إلى `admin`.
 7. للنشر على الويب: من Authentication ثم Settings ثم Authorized domains، أضف `<username>.github.io`.
+
+### اللغة
+
+يفتح التطبيق بالعربية أول مرة، ويمكن التبديل إلى الإنجليزية من زر اللغة في أعلى شاشة الدخول أو من الملف الشخصي، ويحفظ الجهاز الاختيار.
+
+### الدخول بحساب Google
+
+زر "الدخول بحساب Google" في شاشة الدخول ينشئ حساب متدرب تلقائيًا من اسم وبريد حساب Google، بدون تعبئة بيانات أخرى.
+يعمل على الويب بعد ربط Firebase وتفعيل مزوّد Google وإضافة نطاق الموقع في Authorized domains. في وضع التجربة يظهر تنبيه بأنه يحتاج ربط Firebase.
 
 > **تخزين الفيديو:** خطة Firebase المجانية لا تناسب رفع الفيديوهات. ارفع الفيديو على YouTube (يمكن جعله "غير مدرج" Unlisted)
 > أو على Vimeo أو Google Drive، ثم الصق الرابط في الدرس.

@@ -278,5 +278,11 @@
   "software": "Software (optional)",
   "noSoftware": "None",
   "fieldsTitle": "Training fields",
-  "catEngAi": "Architectural AI"
+  "catEngAi": "Architectural AI",
+  "continueWithGoogle": "Continue with Google",
+  "orDivider": "or",
+  "errGoogleNotReady": "Google sign-in will work once the platform is connected to Firebase. For now, try the demo accounts.",
+  "errPopupBlocked": "The browser blocked the Google window. Allow pop-ups for this site and try again.",
+  "errGoogleNotEnabled": "Google sign-in isn't enabled for this site yet.",
+  "errAccountOtherMethod": "This email is already registered with a password. Sign in with your email and password instead."
 }

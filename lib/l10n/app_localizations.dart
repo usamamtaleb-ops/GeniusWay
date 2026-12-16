@@ -1126,6 +1126,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Architectural AI'**
   String get catEngAi;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @errGoogleNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in will work once the platform is connected to Firebase. For now, try the demo accounts.'**
+  String get errGoogleNotReady;
+
+  /// No description provided for @errPopupBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser blocked the Google window. Allow pop-ups for this site and try again.'**
+  String get errPopupBlocked;
+
+  /// No description provided for @errGoogleNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in isn\'t enabled for this site yet.'**
+  String get errGoogleNotEnabled;
+
+  /// No description provided for @errAccountOtherMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered with a password. Sign in with your email and password instead.'**
+  String get errAccountOtherMethod;
 }
 
 class _AppLocalizationsDelegate

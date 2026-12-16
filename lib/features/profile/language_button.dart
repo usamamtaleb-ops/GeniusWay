@@ -4,24 +4,28 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 
-/// App-bar button to switch between Arabic, English and the device language.
+/// App-bar button that switches between Arabic and English. It shows the
+/// name of the other language, so it can be found without reading the
+/// current one.
 class LanguageButton extends ConsumerWidget {
   const LanguageButton({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l = context.l10n;
-    return PopupMenuButton<String>(
-      tooltip: l.language,
-      icon: const Icon(Icons.translate_rounded),
-      onSelected: (code) => ref
-          .read(localeProvider.notifier)
-          .set(code.isEmpty ? null : Locale(code)),
-      itemBuilder: (_) => [
-        PopupMenuItem(value: '', child: Text(l.systemDefault)),
-        const PopupMenuItem(value: 'ar', child: Text('العربية')),
-        const PopupMenuItem(value: 'en', child: Text('English')),
-      ],
+    final isArabic = ref.watch(localeProvider).languageCode == 'ar';
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 8),
+      child: Tooltip(
+        message: context.l10n.language,
+        child: TextButton.icon(
+          onPressed: () => ref.read(localeProvider.notifier).toggle(),
+          icon: const Icon(Icons.translate_rounded),
+          label: Text(isArabic ? 'English' : 'العربية'),
+          style: TextButton.styleFrom(
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
     );
   }
 }

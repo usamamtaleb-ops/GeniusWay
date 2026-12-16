@@ -90,6 +90,10 @@ class DemoBackend implements Backend {
   });
 
   @override
+  Future<void> signInWithGoogle() =>
+      Future.error(const BackendException('google-needs-firebase'));
+
+  @override
   Future<void> resetPassword(String email) => _delay(() {});
 
   @override

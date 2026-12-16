@@ -24,6 +24,10 @@ abstract interface class Backend {
   // ---- Auth ----
   Stream<AppUser?> authChanges();
   Future<void> signIn(String email, String password);
+
+  /// Signs in (or signs up) with a Google account. New accounts are learners.
+  /// Does nothing if the person closes the Google window.
+  Future<void> signInWithGoogle();
   Future<void> register({
     required String name,
     required String email,

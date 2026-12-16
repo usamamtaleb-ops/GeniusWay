@@ -579,4 +579,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get catEngAi => 'Architectural AI';
+
+  @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get errGoogleNotReady =>
+      'Google sign-in will work once the platform is connected to Firebase. For now, try the demo accounts.';
+
+  @override
+  String get errPopupBlocked =>
+      'The browser blocked the Google window. Allow pop-ups for this site and try again.';
+
+  @override
+  String get errGoogleNotEnabled =>
+      'Google sign-in isn\'t enabled for this site yet.';
+
+  @override
+  String get errAccountOtherMethod =>
+      'This email is already registered with a password. Sign in with your email and password instead.';
 }

@@ -6,6 +6,7 @@ import 'app.dart';
 import 'data/backend.dart';
 import 'data/demo_backend.dart';
 import 'data/firebase_backend.dart';
+import 'data/locale_store.dart';
 import 'data/providers.dart';
 import 'firebase_options.dart';
 
@@ -14,10 +15,13 @@ const _forceDemo = bool.fromEnvironment('DEMO');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final backend = await _createBackend();
+  final (backend, locale) = (await _createBackend(), await loadLocale());
   runApp(
     ProviderScope(
-      overrides: [backendProvider.overrideWithValue(backend)],
+      overrides: [
+        backendProvider.overrideWithValue(backend),
+        savedLocaleProvider.overrideWithValue(locale),
+      ],
       child: const GeniusWayApp(),
     ),
   );

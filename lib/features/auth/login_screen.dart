@@ -53,6 +53,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
+  Future<void> _google() async {
+    setState(() => _busy = true);
+    await runGuarded(
+      context,
+      () => ref.read(backendProvider).signInWithGoogle(),
+    );
+    if (mounted) setState(() => _busy = false);
+  }
+
   Future<void> _forgot() async {
     final l = context.l10n;
     if (!_email.text.contains('@')) {
@@ -197,6 +206,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             )
                           : Text(_registerMode ? l.register : l.login),
                     ),
+                    const SizedBox(height: 16),
+                    _OrDivider(text: l.orDivider),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _google,
+                      icon: const _GoogleMark(),
+                      label: Text(l.continueWithGoogle),
+                    ),
                     const SizedBox(height: 8),
                     TextButton(
                       onPressed: _busy
@@ -243,6 +260,43 @@ class _DemoBanner extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _OrDivider extends StatelessWidget {
+  const _OrDivider({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Expanded(child: Divider()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(text, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        const Expanded(child: Divider()),
+      ],
+    );
+  }
+}
+
+/// A simple "G" mark for the Google button (no image asset needed).
+class _GoogleMark extends StatelessWidget {
+  const _GoogleMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'G',
+      style: TextStyle(
+        fontSize: 20,
+        fontWeight: FontWeight.w900,
+        color: Color(0xFF4285F4),
       ),
     );
   }

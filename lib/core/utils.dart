@@ -36,6 +36,15 @@ String errorText(BuildContext context, Object error) {
         return l.errNetwork;
       case 'permission-denied':
         return l.errPermission;
+      case 'google-needs-firebase':
+        return l.errGoogleNotReady;
+      case 'popup-blocked':
+        return l.errPopupBlocked;
+      case 'operation-not-allowed':
+      case 'unauthorized-domain':
+        return l.errGoogleNotEnabled;
+      case 'account-exists-with-different-credential':
+        return l.errAccountOtherMethod;
     }
   }
   debugPrint('GeniusWay error: $error');

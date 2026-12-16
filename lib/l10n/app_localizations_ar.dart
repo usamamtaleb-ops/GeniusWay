@@ -589,4 +589,26 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get catEngAi => 'الذكاء الاصطناعي المعماري';
+
+  @override
+  String get continueWithGoogle => 'الدخول بحساب Google';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get errGoogleNotReady =>
+      'الدخول بحساب Google يعمل بعد ربط المنصة بـ Firebase. جرّب الحسابات التجريبية حاليًا.';
+
+  @override
+  String get errPopupBlocked =>
+      'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.';
+
+  @override
+  String get errGoogleNotEnabled =>
+      'الدخول بحساب Google غير مفعّل لهذا الموقع بعد.';
+
+  @override
+  String get errAccountOtherMethod =>
+      'هذا البريد مسجّل بكلمة مرور. سجّل الدخول بالبريد وكلمة المرور.';
 }

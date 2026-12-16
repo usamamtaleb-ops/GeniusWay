@@ -171,5 +171,11 @@
   "software": "البرنامج (اختياري)",
   "noSoftware": "بدون",
   "fieldsTitle": "مجالات التدريب",
-  "catEngAi": "الذكاء الاصطناعي المعماري"
+  "catEngAi": "الذكاء الاصطناعي المعماري",
+  "continueWithGoogle": "الدخول بحساب Google",
+  "orDivider": "أو",
+  "errGoogleNotReady": "الدخول بحساب Google يعمل بعد ربط المنصة بـ Firebase. جرّب الحسابات التجريبية حاليًا.",
+  "errPopupBlocked": "المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة لهذا الموقع ثم حاول مرة أخرى.",
+  "errGoogleNotEnabled": "الدخول بحساب Google غير مفعّل لهذا الموقع بعد.",
+  "errAccountOtherMethod": "هذا البريد مسجّل بكلمة مرور. سجّل الدخول بالبريد وكلمة المرور."
 }

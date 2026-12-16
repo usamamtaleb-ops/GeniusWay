@@ -78,10 +78,7 @@ class ProfileScreen extends ConsumerWidget {
                       ButtonSegment(value: 'ar', label: Text('ع')),
                       ButtonSegment(value: 'en', label: Text('EN')),
                     ],
-                    selected: {
-                      locale?.languageCode ??
-                          Localizations.localeOf(context).languageCode,
-                    },
+                    selected: {locale.languageCode},
                     onSelectionChanged: (s) =>
                         ref.read(localeProvider.notifier).set(Locale(s.first)),
                   ),
