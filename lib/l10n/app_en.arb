@@ -555,5 +555,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "getTheApp": "Get the GeniusWay app",
+  "appAndroid": "Android",
+  "appIos": "iPhone (iOS)",
+  "appLinksTitle": "App download links",
+  "appLinkHint": "Leave empty to show the button as \"coming soon\"."
 }

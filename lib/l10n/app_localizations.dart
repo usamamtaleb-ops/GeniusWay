@@ -1996,6 +1996,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No saved lessons. Open a lesson and tap \"Save to watch offline\".'**
   String get noDownloads;
+
+  /// No description provided for @getTheApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Get the GeniusWay app'**
+  String get getTheApp;
+
+  /// No description provided for @appAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get appAndroid;
+
+  /// No description provided for @appIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone (iOS)'**
+  String get appIos;
+
+  /// No description provided for @appLinksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App download links'**
+  String get appLinksTitle;
+
+  /// No description provided for @appLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to show the button as \"coming soon\".'**
+  String get appLinkHint;
 }
 
 class _AppLocalizationsDelegate

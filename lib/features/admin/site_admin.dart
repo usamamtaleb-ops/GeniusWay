@@ -267,6 +267,7 @@ class SiteContentCard extends ConsumerWidget {
         context,
         ref,
         SiteContent(
+          apps: site.apps,
           pages: {...site.pages, key: v.first},
           socials: site.socials,
           achievements: site.achievements,
@@ -295,12 +296,43 @@ class SiteContentCard extends ConsumerWidget {
         context,
         ref,
         SiteContent(
+          apps: site.apps,
           pages: site.pages,
           socials: {
             for (var i = 0; i < SiteContent.socialKeys.length; i++)
               SiteContent.socialKeys[i]: v[i],
           },
           achievements: site.achievements,
+        ),
+      );
+    }
+
+    Future<void> editApps() async {
+      final v = await showFieldsDialog(
+        context,
+        title: l.appLinksTitle,
+        fields: [
+          for (final k in SiteContent.appKeys)
+            FieldSpec(
+              appLabel(l, k),
+              initial: site.app(k),
+              keyboard: TextInputType.url,
+              hint: l.appLinkHint,
+            ),
+        ],
+      );
+      if (v == null || !context.mounted) return;
+      await _save(
+        context,
+        ref,
+        SiteContent(
+          pages: site.pages,
+          socials: site.socials,
+          achievements: site.achievements,
+          apps: {
+            for (var i = 0; i < SiteContent.appKeys.length; i++)
+              SiteContent.appKeys[i]: v[i],
+          },
         ),
       );
     }
@@ -335,6 +367,7 @@ class SiteContentCard extends ConsumerWidget {
         context,
         ref,
         SiteContent(
+          apps: site.apps,
           pages: site.pages,
           socials: site.socials,
           achievements: list,
@@ -375,6 +408,19 @@ class SiteContentCard extends ConsumerWidget {
           trailing: const Icon(Icons.edit_outlined),
           onTap: editSocials,
         ),
+        ListTile(
+          leading: const Icon(Icons.install_mobile_outlined),
+          title: Text(l.appLinksTitle),
+          subtitle: Text(
+            [
+              for (final k in SiteContent.appKeys)
+                '${appLabel(l, k)}: '
+                    '${site.app(k).isEmpty ? l.comingSoon : '✓'}',
+            ].join(' · '),
+          ),
+          trailing: const Icon(Icons.edit_outlined),
+          onTap: editApps,
+        ),
         AdminHeader(l.achievementsTitle),
         for (var i = 0; i < site.achievements.length; i++)
           ListTile(
@@ -391,6 +437,7 @@ class SiteContentCard extends ConsumerWidget {
                 context,
                 ref,
                 SiteContent(
+                  apps: site.apps,
                   pages: site.pages,
                   socials: site.socials,
                   achievements: [...site.achievements]..removeAt(i),

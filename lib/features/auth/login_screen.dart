@@ -118,7 +118,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       icon: const Icon(Icons.play_circle_outline_rounded),
                       label: Text(l.browseFreeLessons),
                     ),
-                    const SizedBox(height: 20),
+                    const AppDownloadButtons(),
+                    const SizedBox(height: 12),
                     if (isDemo) ...[
                       _DemoBanner(text: l.demoBanner),
                       const SizedBox(height: 16),

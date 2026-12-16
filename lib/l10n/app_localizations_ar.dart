@@ -1084,4 +1084,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get noDownloads =>
       'لا توجد دروس محفوظة. افتح درسًا واضغط \"احفظ للمشاهدة بدون نت\".';
+
+  @override
+  String get getTheApp => 'حمّل تطبيق GeniusWay';
+
+  @override
+  String get appAndroid => 'Android';
+
+  @override
+  String get appIos => 'iPhone (iOS)';
+
+  @override
+  String get appLinksTitle => 'روابط تحميل التطبيق';
+
+  @override
+  String get appLinkHint => 'اتركه فارغًا ليظهر الزر \"قريبًا\".';
 }

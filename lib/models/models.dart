@@ -922,6 +922,7 @@ class SiteContent {
     this.pages = const {},
     this.socials = const {},
     this.achievements = const [],
+    this.apps = defaultApps,
   });
 
   factory SiteContent.fromMap(Map<String, dynamic> m) => SiteContent(
@@ -937,7 +938,24 @@ class SiteContent {
       for (final a in (m['achievements'] as List?) ?? const [])
         if (a is Map) Achievement.fromMap(a.cast<String, dynamic>()),
     ],
+    apps: m['apps'] is Map
+        ? {
+            for (final e in (m['apps'] as Map).entries)
+              '${e.key}': '${e.value ?? ''}',
+          }
+        : defaultApps,
   );
+
+  /// The newest Android app built by CI, published as a GitHub release.
+  static const androidApkUrl =
+      'https://github.com/usamamtaleb-ops/GeniusWay/releases/download/'
+      'android-latest/geniusway.apk';
+
+  /// App download keys, in button order.
+  static const appKeys = ['android', 'ios'];
+
+  /// Until the admin saves links: the Android build, and iOS "coming soon".
+  static const defaultApps = {'android': androidApkUrl, 'ios': ''};
 
   /// Page keys, in footer order.
   static const pageKeys = ['about', 'help', 'contact', 'privacy', 'terms'];
@@ -962,12 +980,17 @@ class SiteContent {
   final Map<String, String> socials;
   final List<Achievement> achievements;
 
+  /// App key (android / ios) to its download link. Empty means coming soon.
+  final Map<String, String> apps;
+
   String page(String key) => (pages[key] ?? '').trim();
   String social(String key) => (socials[key] ?? '').trim();
+  String app(String key) => (apps[key] ?? '').trim();
 
   Map<String, dynamic> toMap() => {
     'pages': pages,
     'socials': socials,
     'achievements': [for (final a in achievements) a.toMap()],
+    'apps': apps,
   };
 }

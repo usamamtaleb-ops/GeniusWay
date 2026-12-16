@@ -57,6 +57,8 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: test-and-build-web
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -110,6 +112,17 @@ jobs:
         with:
           name: geniusway-android-aab
           path: build/app/outputs/bundle/release/app-release.aab
+      # The website's Android download button points at this release asset.
+      - name: Publish the APK for the website download button
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk geniusway.apk
+          gh release view android-latest >/dev/null 2>&1 || gh release create android-latest \
+            --title "GeniusWay Android" \
+            --notes "The newest Android build of GeniusWay, updated on every change."
+          gh release upload android-latest geniusway.apk --clobber
 
   # iOS needs macOS; this checks that the app compiles (unsigned).
   # Signing and App Store upload need an Apple Developer account.

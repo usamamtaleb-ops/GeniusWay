@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,6 +79,7 @@ class SiteFooter extends ConsumerWidget {
       child: Column(
         children: [
           const Divider(),
+          const AppDownloadButtons(),
           if (pages.isNotEmpty)
             Wrap(
               alignment: WrapAlignment.center,
@@ -259,5 +261,71 @@ class AchievementsSection extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+String appLabel(AppLocalizations l, String key) =>
+    key == 'ios' ? l.appIos : l.appAndroid;
+
+/// "Get the app" buttons for Android and iOS, shown on the website only.
+/// A button whose link is empty reads "coming soon".
+class AppDownloadButtons extends ConsumerWidget {
+  const AppDownloadButtons({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!kIsWeb) return const SizedBox.shrink();
+    final l = context.l10n;
+    final site = ref.watch(siteContentProvider).value ?? const SiteContent();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        children: [
+          Text(
+            l.getTheApp,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final k in SiteContent.appKeys)
+                _AppButton(platform: k, url: site.app(k)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AppButton extends StatelessWidget {
+  const _AppButton({required this.platform, required this.url});
+
+  final String platform;
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final ready = url.isNotEmpty;
+    final icon = Icon(
+      platform == 'ios' ? Icons.phone_iphone : Icons.phone_android,
+    );
+    final label = Text(
+      ready
+          ? appLabel(l, platform)
+          : '${appLabel(l, platform)} · ${l.comingSoon}',
+    );
+    return ready
+        ? FilledButton.icon(
+            onPressed: () => openLink(context, url),
+            icon: icon,
+            label: label,
+          )
+        : OutlinedButton.icon(onPressed: null, icon: icon, label: label);
   }
 }

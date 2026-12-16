@@ -1080,4 +1080,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noDownloads =>
       'No saved lessons. Open a lesson and tap \"Save to watch offline\".';
+
+  @override
+  String get getTheApp => 'Get the GeniusWay app';
+
+  @override
+  String get appAndroid => 'Android';
+
+  @override
+  String get appIos => 'iPhone (iOS)';
+
+  @override
+  String get appLinksTitle => 'App download links';
+
+  @override
+  String get appLinkHint =>
+      'Leave empty to show the button as \"coming soon\".';
 }

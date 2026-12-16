@@ -316,5 +316,10 @@
   "savedForOffline": "تم الحفظ، تقدر تشوفه بدون نت.",
   "downloading": "جاري الحفظ… {percent}%",
   "downloadsTitle": "الدروس المحفوظة",
-  "noDownloads": "لا توجد دروس محفوظة. افتح درسًا واضغط \"احفظ للمشاهدة بدون نت\"."
+  "noDownloads": "لا توجد دروس محفوظة. افتح درسًا واضغط \"احفظ للمشاهدة بدون نت\".",
+  "getTheApp": "حمّل تطبيق GeniusWay",
+  "appAndroid": "Android",
+  "appIos": "iPhone (iOS)",
+  "appLinksTitle": "روابط تحميل التطبيق",
+  "appLinkHint": "اتركه فارغًا ليظهر الزر \"قريبًا\"."
 }
