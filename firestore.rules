@@ -1,0 +1,83 @@
+rules_version = '2';
+
+// GeniusWay — Cloud Firestore security rules.
+// Deploy: firebase deploy --only firestore:rules   (or paste in Firebase console → Firestore → Rules)
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+    function me() { return get(/databases/$(db)/documents/users/$(uid())).data; }
+    function isAdmin() { return signedIn() && me().role == 'admin'; }
+    // Approved trainers (and admins) may publish content.
+    function canTeach() {
+      return signedIn() && (isAdmin() ||
+        (me().role == 'trainer' && me().trainerStatus == 'approved'));
+    }
+    function courseOwner(courseId) {
+      return get(/databases/$(db)/documents/courses/$(courseId)).data.trainerId;
+    }
+    function ownsCourse(courseId) { return courseOwner(courseId) == uid(); }
+
+    // ---------------- Users ----------------
+    match /users/{userId} {
+      allow read: if signedIn() && (userId == uid() || isAdmin());
+      // Self sign-up: learner, or trainer awaiting approval. Never admin.
+      allow create: if signedIn() && userId == uid()
+        && ((request.resource.data.role == 'student'
+              && request.resource.data.trainerStatus == 'none')
+          || (request.resource.data.role == 'trainer'
+              && request.resource.data.trainerStatus == 'pending'));
+      // Users edit their profile but not their role / approval status.
+      allow update: if isAdmin() || (userId == uid()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['role', 'trainerStatus', 'email']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Courses ----------------
+    match /courses/{courseId} {
+      allow read: if resource.data.published == true
+        || (signedIn() && (resource.data.trainerId == uid() || isAdmin()));
+      allow create: if canTeach() && request.resource.data.trainerId == uid();
+      allow update: if canTeach()
+        && (resource.data.trainerId == uid() || isAdmin())
+        && request.resource.data.trainerId == resource.data.trainerId;
+      allow delete: if canTeach() && (resource.data.trainerId == uid() || isAdmin());
+    }
+
+    // ---------------- Lessons & quizzes ----------------
+    match /lessons/{id} {
+      allow read: if signedIn();
+      allow create: if canTeach() && (ownsCourse(request.resource.data.courseId) || isAdmin());
+      allow update, delete: if canTeach() && (ownsCourse(resource.data.courseId) || isAdmin());
+    }
+
+    match /quizzes/{id} {
+      allow read: if signedIn();
+      allow create: if canTeach() && (ownsCourse(request.resource.data.courseId) || isAdmin());
+      allow update, delete: if canTeach() && (ownsCourse(resource.data.courseId) || isAdmin());
+    }
+
+    // ---------------- Enrollments ----------------
+    // Document id is "<userId>_<courseId>".
+    match /enrollments/{id} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin()
+        || ownsCourse(resource.data.courseId));
+      allow create: if signedIn() && request.resource.data.userId == uid()
+        && id == uid() + '_' + request.resource.data.courseId;
+      allow update: if signedIn() && resource.data.userId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['completedLessons']);
+      allow delete: if signedIn() && (resource.data.userId == uid() || isAdmin());
+    }
+
+    // ---------------- Quiz attempts ----------------
+    match /attempts/{id} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin()
+        || ownsCourse(resource.data.courseId));
+      allow create: if signedIn() && request.resource.data.userId == uid();
+      allow update, delete: if isAdmin();
+    }
+  }
+}

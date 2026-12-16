@@ -1,0 +1,304 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+import '../models/models.dart';
+import 'backend.dart';
+
+/// Production backend on Firebase Auth + Cloud Firestore (free Spark plan).
+///
+/// Queries use single-field filters only and sort on the client, so no
+/// composite indexes have to be created in the Firebase console.
+class FirebaseBackend implements Backend {
+  FirebaseBackend({FirebaseAuth? auth, FirebaseFirestore? db})
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance;
+
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _db;
+
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _db.collection('users');
+  CollectionReference<Map<String, dynamic>> get _courses =>
+      _db.collection('courses');
+  CollectionReference<Map<String, dynamic>> get _lessons =>
+      _db.collection('lessons');
+  CollectionReference<Map<String, dynamic>> get _quizzes =>
+      _db.collection('quizzes');
+  CollectionReference<Map<String, dynamic>> get _enrollments =>
+      _db.collection('enrollments');
+  CollectionReference<Map<String, dynamic>> get _attempts =>
+      _db.collection('attempts');
+
+  @override
+  bool get isDemo => false;
+
+  Future<T> _guard<T>(Future<T> Function() body) async {
+    try {
+      return await body();
+    } on FirebaseAuthException catch (e) {
+      throw BackendException(e.code, e.message);
+    } on FirebaseException catch (e) {
+      throw BackendException(e.code, e.message);
+    }
+  }
+
+  // ---------------- Auth ----------------
+
+  @override
+  Stream<AppUser?> authChanges() {
+    return _auth.authStateChanges().asyncExpand((user) {
+      if (user == null) return Stream<AppUser?>.value(null);
+      return _users.doc(user.uid).snapshots().map((snap) {
+        final data = snap.data();
+        if (data == null) {
+          return AppUser(
+            id: user.uid,
+            name: user.displayName ?? '',
+            email: user.email ?? '',
+          );
+        }
+        return AppUser.fromMap(user.uid, data);
+      });
+    });
+  }
+
+  @override
+  Future<void> signIn(String email, String password) => _guard(() async {
+    await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+  });
+
+  @override
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+    required bool asTrainer,
+    String specialty = '',
+  }) => _guard(() async {
+    final cred = await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
+      password: password,
+    );
+    await cred.user?.updateDisplayName(name);
+    final user = AppUser(
+      id: cred.user!.uid,
+      name: name,
+      email: email.trim(),
+      role: asTrainer ? UserRole.trainer : UserRole.student,
+      trainerStatus: asTrainer ? TrainerStatus.pending : TrainerStatus.none,
+      specialty: specialty,
+    );
+    await _users.doc(user.id).set({
+      ...user.toMap(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+  });
+
+  @override
+  Future<void> resetPassword(String email) =>
+      _guard(() => _auth.sendPasswordResetEmail(email: email.trim()));
+
+  @override
+  Future<void> signOut() => _auth.signOut();
+
+  @override
+  Future<void> updateProfile(AppUser user) => _guard(
+    () => _users.doc(user.id).update({
+      'name': user.name,
+      'bio': user.bio,
+      'specialty': user.specialty,
+    }),
+  );
+
+  // ---------------- Admin ----------------
+
+  Future<List<AppUser>> _trainers() => _guard(() async {
+    final q = await _users.where('role', isEqualTo: 'trainer').get();
+    return q.docs.map((d) => AppUser.fromMap(d.id, d.data())).toList();
+  });
+
+  @override
+  Future<List<AppUser>> pendingTrainers() async => (await _trainers())
+      .where((u) => u.trainerStatus == TrainerStatus.pending)
+      .toList();
+
+  @override
+  Future<List<AppUser>> allTrainers() => _trainers();
+
+  @override
+  Future<void> setTrainerStatus(String userId, TrainerStatus status) =>
+      _guard(() => _users.doc(userId).update({'trainerStatus': status.name}));
+
+  // ---------------- Courses ----------------
+
+  List<Course> _sortedCourses(QuerySnapshot<Map<String, dynamic>> q) {
+    final list = q.docs.map((d) => Course.fromMap(d.id, d.data())).toList()
+      ..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      );
+    return list;
+  }
+
+  @override
+  Future<List<Course>> publishedCourses() => _guard(
+    () async => _sortedCourses(
+      await _courses.where('published', isEqualTo: true).get(),
+    ),
+  );
+
+  @override
+  Future<List<Course>> coursesByTrainer(String trainerId) => _guard(
+    () async => _sortedCourses(
+      await _courses.where('trainerId', isEqualTo: trainerId).get(),
+    ),
+  );
+
+  @override
+  Future<Course?> course(String id) => _guard(() async {
+    final d = await _courses.doc(id).get();
+    final data = d.data();
+    return data == null ? null : Course.fromMap(d.id, data);
+  });
+
+  @override
+  Future<String> saveCourse(Course course) => _guard(() async {
+    if (course.id.isEmpty) {
+      final ref = await _courses.add(course.toMap());
+      return ref.id;
+    }
+    await _courses.doc(course.id).set(course.toMap());
+    return course.id;
+  });
+
+  @override
+  Future<void> deleteCourse(String id) => _guard(() async {
+    final batch = _db.batch();
+    for (final d
+        in (await _lessons.where('courseId', isEqualTo: id).get()).docs) {
+      batch.delete(d.reference);
+    }
+    for (final d
+        in (await _quizzes.where('courseId', isEqualTo: id).get()).docs) {
+      batch.delete(d.reference);
+    }
+    batch.delete(_courses.doc(id));
+    await batch.commit();
+  });
+
+  // ---------------- Lessons ----------------
+
+  @override
+  Future<List<Lesson>> lessons(String courseId) => _guard(() async {
+    final q = await _lessons.where('courseId', isEqualTo: courseId).get();
+    return q.docs.map((d) => Lesson.fromMap(d.id, d.data())).toList()
+      ..sort((a, b) => a.order.compareTo(b.order));
+  });
+
+  @override
+  Future<List<Lesson>> liveLessons() => _guard(() async {
+    final q = await _lessons.where('type', isEqualTo: 'live').get();
+    return q.docs.map((d) => Lesson.fromMap(d.id, d.data())).toList()..sort(
+      (a, b) => (a.liveAt ?? DateTime(0)).compareTo(b.liveAt ?? DateTime(0)),
+    );
+  });
+
+  @override
+  Future<void> saveLesson(Lesson lesson) => _guard(() async {
+    if (lesson.id.isEmpty) {
+      await _lessons.add(lesson.toMap());
+    } else {
+      await _lessons.doc(lesson.id).set(lesson.toMap());
+    }
+  });
+
+  @override
+  Future<void> deleteLesson(String id) =>
+      _guard(() => _lessons.doc(id).delete());
+
+  // ---------------- Quizzes ----------------
+
+  @override
+  Future<List<Quiz>> quizzes(String courseId) => _guard(() async {
+    final q = await _quizzes.where('courseId', isEqualTo: courseId).get();
+    return q.docs.map((d) => Quiz.fromMap(d.id, d.data())).toList();
+  });
+
+  @override
+  Future<void> saveQuiz(Quiz quiz) => _guard(() async {
+    if (quiz.id.isEmpty) {
+      await _quizzes.add(quiz.toMap());
+    } else {
+      await _quizzes.doc(quiz.id).set(quiz.toMap());
+    }
+  });
+
+  @override
+  Future<void> deleteQuiz(String id) => _guard(() => _quizzes.doc(id).delete());
+
+  // ---------------- Enrollment ----------------
+
+  @override
+  Future<List<Enrollment>> myEnrollments(String userId) => _guard(() async {
+    final q = await _enrollments.where('userId', isEqualTo: userId).get();
+    return q.docs.map((d) => Enrollment.fromMap(d.data())).toList();
+  });
+
+  @override
+  Future<int> enrollmentCount(String courseId) => _guard(() async {
+    final q = await _enrollments
+        .where('courseId', isEqualTo: courseId)
+        .count()
+        .get();
+    return q.count ?? 0;
+  });
+
+  @override
+  Future<void> enroll(String userId, String courseId) => _guard(
+    () => _enrollments
+        .doc(Enrollment.docId(userId, courseId))
+        .set(Enrollment(userId: userId, courseId: courseId).toMap()),
+  );
+
+  @override
+  Future<void> setLessonDone(
+    String userId,
+    String courseId,
+    String lessonId, {
+    required bool done,
+  }) => _guard(
+    () => _enrollments.doc(Enrollment.docId(userId, courseId)).update({
+      'completedLessons': done
+          ? FieldValue.arrayUnion([lessonId])
+          : FieldValue.arrayRemove([lessonId]),
+    }),
+  );
+
+  // ---------------- Attempts ----------------
+
+  @override
+  Future<void> saveAttempt(QuizAttempt attempt) =>
+      _guard(() => _attempts.add(attempt.toMap()));
+
+  List<QuizAttempt> _attemptsOf(QuerySnapshot<Map<String, dynamic>> q) =>
+      q.docs.map((d) => QuizAttempt.fromMap(d.id, d.data())).toList()
+        ..sort((a, b) => (b.at ?? DateTime(0)).compareTo(a.at ?? DateTime(0)));
+
+  @override
+  Future<List<QuizAttempt>> myAttempts(String userId) => _guard(
+    () async =>
+        _attemptsOf(await _attempts.where('userId', isEqualTo: userId).get()),
+  );
+
+  @override
+  Future<List<QuizAttempt>> attemptsForCourse(String courseId) => _guard(
+    () async => _attemptsOf(
+      await _attempts.where('courseId', isEqualTo: courseId).get(),
+    ),
+  );
+}

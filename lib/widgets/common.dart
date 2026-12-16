@@ -1,0 +1,400 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/categories.dart';
+import '../core/theme.dart';
+import '../core/utils.dart';
+import '../models/models.dart';
+
+class LoadingView extends StatelessWidget {
+  const LoadingView({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      const Center(child: CircularProgressIndicator());
+}
+
+class ErrorView extends StatelessWidget {
+  const ErrorView({required this.error, required this.onRetry, super.key});
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.cloud_off_rounded,
+              size: 48,
+              color: Theme.of(context).colorScheme.error,
+            ),
+            const SizedBox(height: 12),
+            Text(errorText(context, error), textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh),
+              label: Text(context.l10n.retry),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EmptyView extends StatelessWidget {
+  const EmptyView({
+    required this.icon,
+    required this.message,
+    this.action,
+    super.key,
+  });
+
+  final IconData icon;
+  final String message;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 56, color: scheme.outline),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            if (action != null) ...[const SizedBox(height: 16), action!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Renders an [AsyncValue] with shared loading and error states.
+class AsyncBody<T> extends StatelessWidget {
+  const AsyncBody({
+    required this.value,
+    required this.onRetry,
+    required this.builder,
+    super.key,
+  });
+
+  final AsyncValue<T> value;
+  final VoidCallback onRetry;
+  final Widget Function(T data) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (value) {
+      AsyncData(:final value) => builder(value),
+      AsyncError(:final error) => ErrorView(error: error, onRetry: onRetry),
+      _ => const LoadingView(),
+    };
+  }
+}
+
+/// Keeps content readable on wide screens (web / tablets).
+class MaxWidth extends StatelessWidget {
+  const MaxWidth({required this.child, this.width = 960, super.key});
+
+  final Widget child;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: width),
+      child: SizedBox(width: double.infinity, child: child),
+    ),
+  );
+}
+
+class BrandLogo extends StatelessWidget {
+  const BrandLogo({this.size = 140, this.full = true, super.key});
+
+  final double size;
+  final bool full;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = Image.asset(
+      full ? 'assets/images/logo.png' : 'assets/images/symbol.png',
+      height: size,
+      fit: BoxFit.contain,
+      semanticLabel: 'GeniusWay',
+    );
+    if (Theme.of(context).brightness == Brightness.light) return image;
+    // The logo artwork has a white background; frame it in dark mode.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: ColoredBox(color: Colors.white, child: image),
+    );
+  }
+}
+
+class Pill extends StatelessWidget {
+  const Pill(this.label, {this.color, this.icon, super.key});
+
+  final String label;
+  final Color? color;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? Theme.of(context).colorScheme.primary;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 14, color: c),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: c, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Course cover: the trainer's image if given, otherwise a branded gradient.
+class CourseCover extends StatelessWidget {
+  const CourseCover({required this.course, this.height = 120, super.key});
+
+  final Course course;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = TrainingCategory.of(course.category);
+    final fallback = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Brand.purple, Color.lerp(Brand.purple, cat.color, 0.7)!],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              cat.icon,
+              size: height * 0.32,
+              color: Colors.white.withValues(alpha: 0.9),
+            ),
+            if (course.software.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    course.software,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: height * 0.14,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: course.coverUrl.isEmpty
+          ? fallback
+          : Image.network(
+              course.coverUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+    );
+  }
+}
+
+/// Localized pill for a course's training field.
+class CategoryPill extends StatelessWidget {
+  const CategoryPill(this.categoryKey, {super.key});
+
+  final String categoryKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = TrainingCategory.of(categoryKey);
+    return Pill(cat.label(context.l10n), color: cat.color, icon: cat.icon);
+  }
+}
+
+class CourseCard extends StatelessWidget {
+  const CourseCard({
+    required this.course,
+    required this.onTap,
+    this.progress,
+    this.trailing,
+    super.key,
+  });
+
+  final Course course;
+  final VoidCallback onTap;
+
+  /// 0..1 when shown in "My learning".
+  final double? progress;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            CourseCover(course: course),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      CategoryPill(course.category),
+                      Pill(
+                        levelLabel(context, course.level),
+                        color: Brand.gray,
+                      ),
+                      Pill(
+                        course.language.toUpperCase(),
+                        color: Brand.gray,
+                        icon: Icons.language,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    course.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.byTrainer(course.trainerName),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodySmall,
+                        ),
+                      ),
+                      ?trailing,
+                    ],
+                  ),
+                  if (progress != null) ...[
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: progress,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l10n.progress((progress! * 100).round()),
+                      style: t.labelSmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Responsive grid of course cards.
+class CourseGrid extends StatelessWidget {
+  const CourseGrid({
+    required this.itemCount,
+    required this.itemBuilder,
+    super.key,
+  });
+
+  final int itemCount;
+  final Widget Function(BuildContext, int) itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 360,
+          mainAxisExtent: 290,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+      ),
+    );
+  }
+}
+
+Future<bool> confirmDialog(BuildContext context, String message) async {
+  final l = context.l10n;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      content: Text(message),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text(l.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.ok),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}

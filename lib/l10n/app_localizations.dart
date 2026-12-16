@@ -1,0 +1,1163 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'GeniusWay'**
+  String get appName;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Training & Development'**
+  String get tagline;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @confirmDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this item? This cannot be undone.'**
+  String get confirmDelete;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get requiredField;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @login.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get login;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get register;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'A password reset link was sent to your email.'**
+  String get resetSent;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'New to GeniusWay? Create an account'**
+  String get noAccount;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get haveAccount;
+
+  /// No description provided for @iAmTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to join as a trainer'**
+  String get iAmTrainer;
+
+  /// No description provided for @specialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Specialty'**
+  String get specialty;
+
+  /// No description provided for @trainerPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer accounts are reviewed by the admin before you can publish courses.'**
+  String get trainerPendingNote;
+
+  /// No description provided for @demoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: data is not saved. Try student@geniusway.app, ibrahim@geniusway.app, usama@geniusway.app or admin@geniusway.app with password 123456.'**
+  String get demoBanner;
+
+  /// No description provided for @errInvalidCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect email or password.'**
+  String get errInvalidCredential;
+
+  /// No description provided for @errEmailInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered.'**
+  String get errEmailInUse;
+
+  /// No description provided for @errWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get errWeakPassword;
+
+  /// No description provided for @errInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get errInvalidEmail;
+
+  /// No description provided for @errNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get errNetwork;
+
+  /// No description provided for @errPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do this.'**
+  String get errPermission;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navMyLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'My learning'**
+  String get navMyLearning;
+
+  /// No description provided for @navLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get navLive;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @navDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Teach'**
+  String get navDashboard;
+
+  /// No description provided for @navAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get navAdmin;
+
+  /// No description provided for @searchCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Search courses'**
+  String get searchCourses;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategories;
+
+  /// No description provided for @noCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet.'**
+  String get noCourses;
+
+  /// No description provided for @welcomeUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}'**
+  String welcomeUser(String name);
+
+  /// No description provided for @exploreHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to learn today?'**
+  String get exploreHeadline;
+
+  /// No description provided for @lessonsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No lessons} =1{1 lesson} other{{count} lessons}}'**
+  String lessonsCount(int count);
+
+  /// No description provided for @studentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No students} =1{1 student} other{{count} students}}'**
+  String studentsCount(int count);
+
+  /// No description provided for @minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutes(int count);
+
+  /// No description provided for @levelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get levelBeginner;
+
+  /// No description provided for @levelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get levelIntermediate;
+
+  /// No description provided for @levelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get levelAdvanced;
+
+  /// No description provided for @byTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'By {name}'**
+  String byTrainer(String name);
+
+  /// No description provided for @enroll.
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll for free'**
+  String get enroll;
+
+  /// No description provided for @enrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled'**
+  String get enrolled;
+
+  /// No description provided for @enrolledSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You are enrolled. Enjoy learning!'**
+  String get enrolledSuccess;
+
+  /// No description provided for @aboutCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'About this course'**
+  String get aboutCourse;
+
+  /// No description provided for @lessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get lessons;
+
+  /// No description provided for @quizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quizzes'**
+  String get quizzes;
+
+  /// No description provided for @recorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get recorded;
+
+  /// No description provided for @liveSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Live session'**
+  String get liveSession;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% complete'**
+  String progress(int percent);
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @shareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Join me on GeniusWay: {title}'**
+  String shareText(String title);
+
+  /// No description provided for @enrollToAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Enroll to access lessons and quizzes.'**
+  String get enrollToAccess;
+
+  /// No description provided for @noLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'No lessons yet.'**
+  String get noLessons;
+
+  /// No description provided for @noQuizzes.
+  ///
+  /// In en, this message translates to:
+  /// **'No quizzes yet.'**
+  String get noQuizzes;
+
+  /// No description provided for @noEnrollments.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t enrolled in any course yet.'**
+  String get noEnrollments;
+
+  /// No description provided for @browseCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse courses'**
+  String get browseCourses;
+
+  /// No description provided for @markComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as complete'**
+  String get markComplete;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @openVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video'**
+  String get openVideo;
+
+  /// No description provided for @videoUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No video link for this lesson.'**
+  String get videoUnavailable;
+
+  /// No description provided for @joinLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Join live session'**
+  String get joinLive;
+
+  /// No description provided for @addToCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Google Calendar'**
+  String get addToCalendar;
+
+  /// No description provided for @startsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String startsAt(String date);
+
+  /// No description provided for @liveNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get liveNow;
+
+  /// No description provided for @liveEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get liveEnded;
+
+  /// No description provided for @liveUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get liveUpcoming;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @poweredByJitsi.
+  ///
+  /// In en, this message translates to:
+  /// **'Free video room powered by Jitsi Meet — works in the browser and the Jitsi app.'**
+  String get poweredByJitsi;
+
+  /// No description provided for @startQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Start quiz'**
+  String get startQuiz;
+
+  /// No description provided for @externalQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'External quiz'**
+  String get externalQuiz;
+
+  /// No description provided for @openQuizLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Open quiz link'**
+  String get openQuizLink;
+
+  /// No description provided for @questionOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {index} of {total}'**
+  String questionOf(int index, int total);
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submit;
+
+  /// No description provided for @yourScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score: {score}/{total} ({percent}%)'**
+  String yourScore(int score, int total, int percent);
+
+  /// No description provided for @passed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed — well done!'**
+  String get passed;
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not passed yet. Review the lessons and try again.'**
+  String get failed;
+
+  /// No description provided for @retake.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retake;
+
+  /// No description provided for @answerAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Please answer every question.'**
+  String get answerAll;
+
+  /// No description provided for @questionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 question} other{{count} questions}}'**
+  String questionsCount(int count);
+
+  /// No description provided for @passMarkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass mark: {percent}%'**
+  String passMarkLabel(int percent);
+
+  /// No description provided for @upcomingLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live sessions'**
+  String get upcomingLive;
+
+  /// No description provided for @noLiveSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'No live sessions scheduled for your courses.'**
+  String get noLiveSessions;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @systemDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get systemDefault;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bio;
+
+  /// No description provided for @roleStudent.
+  ///
+  /// In en, this message translates to:
+  /// **'Learner'**
+  String get roleStudent;
+
+  /// No description provided for @roleTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer'**
+  String get roleTrainer;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get roleAdmin;
+
+  /// No description provided for @pendingApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending approval'**
+  String get pendingApproval;
+
+  /// No description provided for @myResults.
+  ///
+  /// In en, this message translates to:
+  /// **'My quiz results'**
+  String get myResults;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No quiz attempts yet.'**
+  String get noResults;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About GeniusWay'**
+  String get about;
+
+  /// No description provided for @myCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'My courses'**
+  String get myCourses;
+
+  /// No description provided for @newCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'New course'**
+  String get newCourse;
+
+  /// No description provided for @published.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get published;
+
+  /// No description provided for @draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get draft;
+
+  /// No description provided for @editCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit course'**
+  String get editCourse;
+
+  /// No description provided for @courseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course title'**
+  String get courseTitle;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @level.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get level;
+
+  /// No description provided for @teachingLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching language'**
+  String get teachingLanguage;
+
+  /// No description provided for @coverUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover image URL (optional)'**
+  String get coverUrl;
+
+  /// No description provided for @publishCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish (visible to learners)'**
+  String get publishCourse;
+
+  /// No description provided for @addLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lesson'**
+  String get addLesson;
+
+  /// No description provided for @editLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lesson'**
+  String get editLesson;
+
+  /// No description provided for @lessonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson title'**
+  String get lessonTitle;
+
+  /// No description provided for @lessonType.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson type'**
+  String get lessonType;
+
+  /// No description provided for @videoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link'**
+  String get videoUrl;
+
+  /// No description provided for @videoUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube, Vimeo, Google Drive or any video link'**
+  String get videoUrlHint;
+
+  /// No description provided for @durationMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration (minutes)'**
+  String get durationMin;
+
+  /// No description provided for @liveDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get liveDateTime;
+
+  /// No description provided for @pickDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date and time'**
+  String get pickDateTime;
+
+  /// No description provided for @meetingUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link (optional)'**
+  String get meetingUrl;
+
+  /// No description provided for @meetingUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for a free Jitsi Meet room, or paste a Zoom / Google Meet link'**
+  String get meetingUrlHint;
+
+  /// No description provided for @order.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get order;
+
+  /// No description provided for @addQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Add quiz'**
+  String get addQuiz;
+
+  /// No description provided for @editQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit quiz'**
+  String get editQuiz;
+
+  /// No description provided for @quizTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz title'**
+  String get quizTitle;
+
+  /// No description provided for @quizType.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz type'**
+  String get quizType;
+
+  /// No description provided for @internalQuiz.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in quiz (auto-graded)'**
+  String get internalQuiz;
+
+  /// No description provided for @externalLink.
+  ///
+  /// In en, this message translates to:
+  /// **'External link'**
+  String get externalLink;
+
+  /// No description provided for @externalUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz link'**
+  String get externalUrl;
+
+  /// No description provided for @externalUrlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Forms, Microsoft Forms, Kahoot…'**
+  String get externalUrlHint;
+
+  /// No description provided for @passMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass mark (%)'**
+  String get passMark;
+
+  /// No description provided for @addQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get addQuestion;
+
+  /// No description provided for @questionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Question {n}'**
+  String questionN(int n);
+
+  /// No description provided for @optionN.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {n}'**
+  String optionN(int n);
+
+  /// No description provided for @correctAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the correct option'**
+  String get correctAnswerHint;
+
+  /// No description provided for @addOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get addOption;
+
+  /// No description provided for @results.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get results;
+
+  /// No description provided for @accountPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trainer account is awaiting admin approval. You\'ll be able to create courses once approved.'**
+  String get accountPending;
+
+  /// No description provided for @accountRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your trainer application was not approved. Contact the GeniusWay team for details.'**
+  String get accountRejected;
+
+  /// No description provided for @emptyTrainerCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first course to start teaching.'**
+  String get emptyTrainerCourses;
+
+  /// No description provided for @pendingTrainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer applications'**
+  String get pendingTrainers;
+
+  /// No description provided for @allTrainersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All trainers'**
+  String get allTrainersTitle;
+
+  /// No description provided for @approve.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get approve;
+
+  /// No description provided for @reject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get reject;
+
+  /// No description provided for @noPending.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending applications.'**
+  String get noPending;
+
+  /// No description provided for @approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get approved;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
+  /// No description provided for @saveCourseFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the course details first.'**
+  String get saveCourseFirst;
+
+  /// No description provided for @catEngCad.
+  ///
+  /// In en, this message translates to:
+  /// **'CAD & 3D modeling'**
+  String get catEngCad;
+
+  /// No description provided for @catEngBim.
+  ///
+  /// In en, this message translates to:
+  /// **'BIM & architecture'**
+  String get catEngBim;
+
+  /// No description provided for @catEngCivil.
+  ///
+  /// In en, this message translates to:
+  /// **'Civil & infrastructure'**
+  String get catEngCivil;
+
+  /// No description provided for @catEngRender.
+  ///
+  /// In en, this message translates to:
+  /// **'Visualization & rendering'**
+  String get catEngRender;
+
+  /// No description provided for @catEngStructural.
+  ///
+  /// In en, this message translates to:
+  /// **'Structural engineering'**
+  String get catEngStructural;
+
+  /// No description provided for @catManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management & leadership'**
+  String get catManagement;
+
+  /// No description provided for @catHumanDev.
+  ///
+  /// In en, this message translates to:
+  /// **'Human development'**
+  String get catHumanDev;
+
+  /// No description provided for @catLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get catLanguages;
+
+  /// No description provided for @catMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical & health'**
+  String get catMedical;
+
+  /// No description provided for @catMethodologies.
+  ///
+  /// In en, this message translates to:
+  /// **'Methodologies & curricula'**
+  String get catMethodologies;
+
+  /// No description provided for @catOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get catOther;
+
+  /// No description provided for @engineeringSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Engineering software'**
+  String get engineeringSoftware;
+
+  /// No description provided for @software.
+  ///
+  /// In en, this message translates to:
+  /// **'Software (optional)'**
+  String get software;
+
+  /// No description provided for @noSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get noSoftware;
+
+  /// No description provided for @fieldsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training fields'**
+  String get fieldsTitle;
+
+  /// No description provided for @catEngAi.
+  ///
+  /// In en, this message translates to:
+  /// **'Architectural AI'**
+  String get catEngAi;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}
