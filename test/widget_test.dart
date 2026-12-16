@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geniusway/app.dart';
+import 'package:geniusway/core/progress.dart';
 import 'package:geniusway/core/utils.dart';
 import 'package:geniusway/data/backend.dart';
 import 'package:geniusway/data/demo_backend.dart';
 import 'package:geniusway/data/providers.dart';
+import 'package:geniusway/features/certificates/certificate_screen.dart';
+import 'package:geniusway/l10n/app_localizations.dart';
 import 'package:geniusway/models/models.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +48,97 @@ void main() {
       final e = (await b.myEnrollments('student1'))
           .firstWhere((e) => e.courseId == 'c4');
       expect(e.completedLessons, ['l4']);
+    });
+  });
+
+  group('paid courses', () {
+    test('activation request is approved into an enrollment', () async {
+      final b = DemoBackend();
+      final course = (await b.publishedCourses()).firstWhere((c) => c.isPaid);
+      await b.requestPayment(
+        PaymentRequest(
+          id: '',
+          userId: 'student1',
+          userName: 'S',
+          userEmail: 's@x.com',
+          courseId: course.id,
+          courseTitle: course.title,
+          amount: course.price,
+          reference: 'T-1',
+        ),
+      );
+      final pending = await b.pendingPaymentRequests();
+      expect(pending.single.reference, 'T-1');
+      await b.decidePayment(pending.single, approve: true);
+      expect(await b.pendingPaymentRequests(), isEmpty);
+      final mine = await b.myEnrollments('student1');
+      expect(mine.map((e) => e.courseId), contains(course.id));
+    });
+
+    test('gateways stay off until enabled with a link', () {
+      expect(const PaymentSettings(sadadEnabled: true).sadadReady, isFalse);
+      expect(
+        const PaymentSettings(
+          mobicashEnabled: true,
+          mobicashLink: 'https://pay.example',
+        ).mobicashReady,
+        isTrue,
+      );
+    });
+  });
+
+  group('progress and certificate', () {
+    const lessons = [
+      Lesson(id: 'a', courseId: 'c', trainerId: 't', title: 'A'),
+      Lesson(id: 'b', courseId: 'c', trainerId: 't', title: 'B'),
+    ];
+    const quiz = Quiz(id: 'q', courseId: 'c', trainerId: 't', title: 'Q');
+    QuizAttempt attempt(int score) => QuizAttempt(
+      id: 'x',
+      quizId: 'q',
+      courseId: 'c',
+      userId: 'u',
+      userName: 'U',
+      score: score,
+      total: 10,
+    );
+
+    test('counts lessons and finds the next one', () {
+      const p = CourseProgress(
+        lessons: lessons,
+        enrollment: Enrollment(
+          userId: 'u',
+          courseId: 'c',
+          completedLessons: ['a'],
+        ),
+      );
+      expect(p.done, 1);
+      expect(p.fraction, 0.5);
+      expect(p.nextLesson?.id, 'b');
+      expect(p.certificateEarned, isFalse);
+    });
+
+    test('certificate needs all lessons and a passing quiz', () {
+      const done = Enrollment(
+        userId: 'u',
+        courseId: 'c',
+        completedLessons: ['a', 'b'],
+      );
+      CourseProgress with_(List<QuizAttempt> a) => CourseProgress(
+        lessons: lessons,
+        enrollment: done,
+        quizzes: const [quiz],
+        attempts: a,
+      );
+      expect(with_(const []).certificateEarned, isFalse);
+      expect(with_([attempt(5)]).certificateEarned, isFalse);
+      expect(with_([attempt(5), attempt(6)]).certificateEarned, isTrue);
+    });
+
+    test('certificate number is stable per trainee and course', () {
+      expect(certificateNumber('u', 'c'), certificateNumber('u', 'c'));
+      expect(certificateNumber('u', 'c'), isNot(certificateNumber('u', 'd')));
+      expect(certificateNumber('u', 'c'), startsWith('GW-'));
     });
   });
 
@@ -112,4 +206,85 @@ void main() {
       ),
     );
   });
+
+  testWidgets('trainee sees course cards and the paid-course payment sheet', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final backend = DemoBackend();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(backend)],
+        child: const GeniusWayApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.runAsync(
+      () => backend.signIn('student@geniusway.app', DemoBackend.demoPassword),
+    );
+    await settle(tester);
+
+    expect(find.text('سجّل الآن'), findsWidgets);
+    expect(find.text('دروس تعليمية'), findsOneWidget);
+    expect(find.text('م. أسامة بن طالب'), findsWidgets);
+
+    final paid = (await tester.runAsync(backend.publishedCourses))!
+        .firstWhere((c) => c.isPaid);
+    await tester.scrollUntilVisible(
+      find.text(paid.title).last,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text(paid.title).last);
+    await settle(tester);
+    await tester.tap(find.textContaining('سجّل الآن ·'));
+    await settle(tester);
+    expect(find.text('أرسل طلب التفعيل'), findsOneWidget);
+    expect(find.text('سداد'), findsOneWidget);
+    expect(find.text('قريبًا'), findsNWidgets(2));
+  });
+
+  for (final lang in ['ar', 'en']) {
+    testWidgets('certificate lays out in $lang', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(lang),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: FittedBox(
+            child: CertificateView(
+              traineeName: 'أسامة بن طالب',
+              course: const Course(
+                id: 'c',
+                title: 'Revit للمعماريين: من الصفر إلى الاحتراف',
+                description: '',
+                trainerId: 't',
+                trainerName: 'م. أسامة بن طالب',
+                software: 'Revit',
+                category: 'eng_bim',
+              ),
+              date: DateTime(2026, 12, 16),
+              number: certificateNumber('u', 'c'),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text('أسامة بن طالب'), findsOneWidget);
+    });
+  }
+}
+
+/// Lets demo-backend delays and route animations finish without waiting for
+/// endless animations (progress spinners) to stop.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+  }
 }

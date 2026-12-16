@@ -601,4 +601,202 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errAccountOtherMethod =>
       'This email is already registered with a password. Sign in with your email and password instead.';
+
+  @override
+  String get registerNow => 'Register now';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String priceLyd(int price) {
+    return '$price LYD';
+  }
+
+  @override
+  String get videoLessons => 'Video lessons';
+
+  @override
+  String get paidCourseTitle => 'Paid course';
+
+  @override
+  String paidCourseBody(int price) {
+    return 'This course costs $price LYD. Pay, then send an activation request and we\'ll open it for you.';
+  }
+
+  @override
+  String get freePreview => 'Free preview';
+
+  @override
+  String get coursePrice => 'Course price (LYD)';
+
+  @override
+  String get coursePriceHint => '0 means the course is free';
+
+  @override
+  String get lessonFreePreview => 'Free preview lesson';
+
+  @override
+  String get lessonFreePreviewHint =>
+      'In a paid course, anyone signed in can watch this lesson';
+
+  @override
+  String get paidLocked => 'Part of a paid course';
+
+  @override
+  String get starterCoursesTitle => 'Starter courses';
+
+  @override
+  String get starterCoursesBody =>
+      'Add GeniusWay\'s starter courses (AutoCAD, Civil 3D, SketchUp, Revit, ArchiCAD, 3ds Max, Lumion, V-Ray, Corona, Enscape and more) with their trainers\' names. Courses already added are skipped.';
+
+  @override
+  String get addStarterCourses => 'Add starter courses';
+
+  @override
+  String starterCoursesAdded(int count) {
+    return '$count courses added.';
+  }
+
+  @override
+  String get certificate => 'Certificate';
+
+  @override
+  String get certificateTitle => 'Certificate of Completion';
+
+  @override
+  String get certifyThat => 'GeniusWay certifies that';
+
+  @override
+  String get completedCourse =>
+      'has successfully completed the training course';
+
+  @override
+  String get trainerLabel => 'Trainer';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get certificateNo => 'Certificate no.';
+
+  @override
+  String get downloadCertificate => 'Download certificate (PDF)';
+
+  @override
+  String get viewCertificate => 'View your certificate';
+
+  @override
+  String get certificateReady => 'Congratulations! Your certificate is ready.';
+
+  @override
+  String get certificateHint =>
+      'Finish all lessons and pass the course quizzes to get your completion certificate.';
+
+  @override
+  String get payToOpen => 'Pay to open the course';
+
+  @override
+  String get paymentMethods => 'Payment method';
+
+  @override
+  String get payByTransfer => 'Bank transfer';
+
+  @override
+  String get payBySadad => 'Sadad';
+
+  @override
+  String get payByMobicash => 'MobiCash';
+
+  @override
+  String get comingSoon => 'Coming soon';
+
+  @override
+  String get transferNotSet =>
+      'The GeniusWay team will add the transfer details soon. You can send your request now and we\'ll contact you.';
+
+  @override
+  String payGatewayOpen(String name) {
+    return 'Open the $name payment page, pay, then send your request below.';
+  }
+
+  @override
+  String get openPaymentPage => 'Open payment page';
+
+  @override
+  String get paymentReference => 'Transfer number or note';
+
+  @override
+  String get paymentReferenceHint => 'Helps us match your payment';
+
+  @override
+  String get sendActivationRequest => 'Send activation request';
+
+  @override
+  String get paymentRequestSent =>
+      'Request sent. The course opens once your payment is confirmed.';
+
+  @override
+  String get paymentPending => 'Your activation request is being reviewed';
+
+  @override
+  String get paymentRejected =>
+      'Your activation request wasn\'t accepted. Contact the team or send it again.';
+
+  @override
+  String get paymentRequestsTitle => 'Activation requests';
+
+  @override
+  String get noPaymentRequests => 'No requests waiting.';
+
+  @override
+  String get activate => 'Activate';
+
+  @override
+  String get paymentActivated =>
+      'Activated. The trainee can open the course now.';
+
+  @override
+  String get paymentSettingsTitle => 'Payment settings';
+
+  @override
+  String get transferInstructionsLabel =>
+      'Bank transfer details shown to trainees';
+
+  @override
+  String get transferInstructionsHint => 'Bank, account name, account number…';
+
+  @override
+  String gatewayLinkLabel(String name) {
+    return '$name payment page link (from the bank)';
+  }
+
+  @override
+  String gatewayEnable(String name) {
+    return 'Show $name to trainees';
+  }
+
+  @override
+  String get gatewayHint =>
+      'Turn on once your merchant account is open and the bank gives you the payment page link.';
+
+  @override
+  String lessonsDoneOf(int done, int total) {
+    return '$done of $total lessons';
+  }
+
+  @override
+  String nextLesson(String title) {
+    return 'Next: $title';
+  }
+
+  @override
+  String get allLessonsDone => 'All lessons done';
+
+  @override
+  String get passQuizForCertificate =>
+      'Pass the course quiz to get your certificate.';
+
+  @override
+  String get courseRequirements => 'Certificate requirements';
 }

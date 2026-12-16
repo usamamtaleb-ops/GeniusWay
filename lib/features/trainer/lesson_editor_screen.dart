@@ -36,6 +36,7 @@ class _LessonEditorScreenState extends ConsumerState<LessonEditorScreen> {
   );
   late LessonType _type = widget.lesson?.type ?? LessonType.recorded;
   late DateTime? _liveAt = widget.lesson?.liveAt;
+  late bool _freePreview = widget.lesson?.freePreview ?? false;
   bool _busy = false;
 
   @override
@@ -97,6 +98,7 @@ class _LessonEditorScreenState extends ConsumerState<LessonEditorScreen> {
       liveAt: _type == LessonType.live ? _liveAt : null,
       durationMin: int.tryParse(_duration.text) ?? 0,
       order: int.tryParse(_order.text) ?? widget.nextOrder,
+      freePreview: _freePreview,
     );
     setState(() => _busy = true);
     final ok = await runGuarded(
@@ -232,6 +234,14 @@ class _LessonEditorScreenState extends ConsumerState<LessonEditorScreen> {
                       ),
                     ],
                   ),
+                  if (widget.course.isPaid)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l.lessonFreePreview),
+                      subtitle: Text(l.lessonFreePreviewHint),
+                      value: _freePreview,
+                      onChanged: (v) => setState(() => _freePreview = v),
+                    ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     onPressed: _busy ? null : _save,

@@ -97,3 +97,40 @@ final courseAttemptsProvider = FutureProvider.family<List<QuizAttempt>, String>(
 final allTrainersProvider = FutureProvider<List<AppUser>>(
   (ref) => ref.watch(backendProvider).allTrainers(),
 );
+
+// ---------------- Payments ----------------
+
+final paymentSettingsProvider = FutureProvider<PaymentSettings>(
+  (ref) => ref.watch(backendProvider).paymentSettings(),
+);
+
+final myPaymentRequestsProvider = FutureProvider<List<PaymentRequest>>((
+  ref,
+) async {
+  final user = ref.watch(currentUserProvider);
+  if (user == null) return const [];
+  return ref.watch(backendProvider).myPaymentRequests(user.id);
+});
+
+final pendingPaymentsProvider = FutureProvider<List<PaymentRequest>>(
+  (ref) => ref.watch(backendProvider).pendingPaymentRequests(),
+);
+
+/// Recorded lessons from every published course, newest courses first, for
+/// the "video lessons" shelf on the explore page.
+final videoLessonsProvider = FutureProvider<List<(Course, Lesson)>>((
+  ref,
+) async {
+  final courses = await ref.watch(publishedCoursesProvider.future);
+  final backend = ref.watch(backendProvider);
+  final perCourse = await Future.wait(
+    courses.map((c) async {
+      final lessons = await backend.lessons(c.id);
+      return [
+        for (final l in lessons)
+          if (!l.isLive && l.videoUrl.isNotEmpty) (c, l),
+      ];
+    }),
+  );
+  return perCourse.expand((e) => e).take(12).toList();
+});

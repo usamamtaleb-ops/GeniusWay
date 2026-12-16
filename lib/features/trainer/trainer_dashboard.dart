@@ -57,6 +57,7 @@ class TrainerDashboard extends ConsumerWidget {
                   CourseGrid(
                     itemCount: list.length,
                     itemBuilder: (_, i) => CourseCard(
+                      showRegister: false,
                       course: list[i],
                       onTap: () => openEditor(list[i]),
                       trailing: Pill(

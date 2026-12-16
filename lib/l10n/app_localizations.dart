@@ -1162,6 +1162,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This email is already registered with a password. Sign in with your email and password instead.'**
   String get errAccountOtherMethod;
+
+  /// No description provided for @registerNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Register now'**
+  String get registerNow;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @priceLyd.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} LYD'**
+  String priceLyd(int price);
+
+  /// No description provided for @videoLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Video lessons'**
+  String get videoLessons;
+
+  /// No description provided for @paidCourseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid course'**
+  String get paidCourseTitle;
+
+  /// No description provided for @paidCourseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This course costs {price} LYD. Pay, then send an activation request and we\'ll open it for you.'**
+  String paidCourseBody(int price);
+
+  /// No description provided for @freePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Free preview'**
+  String get freePreview;
+
+  /// No description provided for @coursePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Course price (LYD)'**
+  String get coursePrice;
+
+  /// No description provided for @coursePriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0 means the course is free'**
+  String get coursePriceHint;
+
+  /// No description provided for @lessonFreePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Free preview lesson'**
+  String get lessonFreePreview;
+
+  /// No description provided for @lessonFreePreviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In a paid course, anyone signed in can watch this lesson'**
+  String get lessonFreePreviewHint;
+
+  /// No description provided for @paidLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Part of a paid course'**
+  String get paidLocked;
+
+  /// No description provided for @starterCoursesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter courses'**
+  String get starterCoursesTitle;
+
+  /// No description provided for @starterCoursesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add GeniusWay\'s starter courses (AutoCAD, Civil 3D, SketchUp, Revit, ArchiCAD, 3ds Max, Lumion, V-Ray, Corona, Enscape and more) with their trainers\' names. Courses already added are skipped.'**
+  String get starterCoursesBody;
+
+  /// No description provided for @addStarterCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add starter courses'**
+  String get addStarterCourses;
+
+  /// No description provided for @starterCoursesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} courses added.'**
+  String starterCoursesAdded(int count);
+
+  /// No description provided for @certificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate'**
+  String get certificate;
+
+  /// No description provided for @certificateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate of Completion'**
+  String get certificateTitle;
+
+  /// No description provided for @certifyThat.
+  ///
+  /// In en, this message translates to:
+  /// **'GeniusWay certifies that'**
+  String get certifyThat;
+
+  /// No description provided for @completedCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'has successfully completed the training course'**
+  String get completedCourse;
+
+  /// No description provided for @trainerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer'**
+  String get trainerLabel;
+
+  /// No description provided for @dateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateLabel;
+
+  /// No description provided for @certificateNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate no.'**
+  String get certificateNo;
+
+  /// No description provided for @downloadCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download certificate (PDF)'**
+  String get downloadCertificate;
+
+  /// No description provided for @viewCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'View your certificate'**
+  String get viewCertificate;
+
+  /// No description provided for @certificateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Your certificate is ready.'**
+  String get certificateReady;
+
+  /// No description provided for @certificateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish all lessons and pass the course quizzes to get your completion certificate.'**
+  String get certificateHint;
+
+  /// No description provided for @payToOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay to open the course'**
+  String get payToOpen;
+
+  /// No description provided for @paymentMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment method'**
+  String get paymentMethods;
+
+  /// No description provided for @payByTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer'**
+  String get payByTransfer;
+
+  /// No description provided for @payBySadad.
+  ///
+  /// In en, this message translates to:
+  /// **'Sadad'**
+  String get payBySadad;
+
+  /// No description provided for @payByMobicash.
+  ///
+  /// In en, this message translates to:
+  /// **'MobiCash'**
+  String get payByMobicash;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get comingSoon;
+
+  /// No description provided for @transferNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'The GeniusWay team will add the transfer details soon. You can send your request now and we\'ll contact you.'**
+  String get transferNotSet;
+
+  /// No description provided for @payGatewayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the {name} payment page, pay, then send your request below.'**
+  String payGatewayOpen(String name);
+
+  /// No description provided for @openPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open payment page'**
+  String get openPaymentPage;
+
+  /// No description provided for @paymentReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer number or note'**
+  String get paymentReference;
+
+  /// No description provided for @paymentReferenceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps us match your payment'**
+  String get paymentReferenceHint;
+
+  /// No description provided for @sendActivationRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send activation request'**
+  String get sendActivationRequest;
+
+  /// No description provided for @paymentRequestSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent. The course opens once your payment is confirmed.'**
+  String get paymentRequestSent;
+
+  /// No description provided for @paymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activation request is being reviewed'**
+  String get paymentPending;
+
+  /// No description provided for @paymentRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Your activation request wasn\'t accepted. Contact the team or send it again.'**
+  String get paymentRejected;
+
+  /// No description provided for @paymentRequestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation requests'**
+  String get paymentRequestsTitle;
+
+  /// No description provided for @noPaymentRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests waiting.'**
+  String get noPaymentRequests;
+
+  /// No description provided for @activate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get activate;
+
+  /// No description provided for @paymentActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Activated. The trainee can open the course now.'**
+  String get paymentActivated;
+
+  /// No description provided for @paymentSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment settings'**
+  String get paymentSettingsTitle;
+
+  /// No description provided for @transferInstructionsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transfer details shown to trainees'**
+  String get transferInstructionsLabel;
+
+  /// No description provided for @transferInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank, account name, account number…'**
+  String get transferInstructionsHint;
+
+  /// No description provided for @gatewayLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} payment page link (from the bank)'**
+  String gatewayLinkLabel(String name);
+
+  /// No description provided for @gatewayEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show {name} to trainees'**
+  String gatewayEnable(String name);
+
+  /// No description provided for @gatewayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on once your merchant account is open and the bank gives you the payment page link.'**
+  String get gatewayHint;
+
+  /// No description provided for @lessonsDoneOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} lessons'**
+  String lessonsDoneOf(int done, int total);
+
+  /// No description provided for @nextLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {title}'**
+  String nextLesson(String title);
+
+  /// No description provided for @allLessonsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'All lessons done'**
+  String get allLessonsDone;
+
+  /// No description provided for @passQuizForCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass the course quiz to get your certificate.'**
+  String get passQuizForCertificate;
+
+  /// No description provided for @courseRequirements.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate requirements'**
+  String get courseRequirements;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/progress.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
@@ -54,13 +55,22 @@ class _EnrolledCard extends ConsumerWidget {
     if (course == null) {
       return const Card(child: LoadingView());
     }
-    final total = lessons?.length ?? 0;
-    final progress = total == 0
-        ? 0.0
-        : (enrollment.completedLessons.length / total).clamp(0.0, 1.0);
+    final l = context.l10n;
+    final standing = CourseProgress(
+      lessons: lessons ?? const [],
+      enrollment: enrollment,
+    );
+    final next = standing.nextLesson;
     return CourseCard(
       course: course,
-      progress: progress,
+      progress: standing.fraction,
+      progressNote: [
+        l.lessonsDoneOf(standing.done, standing.total),
+        if (next != null)
+          l.nextLesson(next.title)
+        else if (standing.allLessonsDone)
+          l.allLessonsDone,
+      ].join(' · '),
       onTap: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (_) => CourseDetailScreen(courseId: course.id),

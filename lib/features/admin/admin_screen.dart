@@ -5,8 +5,10 @@ import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import 'admin_sections.dart';
 
-/// Admin: review trainer applications and manage trainer accounts.
+/// Admin: activate paid courses, payment settings, starter courses, and
+/// trainer applications.
 class AdminScreen extends ConsumerWidget {
   const AdminScreen({super.key});
 
@@ -36,14 +38,23 @@ class AdminScreen extends ConsumerWidget {
               .where((u) => u.trainerStatus != TrainerStatus.pending)
               .toList();
           return RefreshIndicator(
-            onRefresh: () => ref.refresh(allTrainersProvider.future),
+            onRefresh: () async {
+              ref
+                ..invalidate(pendingPaymentsProvider)
+                ..invalidate(paymentSettingsProvider)
+                ..invalidate(allTrainersProvider);
+              await ref.read(allTrainersProvider.future);
+            },
             child: ListView(
               children: [
                 MaxWidth(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _Header(l.pendingTrainers),
+                      const PaymentRequestsSection(),
+                      const PaymentSettingsCard(),
+                      const StarterCoursesCard(),
+                      AdminHeader(l.pendingTrainers),
                       if (pending.isEmpty)
                         ListTile(title: Text(l.noPending))
                       else
@@ -83,7 +94,7 @@ class AdminScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                      _Header(l.allTrainersTitle),
+                      AdminHeader(l.allTrainersTitle),
                       for (final u in others)
                         _TrainerTile(
                           user: u,
@@ -112,22 +123,6 @@ class AdminScreen extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-    child: Text(
-      text,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w700),
-    ),
-  );
 }
 
 class _TrainerTile extends StatelessWidget {

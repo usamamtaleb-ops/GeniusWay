@@ -77,4 +77,16 @@ abstract interface class Backend {
   Future<void> saveAttempt(QuizAttempt attempt);
   Future<List<QuizAttempt>> myAttempts(String userId);
   Future<List<QuizAttempt>> attemptsForCourse(String courseId);
+
+  // ---- Payments (manual activation) ----
+  Future<PaymentSettings> paymentSettings();
+  Future<void> savePaymentSettings(PaymentSettings settings);
+
+  /// Files (or refiles) the trainee's request to open a paid course.
+  Future<void> requestPayment(PaymentRequest request);
+  Future<List<PaymentRequest>> myPaymentRequests(String userId);
+  Future<List<PaymentRequest>> pendingPaymentRequests();
+
+  /// Admin only. Approving enrolls the trainee in the course.
+  Future<void> decidePayment(PaymentRequest request, {required bool approve});
 }

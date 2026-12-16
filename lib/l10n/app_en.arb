@@ -284,5 +284,121 @@
   "errGoogleNotReady": "Google sign-in will work once the platform is connected to Firebase. For now, try the demo accounts.",
   "errPopupBlocked": "The browser blocked the Google window. Allow pop-ups for this site and try again.",
   "errGoogleNotEnabled": "Google sign-in isn't enabled for this site yet.",
-  "errAccountOtherMethod": "This email is already registered with a password. Sign in with your email and password instead."
+  "errAccountOtherMethod": "This email is already registered with a password. Sign in with your email and password instead.",
+  "registerNow": "Register now",
+  "free": "Free",
+  "priceLyd": "{price} LYD",
+  "@priceLyd": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "videoLessons": "Video lessons",
+  "paidCourseTitle": "Paid course",
+  "paidCourseBody": "This course costs {price} LYD. Pay, then send an activation request and we'll open it for you.",
+  "@paidCourseBody": {
+    "placeholders": {
+      "price": {
+        "type": "int"
+      }
+    }
+  },
+  "freePreview": "Free preview",
+  "coursePrice": "Course price (LYD)",
+  "coursePriceHint": "0 means the course is free",
+  "lessonFreePreview": "Free preview lesson",
+  "lessonFreePreviewHint": "In a paid course, anyone signed in can watch this lesson",
+  "paidLocked": "Part of a paid course",
+  "starterCoursesTitle": "Starter courses",
+  "starterCoursesBody": "Add GeniusWay's starter courses (AutoCAD, Civil 3D, SketchUp, Revit, ArchiCAD, 3ds Max, Lumion, V-Ray, Corona, Enscape and more) with their trainers' names. Courses already added are skipped.",
+  "addStarterCourses": "Add starter courses",
+  "starterCoursesAdded": "{count} courses added.",
+  "@starterCoursesAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "certificate": "Certificate",
+  "certificateTitle": "Certificate of Completion",
+  "certifyThat": "GeniusWay certifies that",
+  "completedCourse": "has successfully completed the training course",
+  "trainerLabel": "Trainer",
+  "dateLabel": "Date",
+  "certificateNo": "Certificate no.",
+  "downloadCertificate": "Download certificate (PDF)",
+  "viewCertificate": "View your certificate",
+  "certificateReady": "Congratulations! Your certificate is ready.",
+  "certificateHint": "Finish all lessons and pass the course quizzes to get your completion certificate.",
+  "payToOpen": "Pay to open the course",
+  "paymentMethods": "Payment method",
+  "payByTransfer": "Bank transfer",
+  "payBySadad": "Sadad",
+  "payByMobicash": "MobiCash",
+  "comingSoon": "Coming soon",
+  "transferNotSet": "The GeniusWay team will add the transfer details soon. You can send your request now and we'll contact you.",
+  "payGatewayOpen": "Open the {name} payment page, pay, then send your request below.",
+  "@payGatewayOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "openPaymentPage": "Open payment page",
+  "paymentReference": "Transfer number or note",
+  "paymentReferenceHint": "Helps us match your payment",
+  "sendActivationRequest": "Send activation request",
+  "paymentRequestSent": "Request sent. The course opens once your payment is confirmed.",
+  "paymentPending": "Your activation request is being reviewed",
+  "paymentRejected": "Your activation request wasn't accepted. Contact the team or send it again.",
+  "paymentRequestsTitle": "Activation requests",
+  "noPaymentRequests": "No requests waiting.",
+  "activate": "Activate",
+  "paymentActivated": "Activated. The trainee can open the course now.",
+  "paymentSettingsTitle": "Payment settings",
+  "transferInstructionsLabel": "Bank transfer details shown to trainees",
+  "transferInstructionsHint": "Bank, account name, account number…",
+  "gatewayLinkLabel": "{name} payment page link (from the bank)",
+  "@gatewayLinkLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gatewayEnable": "Show {name} to trainees",
+  "@gatewayEnable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gatewayHint": "Turn on once your merchant account is open and the bank gives you the payment page link.",
+  "lessonsDoneOf": "{done} of {total} lessons",
+  "@lessonsDoneOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextLesson": "Next: {title}",
+  "@nextLesson": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "allLessonsDone": "All lessons done",
+  "passQuizForCertificate": "Pass the course quiz to get your certificate.",
+  "courseRequirements": "Certificate requirements"
 }

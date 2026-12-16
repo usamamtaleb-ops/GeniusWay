@@ -29,6 +29,9 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
   ).key;
   late String _software = widget.course?.software ?? '';
   late final _cover = TextEditingController(text: widget.course?.coverUrl);
+  late final _price = TextEditingController(
+    text: '${widget.course?.price ?? 0}',
+  );
   late String _level = widget.course?.level ?? 'beginner';
   late String _language = widget.course?.language ?? 'ar';
   late bool _published = widget.course?.published ?? false;
@@ -40,6 +43,7 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
     _title.dispose();
     _desc.dispose();
     _cover.dispose();
+    _price.dispose();
     super.dispose();
   }
 
@@ -63,6 +67,7 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
       level: _level,
       language: _language,
       published: _published,
+      price: (int.tryParse(_price.text.trim()) ?? 0).clamp(0, 100000),
     );
   }
 
@@ -268,6 +273,15 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
                   controller: _cover,
                   keyboardType: TextInputType.url,
                   decoration: InputDecoration(labelText: l.coverUrl),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _price,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: l.coursePrice,
+                    helperText: l.coursePriceHint,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 SwitchListTile(

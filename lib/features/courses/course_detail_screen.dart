@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/progress.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../certificates/certificate_screen.dart';
+import '../payments/payment_sheet.dart';
 import '../quiz/quiz_screen.dart';
 import '../trainer/course_editor_screen.dart';
 import 'lesson_screen.dart';
@@ -56,10 +59,19 @@ class _CourseBody extends ConsumerWidget {
     final lessons = ref.watch(lessonsProvider(course.id));
     final quizzes = ref.watch(quizzesProvider(course.id));
     final lessonList = lessons.value ?? const <Lesson>[];
-    final done = enrollment?.completedLessons.length ?? 0;
-    final progress = lessonList.isEmpty
-        ? 0.0
-        : (done / lessonList.length).clamp(0.0, 1.0);
+    final attempts = (ref.watch(myAttemptsProvider).value ?? const [])
+        .where((a) => a.courseId == course.id)
+        .toList();
+    final standing = CourseProgress(
+      lessons: lessonList,
+      enrollment: enrollment,
+      quizzes: quizzes.value ?? const [],
+      attempts: attempts,
+    );
+    final progress = standing.fraction;
+    final request = (ref.watch(myPaymentRequestsProvider).value ?? const [])
+        .where((r) => r.courseId == course.id)
+        .firstOrNull;
 
     return CustomScrollView(
       slivers: [
@@ -102,6 +114,7 @@ class _CourseBody extends ConsumerWidget {
                     spacing: 6,
                     runSpacing: 4,
                     children: [
+                      PricePill(course),
                       CategoryPill(course.category),
                       if (course.software.isNotEmpty)
                         Pill(course.software, icon: Icons.terminal_rounded),
@@ -136,29 +149,55 @@ class _CourseBody extends ConsumerWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      l.progress((progress * 100).round()),
+                      '${l.progress((progress * 100).round())} · '
+                      '${l.lessonsDoneOf(standing.done, standing.total)}',
                       style: t.labelLarge,
                     ),
-                  ] else if (!isOwner)
+                    if (standing.nextLesson case final next?)
+                      Text(l.nextLesson(next.title), style: t.bodySmall),
+                    const SizedBox(height: 12),
+                    _CertificateCard(course: course, standing: standing),
+                  ] else if (!isOwner) ...[
+                    if (request?.status == PaymentStatus.pending)
+                      _Notice(
+                        icon: Icons.hourglass_top_rounded,
+                        text: l.paymentPending,
+                      )
+                    else if (request?.status == PaymentStatus.rejected)
+                      _Notice(
+                        icon: Icons.error_outline,
+                        text: l.paymentRejected,
+                      ),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton.icon(
-                        icon: const Icon(Icons.how_to_reg_rounded),
-                        label: Text(l.enroll),
-                        onPressed: () async {
-                          final ok = await runGuarded(
-                            context,
-                            () => ref
-                                .read(backendProvider)
-                                .enroll(user.id, course.id),
-                          );
-                          ref.invalidate(myEnrollmentsProvider);
-                          if (ok && context.mounted) {
-                            context.toast(l.enrolledSuccess);
-                          }
-                        },
+                        icon: Icon(
+                          course.isPaid
+                              ? Icons.lock_open_rounded
+                              : Icons.how_to_reg_rounded,
+                        ),
+                        label: Text(
+                          course.isPaid
+                              ? '${l.registerNow} · ${l.priceLyd(course.price)}'
+                              : l.registerNow,
+                        ),
+                        onPressed: course.isPaid
+                            ? () => showPaymentSheet(context, course)
+                            : () async {
+                                final ok = await runGuarded(
+                                  context,
+                                  () => ref
+                                      .read(backendProvider)
+                                      .enroll(user.id, course.id),
+                                );
+                                ref.invalidate(myEnrollmentsProvider);
+                                if (ok && context.mounted) {
+                                  context.toast(l.enrolledSuccess);
+                                }
+                              },
                       ),
                     ),
+                  ],
                   const SizedBox(height: 20),
                   Text(
                     l.aboutCourse,
@@ -174,7 +213,10 @@ class _CourseBody extends ConsumerWidget {
                   if (!hasAccess)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Text(l.enrollToAccess, style: t.bodySmall),
+                      child: Text(
+                        course.isPaid ? l.paidLocked : l.enrollToAccess,
+                        style: t.bodySmall,
+                      ),
                     ),
                 ],
               ),
@@ -197,7 +239,8 @@ class _CourseBody extends ConsumerWidget {
                   done:
                       enrollment?.completedLessons.contains(list[i].id) ??
                       false,
-                  locked: !hasAccess,
+                  locked: !hasAccess && !list[i].freePreview,
+                  preview: !hasAccess && list[i].freePreview,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => LessonScreen(
@@ -297,12 +340,16 @@ class _LessonTile extends StatelessWidget {
     required this.done,
     required this.locked,
     required this.onTap,
+    this.preview = false,
   });
 
   final Lesson lesson;
   final int index;
   final bool done;
   final bool locked;
+
+  /// A free sample lesson shown to someone not enrolled yet.
+  final bool preview;
   final VoidCallback onTap;
 
   @override
@@ -325,9 +372,75 @@ class _LessonTile extends StatelessWidget {
             : Text('$index'),
       ),
       title: Text(lesson.title),
-      subtitle: Text(subtitle),
+      subtitle: Text(preview ? '$subtitle · ${l.freePreview}' : subtitle),
       trailing: Icon(locked ? Icons.lock_outline : Icons.play_circle_outline),
       onTap: onTap,
+    );
+  }
+}
+
+class _Notice extends StatelessWidget {
+  const _Notice({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 18, color: Brand.gray),
+          const SizedBox(width: 6),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows the completion certificate once earned, or what is still needed.
+class _CertificateCard extends StatelessWidget {
+  const _CertificateCard({required this.course, required this.standing});
+
+  final Course course;
+  final CourseProgress standing;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final earned = standing.certificateEarned;
+    final hint = standing.allLessonsDone && !standing.quizzesPassed
+        ? l.passQuizForCertificate
+        : l.certificateHint;
+    final dates = [
+      for (final a in standing.attempts)
+        if (a.at != null) a.at!,
+    ]..sort();
+    return Card.outlined(
+      child: ListTile(
+        leading: Icon(
+          Icons.workspace_premium_rounded,
+          color: earned ? const Color(0xFFC9A227) : Brand.grayLight,
+          size: 32,
+        ),
+        title: Text(earned ? l.certificateReady : l.certificate),
+        subtitle: earned ? null : Text(hint),
+        trailing: earned
+            ? FilledButton.tonal(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CertificateScreen(
+                      course: course,
+                      completedAt: dates.isEmpty ? DateTime.now() : dates.last,
+                    ),
+                  ),
+                ),
+                child: Text(l.viewCertificate),
+              )
+            : null,
+      ),
     );
   }
 }

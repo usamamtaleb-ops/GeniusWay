@@ -111,6 +111,7 @@ class Course {
     this.language = 'ar',
     this.coverUrl = '',
     this.published = false,
+    this.price = 0,
     this.createdAt,
   });
 
@@ -126,6 +127,7 @@ class Course {
     language: (m['language'] as String?) ?? 'ar',
     coverUrl: (m['coverUrl'] as String?) ?? '',
     published: (m['published'] as bool?) ?? false,
+    price: (m['price'] as num?)?.toInt() ?? 0,
     createdAt: _date(m['createdAt']),
   );
 
@@ -148,7 +150,12 @@ class Course {
   final String language;
   final String coverUrl;
   final bool published;
+
+  /// Price in Libyan dinars. 0 means the course is free.
+  final int price;
   final DateTime? createdAt;
+
+  bool get isPaid => price > 0;
 
   Map<String, dynamic> toMap() => {
     'title': title,
@@ -161,6 +168,7 @@ class Course {
     'language': language,
     'coverUrl': coverUrl,
     'published': published,
+    'price': price,
     'createdAt': createdAt ?? DateTime.now(),
   };
 
@@ -174,6 +182,7 @@ class Course {
     String? language,
     String? coverUrl,
     bool? published,
+    int? price,
   }) => Course(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -186,6 +195,7 @@ class Course {
     language: language ?? this.language,
     coverUrl: coverUrl ?? this.coverUrl,
     published: published ?? this.published,
+    price: price ?? this.price,
     createdAt: createdAt,
   );
 }
@@ -203,6 +213,7 @@ class Lesson {
     this.liveAt,
     this.meetingUrl = '',
     this.order = 0,
+    this.freePreview = false,
   });
 
   factory Lesson.fromMap(String id, Map<String, dynamic> m) => Lesson(
@@ -217,6 +228,7 @@ class Lesson {
     liveAt: _date(m['liveAt']),
     meetingUrl: (m['meetingUrl'] as String?) ?? '',
     order: (m['order'] as num?)?.toInt() ?? 0,
+    freePreview: (m['freePreview'] as bool?) ?? false,
   );
 
   final String id;
@@ -237,6 +249,9 @@ class Lesson {
   final String meetingUrl;
   final int order;
 
+  /// In a paid course, a lesson anyone signed in can watch as a sample.
+  final bool freePreview;
+
   bool get isLive => type == LessonType.live;
 
   /// The room students join: the trainer's custom link (Zoom/Meet) when given,
@@ -256,6 +271,7 @@ class Lesson {
     'liveAt': liveAt,
     'meetingUrl': meetingUrl,
     'order': order,
+    'freePreview': freePreview,
   };
 }
 
@@ -409,5 +425,122 @@ class QuizAttempt {
     'score': score,
     'total': total,
     'at': at ?? DateTime.now(),
+  };
+}
+
+/// How a trainee pays for a course. Only [transfer] works today; the
+/// gateways stay switched off until the academy's merchant details exist.
+enum PaymentMethod { transfer, sadad, mobicash }
+
+enum PaymentStatus { pending, approved, rejected }
+
+/// Academy-wide payment settings, edited by an admin (`settings/payments`).
+///
+/// Nothing here is a secret: gateway API keys never go in Firestore, which
+/// every signed-in user can read. Gateways are wired in later on a server.
+class PaymentSettings {
+  const PaymentSettings({
+    this.transferInstructions = '',
+    this.sadadEnabled = false,
+    this.sadadLink = '',
+    this.mobicashEnabled = false,
+    this.mobicashLink = '',
+  });
+
+  factory PaymentSettings.fromMap(Map<String, dynamic> m) => PaymentSettings(
+    transferInstructions: (m['transferInstructions'] as String?) ?? '',
+    sadadEnabled: (m['sadadEnabled'] as bool?) ?? false,
+    sadadLink: (m['sadadLink'] as String?) ?? '',
+    mobicashEnabled: (m['mobicashEnabled'] as bool?) ?? false,
+    mobicashLink: (m['mobicashLink'] as String?) ?? '',
+  );
+
+  /// Bank transfer details shown to trainees, written by the admin.
+  final String transferInstructions;
+  final bool sadadEnabled;
+
+  /// Merchant payment page from the bank, once the academy has one.
+  final String sadadLink;
+  final bool mobicashEnabled;
+  final String mobicashLink;
+
+  bool get sadadReady => sadadEnabled && sadadLink.isNotEmpty;
+  bool get mobicashReady => mobicashEnabled && mobicashLink.isNotEmpty;
+
+  Map<String, dynamic> toMap() => {
+    'transferInstructions': transferInstructions,
+    'sadadEnabled': sadadEnabled,
+    'sadadLink': sadadLink,
+    'mobicashEnabled': mobicashEnabled,
+    'mobicashLink': mobicashLink,
+  };
+}
+
+/// A trainee's request to open a paid course after paying (`paymentRequests`).
+/// An admin checks the payment and approves it, which enrolls the trainee.
+class PaymentRequest {
+  const PaymentRequest({
+    required this.id,
+    required this.userId,
+    required this.userName,
+    required this.userEmail,
+    required this.courseId,
+    required this.courseTitle,
+    required this.amount,
+    this.method = PaymentMethod.transfer,
+    this.reference = '',
+    this.status = PaymentStatus.pending,
+    this.createdAt,
+  });
+
+  factory PaymentRequest.fromMap(String id, Map<String, dynamic> m) =>
+      PaymentRequest(
+        id: id,
+        userId: (m['userId'] as String?) ?? '',
+        userName: (m['userName'] as String?) ?? '',
+        userEmail: (m['userEmail'] as String?) ?? '',
+        courseId: (m['courseId'] as String?) ?? '',
+        courseTitle: (m['courseTitle'] as String?) ?? '',
+        amount: (m['amount'] as num?)?.toInt() ?? 0,
+        method: _enum(
+          PaymentMethod.values,
+          m['method'],
+          PaymentMethod.transfer,
+        ),
+        reference: (m['reference'] as String?) ?? '',
+        status: _enum(PaymentStatus.values, m['status'], PaymentStatus.pending),
+        createdAt: _date(m['createdAt']),
+      );
+
+  /// One request per trainee and course: `<userId>_<courseId>`.
+  static String docId(String userId, String courseId) => '${userId}_$courseId';
+
+  final String id;
+  final String userId;
+  final String userName;
+  final String userEmail;
+  final String courseId;
+  final String courseTitle;
+
+  /// Price in Libyan dinars when the request was made.
+  final int amount;
+  final PaymentMethod method;
+
+  /// Transfer number or note the trainee typed so the admin can match it.
+  final String reference;
+  final PaymentStatus status;
+  final DateTime? createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'userId': userId,
+    'userName': userName,
+    'userEmail': userEmail,
+    'courseId': courseId,
+    'courseTitle': courseTitle,
+    'amount': amount,
+    'method': method.name,
+    'reference': reference,
+    'status': status.name,
+    'createdAt': createdAt ?? DateTime.now(),
   };
 }

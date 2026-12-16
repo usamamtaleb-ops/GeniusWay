@@ -611,4 +611,198 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errAccountOtherMethod =>
       'هذا البريد مسجّل بكلمة مرور. سجّل الدخول بالبريد وكلمة المرور.';
+
+  @override
+  String get registerNow => 'سجّل الآن';
+
+  @override
+  String get free => 'مجانية';
+
+  @override
+  String priceLyd(int price) {
+    return '$price د.ل';
+  }
+
+  @override
+  String get videoLessons => 'دروس تعليمية';
+
+  @override
+  String get paidCourseTitle => 'دورة مدفوعة';
+
+  @override
+  String paidCourseBody(int price) {
+    return 'سعر هذه الدورة $price د.ل. ادفع ثم أرسل طلب التفعيل، ونفتحها لك بعد التأكد.';
+  }
+
+  @override
+  String get freePreview => 'معاينة مجانية';
+
+  @override
+  String get coursePrice => 'سعر الدورة (د.ل)';
+
+  @override
+  String get coursePriceHint => '0 يعني أن الدورة مجانية';
+
+  @override
+  String get lessonFreePreview => 'درس مجاني للمعاينة';
+
+  @override
+  String get lessonFreePreviewHint =>
+      'في الدورة المدفوعة يستطيع أي مستخدم مسجّل مشاهدة هذا الدرس';
+
+  @override
+  String get paidLocked => 'ضمن دورة مدفوعة';
+
+  @override
+  String get starterCoursesTitle => 'الدورات الأساسية';
+
+  @override
+  String get starterCoursesBody =>
+      'أضف دورات GeniusWay الأساسية (AutoCAD و Civil 3D و SketchUp و Revit و ArchiCAD و 3ds Max و Lumion و V-Ray و Corona و Enscape وغيرها) بأسماء مدربيها. الدورات المضافة سابقًا لا تتكرر.';
+
+  @override
+  String get addStarterCourses => 'إضافة الدورات الأساسية';
+
+  @override
+  String starterCoursesAdded(int count) {
+    return 'تمت إضافة $count دورة.';
+  }
+
+  @override
+  String get certificate => 'الشهادة';
+
+  @override
+  String get certificateTitle => 'شهادة إتمام';
+
+  @override
+  String get certifyThat => 'تشهد منصة GeniusWay للتدريب والتطوير بأن';
+
+  @override
+  String get completedCourse => 'قد أتمّ بنجاح الدورة التدريبية';
+
+  @override
+  String get trainerLabel => 'المدرب';
+
+  @override
+  String get dateLabel => 'التاريخ';
+
+  @override
+  String get certificateNo => 'رقم الشهادة';
+
+  @override
+  String get downloadCertificate => 'تحميل الشهادة (PDF)';
+
+  @override
+  String get viewCertificate => 'عرض شهادتك';
+
+  @override
+  String get certificateReady => 'مبروك! شهادتك جاهزة.';
+
+  @override
+  String get certificateHint =>
+      'أكمل كل الدروس واجتز اختبارات الدورة لتحصل على شهادة الإتمام.';
+
+  @override
+  String get payToOpen => 'ادفع لفتح الدورة';
+
+  @override
+  String get paymentMethods => 'طريقة الدفع';
+
+  @override
+  String get payByTransfer => 'تحويل مصرفي';
+
+  @override
+  String get payBySadad => 'سداد';
+
+  @override
+  String get payByMobicash => 'موبي كاش';
+
+  @override
+  String get comingSoon => 'قريبًا';
+
+  @override
+  String get transferNotSet =>
+      'فريق GeniusWay سيضيف بيانات التحويل قريبًا. تقدر ترسل طلبك الآن ونتواصل معك.';
+
+  @override
+  String payGatewayOpen(String name) {
+    return 'افتح صفحة الدفع عبر $name، ادفع، ثم أرسل طلبك بالأسفل.';
+  }
+
+  @override
+  String get openPaymentPage => 'افتح صفحة الدفع';
+
+  @override
+  String get paymentReference => 'رقم الحوالة أو ملاحظة';
+
+  @override
+  String get paymentReferenceHint => 'يساعدنا نطابق دفعتك';
+
+  @override
+  String get sendActivationRequest => 'أرسل طلب التفعيل';
+
+  @override
+  String get paymentRequestSent => 'وصل طلبك. تُفتح الدورة بعد تأكيد الدفع.';
+
+  @override
+  String get paymentPending => 'طلب التفعيل قيد المراجعة';
+
+  @override
+  String get paymentRejected =>
+      'طلب التفعيل لم يُقبل. تواصل مع الفريق أو أعد الإرسال.';
+
+  @override
+  String get paymentRequestsTitle => 'طلبات التفعيل';
+
+  @override
+  String get noPaymentRequests => 'لا توجد طلبات بانتظار التفعيل.';
+
+  @override
+  String get activate => 'تفعيل';
+
+  @override
+  String get paymentActivated => 'تم التفعيل. المتدرب يقدر يفتح الدورة الآن.';
+
+  @override
+  String get paymentSettingsTitle => 'إعدادات الدفع';
+
+  @override
+  String get transferInstructionsLabel =>
+      'بيانات التحويل المصرفي التي تظهر للمتدربين';
+
+  @override
+  String get transferInstructionsHint => 'المصرف، اسم الحساب، رقم الحساب…';
+
+  @override
+  String gatewayLinkLabel(String name) {
+    return 'رابط صفحة الدفع عبر $name (من المصرف)';
+  }
+
+  @override
+  String gatewayEnable(String name) {
+    return 'إظهار $name للمتدربين';
+  }
+
+  @override
+  String get gatewayHint =>
+      'فعّله بعد فتح حساب التاجر واستلام رابط صفحة الدفع من المصرف.';
+
+  @override
+  String lessonsDoneOf(int done, int total) {
+    return '$done من $total درس';
+  }
+
+  @override
+  String nextLesson(String title) {
+    return 'الدرس التالي: $title';
+  }
+
+  @override
+  String get allLessonsDone => 'أكملت كل الدروس';
+
+  @override
+  String get passQuizForCertificate => 'اجتز اختبار الدورة لتحصل على شهادتك.';
+
+  @override
+  String get courseRequirements => 'شروط الشهادة';
 }

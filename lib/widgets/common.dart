@@ -185,7 +185,69 @@ class Pill extends StatelessWidget {
   }
 }
 
-/// Course cover: the trainer's image if given, otherwise a branded gradient.
+/// A program's mark (e.g. "Rv" for Revit) on a colored tile, or the
+/// training field's icon for courses that are not about a program.
+class SoftwareBadge extends StatelessWidget {
+  const SoftwareBadge({
+    required this.software,
+    this.category = 'other',
+    this.size = 56,
+    super.key,
+  });
+
+  final String software;
+  final String category;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final cat = TrainingCategory.of(category);
+    final mark = software.isEmpty ? null : SoftwareMark.of(software);
+    final color = mark?.color ?? cat.color;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color.lerp(color, Colors.white, 0.15)!, color],
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
+        ),
+        borderRadius: BorderRadius.circular(size * 0.24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.85),
+          width: size * 0.04,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: size * 0.16,
+            offset: Offset(0, size * 0.06),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      padding: EdgeInsets.all(size * 0.14),
+      child: mark == null
+          ? Icon(cat.icon, color: Colors.white, size: size * 0.55)
+          : FittedBox(
+              child: Text(
+                mark.code,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 28,
+                  letterSpacing: -0.5,
+                ),
+              ),
+            ),
+    );
+  }
+}
+
+/// Course cover: the trainer's image if given, otherwise a branded gradient
+/// with the program's badge.
 class CourseCover extends StatelessWidget {
   const CourseCover({required this.course, this.height = 120, super.key});
 
@@ -203,33 +265,48 @@ class CourseCover extends StatelessWidget {
           end: AlignmentDirectional.bottomEnd,
         ),
       ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -height * 0.12,
+            bottom: -height * 0.18,
+            child: Icon(
               cat.icon,
-              size: height * 0.32,
-              color: Colors.white.withValues(alpha: 0.9),
+              size: height * 0.8,
+              color: Colors.white.withValues(alpha: 0.08),
             ),
-            if (course.software.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    course.software,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: height * 0.14,
-                      fontWeight: FontWeight.w800,
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SoftwareBadge(
+                  software: course.software,
+                  category: course.category,
+                  size: height * 0.46,
+                ),
+                if (course.software.isNotEmpty) ...[
+                  SizedBox(height: height * 0.05),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        course.software,
+                        maxLines: 1,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: height * 0.12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
-          ],
-        ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
     return SizedBox(
@@ -243,6 +320,25 @@ class CourseCover extends StatelessWidget {
               errorBuilder: (_, _, _) => fallback,
             ),
     );
+  }
+}
+
+/// "Free" or the course price, e.g. "150 LYD".
+class PricePill extends StatelessWidget {
+  const PricePill(this.course, {super.key});
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return course.isPaid
+        ? Pill(
+            l.priceLyd(course.price),
+            color: const Color(0xFFB26A00),
+            icon: Icons.sell_outlined,
+          )
+        : Pill(l.free, color: const Color(0xFF2E7D32), icon: Icons.lock_open);
   }
 }
 
@@ -264,7 +360,9 @@ class CourseCard extends StatelessWidget {
     required this.course,
     required this.onTap,
     this.progress,
+    this.progressNote,
     this.trailing,
+    this.showRegister = true,
     super.key,
   });
 
@@ -273,7 +371,13 @@ class CourseCard extends StatelessWidget {
 
   /// 0..1 when shown in "My learning".
   final double? progress;
+
+  /// Line under the progress bar, e.g. "6 of 10 lessons · Next: …".
+  final String? progressNote;
   final Widget? trailing;
+
+  /// Shows the "Register now" button (off on the trainer's own courses).
+  final bool showRegister;
 
   @override
   Widget build(BuildContext context) {
@@ -285,61 +389,83 @@ class CourseCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             CourseCover(course: course),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      CategoryPill(course.category),
-                      Pill(
-                        levelLabel(context, course.level),
-                        color: Brand.gray,
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        PricePill(course),
+                        CategoryPill(course.category),
+                        Pill(
+                          levelLabel(context, course.level),
+                          color: Brand.gray,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      course.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      Pill(
-                        course.language.toUpperCase(),
-                        color: Brand.gray,
-                        icon: Icons.language,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(Icons.person_outline, size: 16),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            course.trainerName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        ?trailing,
+                      ],
+                    ),
+                    if (progress == null && showRegister) ...[
+                      const Spacer(),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: onTap,
+                          icon: const Icon(Icons.how_to_reg_rounded, size: 18),
+                          label: Text(context.l10n.registerNow),
+                        ),
                       ),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    course.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.byTrainer(course.trainerName),
-                          maxLines: 1,
+                    if (progress != null) ...[
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(
+                        value: progress,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        context.l10n.progress((progress! * 100).round()),
+                        style: t.labelSmall,
+                      ),
+                      if (progressNote != null)
+                        Text(
+                          progressNote!,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: t.bodySmall,
                         ),
-                      ),
-                      ?trailing,
                     ],
-                  ),
-                  if (progress != null) ...[
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
-                      value: progress,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      context.l10n.progress((progress! * 100).round()),
-                      style: t.labelSmall,
-                    ),
                   ],
-                ],
+                ),
               ),
             ),
           ],
@@ -367,7 +493,7 @@ class CourseGrid extends StatelessWidget {
       sliver: SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 360,
-          mainAxisExtent: 290,
+          mainAxisExtent: 372,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
         ),

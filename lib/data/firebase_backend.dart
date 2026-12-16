@@ -31,6 +31,10 @@ class FirebaseBackend implements Backend {
       _db.collection('enrollments');
   CollectionReference<Map<String, dynamic>> get _attempts =>
       _db.collection('attempts');
+  CollectionReference<Map<String, dynamic>> get _payments =>
+      _db.collection('paymentRequests');
+  DocumentReference<Map<String, dynamic>> get _paymentSettings =>
+      _db.collection('settings').doc('payments');
 
   @override
   bool get isDemo => false;
@@ -337,4 +341,62 @@ class FirebaseBackend implements Backend {
       await _attempts.where('courseId', isEqualTo: courseId).get(),
     ),
   );
+
+  // ---------------- Payments ----------------
+
+  @override
+  Future<PaymentSettings> paymentSettings() => _guard(() async {
+    final snap = await _paymentSettings.get();
+    return PaymentSettings.fromMap(snap.data() ?? const {});
+  });
+
+  @override
+  Future<void> savePaymentSettings(PaymentSettings settings) =>
+      _guard(() => _paymentSettings.set(settings.toMap()));
+
+  @override
+  Future<void> requestPayment(PaymentRequest request) => _guard(
+    () => _payments
+        .doc(PaymentRequest.docId(request.userId, request.courseId))
+        .set(request.toMap()),
+  );
+
+  List<PaymentRequest> _paymentsOf(QuerySnapshot<Map<String, dynamic>> q) =>
+      q.docs.map((d) => PaymentRequest.fromMap(d.id, d.data())).toList()..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      );
+
+  @override
+  Future<List<PaymentRequest>> myPaymentRequests(String userId) => _guard(
+    () async =>
+        _paymentsOf(await _payments.where('userId', isEqualTo: userId).get()),
+  );
+
+  @override
+  Future<List<PaymentRequest>> pendingPaymentRequests() => _guard(
+    () async => _paymentsOf(
+      await _payments.where('status', isEqualTo: 'pending').get(),
+    ),
+  );
+
+  @override
+  Future<void> decidePayment(
+    PaymentRequest request, {
+    required bool approve,
+  }) => _guard(() async {
+    final batch = _db.batch()
+      ..update(_payments.doc(request.id), {
+        'status': approve ? 'approved' : 'rejected',
+        'decidedAt': DateTime.now(),
+      });
+    if (approve) {
+      batch.set(
+        _enrollments.doc(Enrollment.docId(request.userId, request.courseId)),
+        Enrollment(userId: request.userId, courseId: request.courseId).toMap(),
+        SetOptions(merge: true),
+      );
+    }
+    await batch.commit();
+  });
 }

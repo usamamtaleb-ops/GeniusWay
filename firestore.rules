@@ -64,8 +64,14 @@ service cloud.firestore {
     match /enrollments/{id} {
       allow read: if signedIn() && (resource.data.userId == uid() || isAdmin()
         || ownsCourse(resource.data.courseId));
-      allow create: if signedIn() && request.resource.data.userId == uid()
-        && id == uid() + '_' + request.resource.data.courseId;
+      // Free courses: the trainee enrolls. Paid courses: an admin enrolls the
+      // trainee after checking the payment (see paymentRequests).
+      allow create: if (signedIn() && request.resource.data.userId == uid()
+          && id == uid() + '_' + request.resource.data.courseId
+          && get(/databases/$(db)/documents/courses/$(request.resource.data.courseId))
+               .data.get('price', 0) == 0)
+        || (isAdmin()
+          && id == request.resource.data.userId + '_' + request.resource.data.courseId);
       allow update: if signedIn() && resource.data.userId == uid()
         && request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['completedLessons']);
@@ -78,6 +84,29 @@ service cloud.firestore {
         || ownsCourse(resource.data.courseId));
       allow create: if signedIn() && request.resource.data.userId == uid();
       allow update, delete: if isAdmin();
+    }
+
+    // ---------------- Payments (manual activation) ----------------
+    // Academy payment settings: transfer details and gateway links.
+    // Readable by every signed-in user, so never store secret keys here.
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // A trainee asks to open a paid course after paying. Document id is
+    // "<userId>_<courseId>". Only an admin approves or rejects.
+    match /paymentRequests/{id} {
+      allow read: if signedIn() && (resource.data.userId == uid() || isAdmin());
+      allow create: if signedIn() && request.resource.data.userId == uid()
+        && id == uid() + '_' + request.resource.data.courseId
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.userId == uid()
+          && resource.data.status != 'approved'
+          && request.resource.data.userId == uid()
+          && request.resource.data.status == 'pending');
+      allow delete: if isAdmin();
     }
   }
 }

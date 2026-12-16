@@ -140,7 +140,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         child: row([
           for (final sw in TrainingCategory.engineeringSoftware)
             FilterChip(
-              avatar: const Icon(Icons.terminal_rounded, size: 16),
+              avatar: SoftwareBadge(
+                software: sw,
+                category: TrainingCategory.ofSoftware(sw)?.key ?? 'other',
+                size: 22,
+              ),
               label: Text(sw),
               selected: _software == sw,
               onSelected: (sel) => setState(() {
@@ -173,6 +177,11 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             ),
         ]),
       ),
+      if (_query.isEmpty && _category == null && _software == null) ...[
+        SliverToBoxAdapter(child: header(l.videoLessons)),
+        const SliverToBoxAdapter(child: _VideoLessonsShelf()),
+        SliverToBoxAdapter(child: header(l.navExplore)),
+      ],
       const SliverToBoxAdapter(child: SizedBox(height: 8)),
       if (list.isEmpty)
         SliverFillRemaining(
@@ -193,5 +202,141 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
         ),
       const SliverToBoxAdapter(child: SizedBox(height: 24)),
     ];
+  }
+}
+
+/// Horizontal shelf of recorded lessons; paid ones show their price.
+class _VideoLessonsShelf extends ConsumerWidget {
+  const _VideoLessonsShelf();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final items = ref.watch(videoLessonsProvider).value ?? const [];
+    if (items.isEmpty) return const SizedBox(height: 8);
+    return SizedBox(
+      height: 196,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        itemCount: items.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, i) {
+          final (course, lesson) = items[i];
+          return _VideoLessonCard(course: course, lesson: lesson);
+        },
+      ),
+    );
+  }
+}
+
+class _VideoLessonCard extends StatelessWidget {
+  const _VideoLessonCard({required this.course, required this.lesson});
+
+  final Course course;
+  final Lesson lesson;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final t = Theme.of(context).textTheme;
+    final id = youTubeId(lesson.videoUrl);
+    final cat = TrainingCategory.of(course.category);
+    final open = !course.isPaid || lesson.freePreview;
+    return SizedBox(
+      width: 230,
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => CourseDetailScreen(courseId: course.id),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                height: 112,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [cat.color, Brand.purple],
+                        ),
+                      ),
+                    ),
+                    if (id != null)
+                      Image.network(
+                        'https://img.youtube.com/vi/$id/hqdefault.jpg',
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
+                    const Center(
+                      child: CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Colors.black54,
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 30,
+                        ),
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 6,
+                      start: 6,
+                      child: SoftwareBadge(
+                        software: course.software,
+                        category: course.category,
+                        size: 30,
+                      ),
+                    ),
+                    PositionedDirectional(
+                      top: 6,
+                      end: 6,
+                      child: open
+                          ? Pill(
+                              course.isPaid ? l.freePreview : l.free,
+                              color: const Color(0xFF2E7D32),
+                            )
+                          : Pill(
+                              l.priceLyd(course.price),
+                              color: const Color(0xFFB26A00),
+                              icon: Icons.lock_outline,
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      lesson.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${course.title} · ${course.trainerName}',
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

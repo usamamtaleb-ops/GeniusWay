@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../models/models.dart';
 import 'backend.dart';
+import 'starter_catalog.dart';
 
 /// In-memory backend with sample data. Used automatically while Firebase is
 /// not configured, so the platform can be explored (and deployed as a demo
@@ -24,6 +25,8 @@ class DemoBackend implements Backend {
   final _quizzes = <String, Quiz>{};
   final _enrollments = <String, Enrollment>{};
   final _attempts = <String, QuizAttempt>{};
+  final _payments = <String, PaymentRequest>{};
+  var _paymentSettings = const PaymentSettings();
 
   final _auth = StreamController<AppUser?>.broadcast();
   AppUser? _current;
@@ -272,6 +275,54 @@ class DemoBackend implements Backend {
   Future<List<QuizAttempt>> attemptsForCourse(String courseId) =>
       _delay(() => _attemptsWhere((a) => a.courseId == courseId));
 
+  // ---------------- Payments ----------------
+
+  @override
+  Future<PaymentSettings> paymentSettings() => _delay(() => _paymentSettings);
+
+  @override
+  Future<void> savePaymentSettings(PaymentSettings settings) =>
+      _delay(() => _paymentSettings = settings);
+
+  @override
+  Future<void> requestPayment(PaymentRequest request) => _delay(() {
+    final id = PaymentRequest.docId(request.userId, request.courseId);
+    _payments[id] = PaymentRequest.fromMap(id, request.toMap());
+  });
+
+  List<PaymentRequest> _paymentsWhere(bool Function(PaymentRequest) test) =>
+      _payments.values.where(test).toList()..sort(
+        (a, b) =>
+            (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)),
+      );
+
+  @override
+  Future<List<PaymentRequest>> myPaymentRequests(String userId) =>
+      _delay(() => _paymentsWhere((p) => p.userId == userId));
+
+  @override
+  Future<List<PaymentRequest>> pendingPaymentRequests() =>
+      _delay(() => _paymentsWhere((p) => p.status == PaymentStatus.pending));
+
+  @override
+  Future<void> decidePayment(PaymentRequest request, {required bool approve}) =>
+      _delay(() {
+        _payments[request.id] = PaymentRequest.fromMap(request.id, {
+          ...request.toMap(),
+          'status': approve ? 'approved' : 'rejected',
+        });
+        if (approve) {
+          _enrollments.putIfAbsent(
+            Enrollment.docId(request.userId, request.courseId),
+            () => Enrollment(
+              userId: request.userId,
+              courseId: request.courseId,
+              enrolledAt: DateTime.now(),
+            ),
+          );
+        }
+      });
+
   // ---------------- Seed data ----------------
 
   static const _ibrahim = 'ibrahim';
@@ -330,142 +381,30 @@ class DemoBackend implements Backend {
       ),
     );
 
-    const trainerNames = {
-      _ibrahim: 'م. إبراهيم بن خليل',
-      _usama: 'م. أسامة بن طالب',
-      _academy: 'GeniusWay',
+    const trainerIds = {
+      ibrahimName: _ibrahim,
+      usamaName: _usama,
+      academyName: _academy,
     };
 
     final now = DateTime.now();
     var age = 0;
-    Course c(
-      String id,
-      String trainerId,
-      String title,
-      String desc,
-      String category, {
-      String software = '',
-      String level = 'beginner',
-      String language = 'ar',
-    }) => Course(
-      id: id,
-      title: title,
-      description: desc,
-      trainerId: trainerId,
-      trainerName: trainerNames[trainerId]!,
-      category: category,
-      software: software,
-      level: level,
-      language: language,
-      published: true,
-      createdAt: now.subtract(Duration(hours: age++)),
-    );
-
     final courses = [
-      // ---- م. إبراهيم بن خليل: Civil 3D, AutoCAD, SketchUp ----
-      c(
-        'c1',
-        _ibrahim,
-        'أوتوكاد من الصفر للاحتراف 2D و 3D',
-        'إتقان الرسم الهندسي ثنائي وثلاثي الأبعاد، الطبقات، البلوكات، الإخراج والطباعة بمقاييس الرسم.',
-        'eng_cad',
-        software: 'AutoCAD',
-      ),
-      c(
-        'c2',
-        _ibrahim,
-        'تصميم الطرق والبنية التحتية بـ Civil 3D',
-        'المساحة والأسطح، المسارات الأفقية والرأسية، القطاعات العرضية وحساب الكميات.',
-        'eng_civil',
-        software: 'Civil 3D',
-        level: 'intermediate',
-      ),
-      c(
-        'c3',
-        _ibrahim,
-        'النمذجة المعمارية بـ SketchUp',
-        'نمذجة المباني والتصميم الداخلي، المكونات، المواد، وتجهيز النموذج للإظهار.',
-        'eng_cad',
-        software: 'SketchUp',
-      ),
-      // ---- م. أسامة بن طالب: Revit, ArchiCAD, AI, Enscape, Lumion, V-Ray ----
-      c(
-        'c4',
-        _usama,
-        'ريفيت المعماري — نمذجة معلومات البناء BIM',
-        'نمذجة مبنى كامل: الجدران والأرضيات والعائلات (Families) والجداول ولوحات التنفيذ.',
-        'eng_bim',
-        software: 'Revit',
-        level: 'intermediate',
-      ),
-      c(
-        'c5',
-        _usama,
-        'الذكاء الاصطناعي في العمارة',
-        'توظيف أدوات الذكاء الاصطناعي في توليد الأفكار التصميمية، وأتمتة المهام، وكتابة التقارير المعمارية.',
-        'eng_ai',
-        software: 'ChatGPT',
-      ),
-      c(
-        'c6',
-        _usama,
-        'الإظهار المعماري بالذكاء الاصطناعي',
-        'تحويل الاسكتشات والنماذج إلى صور واقعية باستخدام Midjourney و Stable Diffusion و Veras.',
-        'eng_ai',
-        software: 'AI Rendering',
-      ),
-      c(
-        'c7',
-        _usama,
-        'ArchiCAD للمعماريين',
-        'التصميم المعماري وتوثيق المشاريع بأسلوب BIM باستخدام ArchiCAD.',
-        'eng_bim',
-        software: 'ArchiCAD',
-      ),
-      c(
-        'c8',
-        _usama,
-        'الإظهار الفوري باستخدام Enscape',
-        'الإظهار اللحظي من Revit و SketchUp: المواد، الإضاءة، الجولات الافتراضية والواقع الافتراضي.',
-        'eng_render',
-        software: 'Enscape',
-      ),
-      c(
-        'c9',
-        _usama,
-        'الإظهار المعماري الواقعي باستخدام Lumion',
-        'المواد، الإضاءة، المشاهد الخارجية والداخلية، وإخراج صور وفيديو احترافية للمشاريع.',
-        'eng_render',
-        software: 'Lumion',
-      ),
-      c(
-        'c10',
-        _usama,
-        'الإظهار الاحترافي بمحرك V-Ray',
-        'إعدادات الرندر، الإضاءة الطبيعية والصناعية، المواد الواقعية والمعالجة النهائية.',
-        'eng_render',
-        software: 'V-Ray',
-        level: 'advanced',
-      ),
-      // ---- GeniusWay academy: other fields ----
-      c(
-        'c11',
-        _academy,
-        'أساسيات القيادة الفعّالة',
-        'التحفيز، التفويض، إدارة الفرق، واتخاذ القرار.',
-        'management',
-      ),
-      c(
-        'c12',
-        _academy,
-        'English for Engineers',
-        'Technical vocabulary, site communication and writing professional reports and emails.',
-        'languages',
-        language: 'en',
-      ),
+      for (final c in starterCourses(trainerIdFor: (n) => trainerIds[n]!))
+        c.copyWith(
+          // Sample prices so paid courses can be tried in the demo.
+          price: switch (c.id) {
+            'c9' => 150,
+            'c10' => 200,
+            _ => null,
+          },
+        ),
     ];
     for (final c in courses) {
-      _courses[c.id] = c;
+      _courses[c.id] = Course.fromMap(c.id, {
+        ...c.toMap(),
+        'createdAt': now.subtract(Duration(hours: age++)),
+      });
     }
 
     final lessons = [
@@ -522,6 +461,7 @@ class DemoBackend implements Backend {
         courseId: 'c9',
         trainerId: _usama,
         title: 'استيراد النموذج من Revit و SketchUp',
+        freePreview: true,
         videoUrl: 'https://www.youtube.com/watch?v=fq4N0hgOWzU',
         durationMin: 20,
         order: 1,
