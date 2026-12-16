@@ -322,5 +322,8 @@
   "appIos": "iPhone (iOS)",
   "appLinksTitle": "روابط تحميل التطبيق",
   "appLinkHint": "اتركه فارغًا ليظهر الزر \"قريبًا\".",
-  "downloadApp": "حمّل التطبيق"
+  "downloadApp": "حمّل التطبيق",
+  "coursesAndLessons": "الدورات والدروس",
+  "coursesAndLessonsHint": "لإضافة درس: ابحث عن الدورة أدناه واضغط «إضافة درس». تظهر هنا كل الدورات، المنشورة والمسودات.",
+  "allCoursesTitle": "كل الدورات"
 }

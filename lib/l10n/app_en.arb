@@ -561,5 +561,8 @@
   "appIos": "iPhone (iOS)",
   "appLinksTitle": "App download links",
   "appLinkHint": "Leave empty to show the button as \"coming soon\".",
-  "downloadApp": "Download the app"
+  "downloadApp": "Download the app",
+  "coursesAndLessons": "Courses & lessons",
+  "coursesAndLessonsHint": "To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.",
+  "allCoursesTitle": "All courses"
 }

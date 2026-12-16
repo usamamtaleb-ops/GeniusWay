@@ -41,6 +41,7 @@ class AdminScreen extends ConsumerWidget {
           return RefreshIndicator(
             onRefresh: () async {
               ref
+                ..invalidate(allCoursesProvider)
                 ..invalidate(pendingPaymentsProvider)
                 ..invalidate(paymentSettingsProvider)
                 ..invalidate(plansProvider)
@@ -55,6 +56,7 @@ class AdminScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const AdminCoursesCard(),
                       const PaymentRequestsSection(),
                       const PaymentSettingsCard(),
                       const PlansCard(),

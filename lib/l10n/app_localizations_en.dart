@@ -1099,4 +1099,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadApp => 'Download the app';
+
+  @override
+  String get coursesAndLessons => 'Courses & lessons';
+
+  @override
+  String get coursesAndLessonsHint =>
+      'To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.';
+
+  @override
+  String get allCoursesTitle => 'All courses';
 }

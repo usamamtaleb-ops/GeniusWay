@@ -88,6 +88,7 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
     final user = ref.read(currentUserProvider)!;
     ref
       ..invalidate(trainerCoursesProvider(user.id))
+      ..invalidate(allCoursesProvider)
       ..invalidate(publishedCoursesProvider)
       ..invalidate(courseProvider(_id));
   }

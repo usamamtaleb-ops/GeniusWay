@@ -249,6 +249,10 @@ class FirebaseBackend implements Backend {
   );
 
   @override
+  Future<List<Course>> allCourses() =>
+      _guard(() async => _sortedCourses(await _courses.get()));
+
+  @override
   Future<Course?> course(String id) => _guard(() async {
     final d = await _courses.doc(id).get();
     final data = d.data();

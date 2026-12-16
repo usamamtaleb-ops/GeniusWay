@@ -1102,4 +1102,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadApp => 'حمّل التطبيق';
+
+  @override
+  String get coursesAndLessons => 'الدورات والدروس';
+
+  @override
+  String get coursesAndLessonsHint =>
+      'لإضافة درس: ابحث عن الدورة أدناه واضغط «إضافة درس». تظهر هنا كل الدورات، المنشورة والمسودات.';
+
+  @override
+  String get allCoursesTitle => 'كل الدورات';
 }

@@ -47,6 +47,9 @@ abstract interface class Backend {
   // ---- Courses ----
   Future<List<Course>> publishedCourses();
   Future<List<Course>> coursesByTrainer(String trainerId);
+
+  /// Every course, published or draft, by any trainer (admins only).
+  Future<List<Course>> allCourses();
   Future<Course?> course(String id);
   Future<String> saveCourse(Course course);
   Future<void> deleteCourse(String id);
