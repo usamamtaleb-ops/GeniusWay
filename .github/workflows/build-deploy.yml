@@ -68,11 +68,48 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      # The permanent release key lives only in the repository's Actions
+      # secrets. Until they are added, a throwaway key is made for this run,
+      # so the build still works but its signature changes every time.
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+            echo "Signing with the permanent release key."
+          else
+            KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            KEY_PASSWORD="$KEYSTORE_PASSWORD"
+            KEY_ALIAS=upload
+            echo "::add-mask::$KEYSTORE_PASSWORD"
+            keytool -genkeypair -keystore android/app/upload-keystore.jks \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=GeniusWay temporary"
+            echo "::warning::No release key secrets yet: this build uses a temporary key."
+          fi
+          printf 'storeFile=upload-keystore.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+          echo "Fingerprints to add in Firebase (package com.geniusway.geniusway):"
+          keytool -list -v -keystore android/app/upload-keystore.jks \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | grep -E 'SHA1:|SHA256:'
       - run: flutter build apk --release
+      - run: flutter build appbundle --release
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/key.properties android/app/upload-keystore.jks
       - uses: actions/upload-artifact@v4
         with:
           name: geniusway-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: geniusway-android-aab
+          path: build/app/outputs/bundle/release/app-release.aab
 
   # iOS needs macOS; this checks that the app compiles (unsigned).
   # Signing and App Store upload need an Apple Developer account.
