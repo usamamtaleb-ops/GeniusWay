@@ -2050,6 +2050,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All courses'**
   String get allCoursesTitle;
+
+  /// No description provided for @siteVideosTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform videos'**
+  String get siteVideosTitle;
+
+  /// No description provided for @introVideoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome video (sign-in & home)'**
+  String get introVideoLabel;
+
+  /// No description provided for @freeVideoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free lessons video'**
+  String get freeVideoLabel;
+
+  /// No description provided for @videoLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube link, direct .mp4 link, or empty to hide'**
+  String get videoLinkHint;
+
+  /// No description provided for @welcomeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet GeniusWay'**
+  String get welcomeVideo;
 }
 
 class _AppLocalizationsDelegate

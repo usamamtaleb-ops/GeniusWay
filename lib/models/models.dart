@@ -923,6 +923,7 @@ class SiteContent {
     this.socials = const {},
     this.achievements = const [],
     this.apps = defaultApps,
+    this.videos = const {},
   });
 
   factory SiteContent.fromMap(Map<String, dynamic> m) => SiteContent(
@@ -944,7 +945,19 @@ class SiteContent {
               '${e.key}': '${e.value ?? ''}',
           }
         : defaultApps,
+    videos: {
+      for (final e in ((m['videos'] as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value ?? ''}',
+    },
   );
+
+  /// Platform video slots: `intro` (sign-in and home page) and `free`
+  /// (top of the free lessons page). Admin-editable, no rebuild needed.
+  static const videoKeys = ['intro', 'free'];
+
+  /// Bundled fallback for the intro video, e.g. `assets/videos/intro.mp4`.
+  /// Used until the admin saves a link. Empty: no fallback.
+  static const bundledIntroVideo = '';
 
   /// The newest Android app built by CI, published as a GitHub release.
   static const androidApkUrl =
@@ -983,14 +996,41 @@ class SiteContent {
   /// App key (android / ios) to its download link. Empty means coming soon.
   final Map<String, String> apps;
 
+  /// Video key (see [videoKeys]) to a YouTube, direct or `assets/` link.
+  final Map<String, String> videos;
+
   String page(String key) => (pages[key] ?? '').trim();
   String social(String key) => (socials[key] ?? '').trim();
   String app(String key) => (apps[key] ?? '').trim();
+
+  /// The video for a slot. The free-lessons slot falls back to the intro
+  /// video, and the intro video to the bundled file.
+  String video(String key) {
+    final own = (videos[key] ?? '').trim();
+    if (own.isNotEmpty) return own;
+    if (key == 'free') return video('intro');
+    return key == 'intro' ? bundledIntroVideo : '';
+  }
+
+  SiteContent copyWith({
+    Map<String, String>? pages,
+    Map<String, String>? socials,
+    List<Achievement>? achievements,
+    Map<String, String>? apps,
+    Map<String, String>? videos,
+  }) => SiteContent(
+    pages: pages ?? this.pages,
+    socials: socials ?? this.socials,
+    achievements: achievements ?? this.achievements,
+    apps: apps ?? this.apps,
+    videos: videos ?? this.videos,
+  );
 
   Map<String, dynamic> toMap() => {
     'pages': pages,
     'socials': socials,
     'achievements': [for (final a in achievements) a.toMap()],
     'apps': apps,
+    'videos': videos,
   };
 }

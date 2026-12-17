@@ -158,6 +158,8 @@ class _LessonVideoState extends State<LessonVideo> {
     final VideoPlayerController? c;
     if (local != null) {
       c = fileVideoController(local);
+    } else if (widget.url.startsWith('assets/')) {
+      c = VideoPlayerController.asset(widget.url);
     } else if (_yt == null && isDownloadableVideo(widget.url)) {
       c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
     } else {
@@ -195,7 +197,8 @@ class _LessonVideoState extends State<LessonVideo> {
     if (yt != null) return YoutubePlayer(controller: yt);
     final scheme = Theme.of(context).colorScheme;
     final waiting =
-        !_failed && isDownloadableVideo(widget.url) && widget.url.isNotEmpty;
+        !_failed &&
+        (isDownloadableVideo(widget.url) || widget.url.startsWith('assets/'));
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: ColoredBox(

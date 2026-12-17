@@ -5,6 +5,7 @@ import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
+import '../../widgets/site_video.dart';
 import 'lesson_screen.dart';
 
 /// Free sample lessons, grouped by course. Open to visitors without an
@@ -24,9 +25,16 @@ class FreeLessonsScreen extends ConsumerWidget {
         value: groups,
         onRetry: () => ref.invalidate(freeLessonsProvider),
         builder: (list) => list.isEmpty
-            ? EmptyView(
-                icon: Icons.play_disabled_rounded,
-                message: l.noFreeLessons,
+            ? Column(
+                children: [
+                  const _FreeVideo(),
+                  Expanded(
+                    child: EmptyView(
+                      icon: Icons.play_disabled_rounded,
+                      message: l.noFreeLessons,
+                    ),
+                  ),
+                ],
               )
             : ListView(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -35,6 +43,7 @@ class FreeLessonsScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const _FreeVideo(),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                           child: Text(l.freeLessonsHint, style: t.bodyMedium),
@@ -97,4 +106,14 @@ class FreeLessonsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _FreeVideo extends StatelessWidget {
+  const _FreeVideo();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+    child: MaxWidth(width: 720, child: SiteVideo('free', showTitle: false)),
+  );
 }

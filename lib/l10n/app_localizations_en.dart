@@ -1109,4 +1109,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allCoursesTitle => 'All courses';
+
+  @override
+  String get siteVideosTitle => 'Platform videos';
+
+  @override
+  String get introVideoLabel => 'Welcome video (sign-in & home)';
+
+  @override
+  String get freeVideoLabel => 'Free lessons video';
+
+  @override
+  String get videoLinkHint =>
+      'YouTube link, direct .mp4 link, or empty to hide';
+
+  @override
+  String get welcomeVideo => 'Meet GeniusWay';
 }

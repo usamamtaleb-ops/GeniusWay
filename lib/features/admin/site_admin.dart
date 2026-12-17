@@ -266,12 +266,7 @@ class SiteContentCard extends ConsumerWidget {
       await _save(
         context,
         ref,
-        SiteContent(
-          apps: site.apps,
-          pages: {...site.pages, key: v.first},
-          socials: site.socials,
-          achievements: site.achievements,
-        ),
+        site.copyWith(pages: {...site.pages, key: v.first}),
       );
     }
 
@@ -295,14 +290,11 @@ class SiteContentCard extends ConsumerWidget {
       await _save(
         context,
         ref,
-        SiteContent(
-          apps: site.apps,
-          pages: site.pages,
+        site.copyWith(
           socials: {
             for (var i = 0; i < SiteContent.socialKeys.length; i++)
               SiteContent.socialKeys[i]: v[i],
           },
-          achievements: site.achievements,
         ),
       );
     }
@@ -325,13 +317,37 @@ class SiteContentCard extends ConsumerWidget {
       await _save(
         context,
         ref,
-        SiteContent(
-          pages: site.pages,
-          socials: site.socials,
-          achievements: site.achievements,
+        site.copyWith(
           apps: {
             for (var i = 0; i < SiteContent.appKeys.length; i++)
               SiteContent.appKeys[i]: v[i],
+          },
+        ),
+      );
+    }
+
+    Future<void> editVideos() async {
+      final v = await showFieldsDialog(
+        context,
+        title: l.siteVideosTitle,
+        fields: [
+          for (final k in SiteContent.videoKeys)
+            FieldSpec(
+              k == 'intro' ? l.introVideoLabel : l.freeVideoLabel,
+              initial: site.videos[k] ?? '',
+              keyboard: TextInputType.url,
+              hint: l.videoLinkHint,
+            ),
+        ],
+      );
+      if (v == null || !context.mounted) return;
+      await _save(
+        context,
+        ref,
+        site.copyWith(
+          videos: {
+            for (var i = 0; i < SiteContent.videoKeys.length; i++)
+              SiteContent.videoKeys[i]: v[i],
           },
         ),
       );
@@ -363,16 +379,7 @@ class SiteContentCard extends ConsumerWidget {
       );
       final list = [...site.achievements];
       index == null ? list.add(item) : list[index] = item;
-      await _save(
-        context,
-        ref,
-        SiteContent(
-          apps: site.apps,
-          pages: site.pages,
-          socials: site.socials,
-          achievements: list,
-        ),
-      );
+      await _save(context, ref, site.copyWith(achievements: list));
     }
 
     return Column(
@@ -409,6 +416,22 @@ class SiteContentCard extends ConsumerWidget {
           onTap: editSocials,
         ),
         ListTile(
+          leading: const Icon(Icons.smart_display_outlined),
+          title: Text(l.siteVideosTitle),
+          subtitle: Text(
+            [
+              '${l.introVideoLabel}: '
+                  '${site.video('intro').isEmpty ? l.notWrittenYet : '✓'}',
+              '${l.freeVideoLabel}: '
+                  '${site.video('free').isEmpty ? l.notWrittenYet : '✓'}',
+            ].join(' · '),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: const Icon(Icons.edit_outlined),
+          onTap: editVideos,
+        ),
+        ListTile(
           leading: const Icon(Icons.install_mobile_outlined),
           title: Text(l.appLinksTitle),
           subtitle: Text(
@@ -436,10 +459,7 @@ class SiteContentCard extends ConsumerWidget {
               onPressed: () => _save(
                 context,
                 ref,
-                SiteContent(
-                  apps: site.apps,
-                  pages: site.pages,
-                  socials: site.socials,
+                site.copyWith(
                   achievements: [...site.achievements]..removeAt(i),
                 ),
               ),

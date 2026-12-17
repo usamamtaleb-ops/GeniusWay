@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils.dart';
 import '../../data/providers.dart';
+import '../../widgets/site_video.dart';
 import '../../widgets/common.dart';
 import '../../widgets/site_footer.dart';
 import '../courses/free_lessons_screen.dart';
@@ -100,6 +101,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const Center(child: BrandLogo(size: 170)),
+                    const SizedBox(height: 16),
+                    const SiteVideo('intro'),
                     const SizedBox(height: 16),
                     Text(
                       _registerMode ? l.register : l.login,

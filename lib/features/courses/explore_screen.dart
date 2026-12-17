@@ -8,6 +8,7 @@ import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 import '../../widgets/site_footer.dart';
+import '../../widgets/site_video.dart';
 import '../notifications/notifications_screen.dart';
 import '../trainers/trainer_profile_screen.dart';
 import 'course_detail_screen.dart';
@@ -163,6 +164,13 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     );
 
     return [
+      if (!_filtering)
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: MaxWidth(width: 720, child: SiteVideo('intro')),
+          ),
+        ),
       // Engineering software first: the platform's main focus.
       SliverToBoxAdapter(child: header(l.engineeringSoftware)),
       SliverToBoxAdapter(

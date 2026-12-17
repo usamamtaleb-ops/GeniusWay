@@ -1112,4 +1112,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allCoursesTitle => 'كل الدورات';
+
+  @override
+  String get siteVideosTitle => 'فيديوهات المنصة';
+
+  @override
+  String get introVideoLabel => 'فيديو الترحيب (الدخول والرئيسية)';
+
+  @override
+  String get freeVideoLabel => 'فيديو الدروس المجانية';
+
+  @override
+  String get videoLinkHint =>
+      'رابط YouTube أو رابط ملف ‎.mp4، أو اتركه فارغًا للإخفاء';
+
+  @override
+  String get welcomeVideo => 'تعرّف على GeniusWay';
 }
