@@ -58,6 +58,33 @@ class AdminCoursesCard extends ConsumerWidget {
       ref.invalidate(lessonsProvider(c.id));
     }
 
+    Future<void> togglePublished(Course c) async {
+      final ok = await runGuarded(
+        context,
+        () => ref
+            .read(backendProvider)
+            .saveCourse(c.copyWith(published: !c.published)),
+      );
+      ref
+        ..invalidate(allCoursesProvider)
+        ..invalidate(publishedCoursesProvider);
+      if (ok && context.mounted) {
+        context.toast(c.published ? l.courseHidden : l.coursePublished);
+      }
+    }
+
+    Future<void> deleteCourse(Course c) async {
+      if (!await confirmDialog(context, l.confirmDelete)) return;
+      if (!context.mounted) return;
+      await runGuarded(
+        context,
+        () => ref.read(backendProvider).deleteCourse(c.id),
+      );
+      ref
+        ..invalidate(allCoursesProvider)
+        ..invalidate(publishedCoursesProvider);
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -94,6 +121,8 @@ class AdminCoursesCard extends ConsumerWidget {
                           course: c,
                           onEdit: () => editCourse(c),
                           onAddLesson: () => addLesson(c),
+                          onTogglePublished: () => togglePublished(c),
+                          onDelete: () => deleteCourse(c),
                         ),
                       ],
                     ],
@@ -122,11 +151,15 @@ class _AdminCourseRow extends StatelessWidget {
     required this.course,
     required this.onEdit,
     required this.onAddLesson,
+    required this.onTogglePublished,
+    required this.onDelete,
   });
 
   final Course course;
   final VoidCallback onEdit;
   final VoidCallback onAddLesson;
+  final VoidCallback onTogglePublished;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -172,8 +205,24 @@ class _AdminCourseRow extends StatelessWidget {
             ),
             OutlinedButton.icon(
               onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined),
-              label: Text(l.editCourse),
+              icon: const Icon(Icons.video_library_outlined),
+              label: Text(l.manageLessons),
+            ),
+            OutlinedButton.icon(
+              onPressed: onTogglePublished,
+              icon: Icon(
+                course.published
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+              label: Text(
+                course.published ? l.unpublishCourse : l.publishCourse,
+              ),
+            ),
+            IconButton(
+              tooltip: l.delete,
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline),
             ),
           ],
         ),
@@ -423,6 +472,7 @@ class _StarterCoursesCardState extends ConsumerState<StarterCoursesCard> {
     });
     ref
       ..invalidate(publishedCoursesProvider)
+      ..invalidate(allCoursesProvider)
       ..invalidate(trainerCoursesProvider(admin.id));
     if (!mounted) return;
     setState(() => _busy = false);

@@ -236,7 +236,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noQuizzes => 'لا توجد اختبارات بعد.';
 
   @override
-  String get noEnrollments => 'لم تلتحق بأي دورة بعد.';
+  String get noEnrollments => 'غير مسجّل في أي دورة بعد.';
 
   @override
   String get browseCourses => 'تصفّح الدورات';
@@ -418,7 +418,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get coverUrl => 'رابط صورة الغلاف (اختياري)';
 
   @override
-  String get publishCourse => 'نشر (ظاهرة للمتدربين)';
+  String get publishCourse => 'نشر';
 
   @override
   String get addLesson => 'إضافة درس';
@@ -648,7 +648,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lessonFreePreviewHint =>
-      'في الدورة المدفوعة يستطيع أي مستخدم مسجّل مشاهدة هذا الدرس';
+      'يظهر في صفحة الدروس المجانية ويقدر أي زائر يتفرج عليه بدون حساب';
 
   @override
   String get paidLocked => 'ضمن دورة مدفوعة';
@@ -1108,7 +1108,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get coursesAndLessonsHint =>
-      'لإضافة درس: ابحث عن الدورة أدناه واضغط «إضافة درس». تظهر هنا كل الدورات، المنشورة والمسودات.';
+      '«إضافة درس» يضيف درسًا للدورة. «الدروس والاختبارات» لتعديل الدروس أو حذفها وتعديل الدورة. «إخفاء» يشيل الدورة من الموقع بدون ما تنحذف.';
 
   @override
   String get allCoursesTitle => 'كل الدورات';
@@ -1134,4 +1134,146 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pauseVideo => 'إيقاف مؤقت';
+
+  @override
+  String get adminTabOverview => 'نظرة عامة';
+
+  @override
+  String get adminTabCourses => 'الدورات والدروس';
+
+  @override
+  String get adminTabUsers => 'المستخدمون';
+
+  @override
+  String get adminTabCertificates => 'الشهادات';
+
+  @override
+  String get adminTabSettings => 'الإعدادات';
+
+  @override
+  String get statCourses => 'الدورات';
+
+  @override
+  String get statPublished => 'المنشورة';
+
+  @override
+  String get statTrainees => 'المتدربون';
+
+  @override
+  String get statTrainers => 'المدربون';
+
+  @override
+  String get statAdmins => 'المدراء';
+
+  @override
+  String get statCertificates => 'الشهادات';
+
+  @override
+  String get statPendingPayments => 'طلبات التفعيل';
+
+  @override
+  String get adminsTitle => 'مدراء المنصة';
+
+  @override
+  String get adminsHint =>
+      'أضف مديرًا ببريد Google اللي يستخدمه. لازم يكون دخل لمنصة GeniusWay مرة قبل.';
+
+  @override
+  String get addAdmin => 'إضافة مدير';
+
+  @override
+  String get adminEmailLabel => 'بريد Google';
+
+  @override
+  String get adminNotFound =>
+      'ما فيش حساب بهذا البريد بعد. خليه يدخل للمنصة مرة، وبعدين أضفه.';
+
+  @override
+  String adminAdded(String name) {
+    return '$name صار مديرًا';
+  }
+
+  @override
+  String get removeAdmin => 'إزالة من المدراء';
+
+  @override
+  String confirmRemoveAdmin(String name) {
+    return 'إزالة $name من المدراء؟ يرجع متدربًا.';
+  }
+
+  @override
+  String get ownerBadge => 'صاحب المنصة';
+
+  @override
+  String get youBadge => 'أنت';
+
+  @override
+  String get usersTitle => 'كل المستخدمين';
+
+  @override
+  String get searchUsers => 'ابحث بالاسم أو البريد';
+
+  @override
+  String get changeRole => 'تغيير الدور';
+
+  @override
+  String get roleChanged => 'تم تحديث الدور';
+
+  @override
+  String get noUsersFound => 'لا يوجد مستخدمون مطابقون.';
+
+  @override
+  String get certificatesAdminTitle => 'الشهادات الصادرة';
+
+  @override
+  String get certificatesAdminEmpty =>
+      'ما فيش شهادات بعد. المتدرب ياخذ شهادة لما يكمل دورة.';
+
+  @override
+  String get verifyCertificate => 'تحقق';
+
+  @override
+  String get manageLessons => 'الدروس والاختبارات';
+
+  @override
+  String get unpublishCourse => 'إخفاء';
+
+  @override
+  String get courseHidden => 'تم إخفاء الدورة عن الزوار';
+
+  @override
+  String get coursePublished => 'تم نشر الدورة';
+
+  @override
+  String get demoTraineeTitle => 'متدرب تجريبي';
+
+  @override
+  String get demoTraineeHint =>
+      'يضيف متدربًا وهميًا عليه علامة «تجريبي»، ماشي في نص دورة Civil 3D وعنده شهادة تجريبية، باش تشوف كيف يظهر التقدّم والشهادات. تقدر تحذفه في أي وقت.';
+
+  @override
+  String get addDemoTrainee => 'إضافة متدرب تجريبي';
+
+  @override
+  String get removeDemoTrainee => 'حذف المتدرب التجريبي';
+
+  @override
+  String get demoBadge => 'تجريبي';
+
+  @override
+  String get demoAdded => 'تمت إضافة المتدرب التجريبي';
+
+  @override
+  String get demoRemoved => 'تم حذف المتدرب التجريبي';
+
+  @override
+  String get traineeCourses => 'الدورات والتقدّم';
+
+  @override
+  String get traineeCertificates => 'الشهادات';
+
+  @override
+  String lessonsProgress(int done, int total) {
+    return '$done من $total دروس';
+  }
 }

@@ -223,6 +223,94 @@ class FirebaseBackend implements Backend {
   Future<void> setTrainerStatus(String userId, TrainerStatus status) =>
       _guard(() => _users.doc(userId).update({'trainerStatus': status.name}));
 
+  @override
+  Future<List<AppUser>> allUsers() => _guard(() async {
+    final q = await _users.get();
+    return q.docs.map((d) => AppUser.fromMap(d.id, d.data())).toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  });
+
+  @override
+  Future<void> setUserRole(String userId, UserRole role) => _guard(
+    () => _users.doc(userId).update({
+      'role': role.name,
+      if (role == UserRole.trainer)
+        'trainerStatus': TrainerStatus.approved.name,
+    }),
+  );
+
+  @override
+  Future<void> createDemoTrainee() => _guard(() async {
+    final (inProgress, finished) = demoCourses(await allCourses());
+    final now = DateTime.now();
+    await _users.doc(demoTraineeId).set({
+      ...const AppUser(
+        id: demoTraineeId,
+        name: demoTraineeName,
+        email: 'demo@geniusway.example',
+      ).toMap(),
+      'demo': true,
+      'createdAt': now,
+    });
+    if (inProgress != null) {
+      final lessons = await this.lessons(inProgress.id);
+      await _enrollments
+          .doc(Enrollment.docId(demoTraineeId, inProgress.id))
+          .set(
+            Enrollment(
+              userId: demoTraineeId,
+              courseId: inProgress.id,
+              completedLessons: [
+                for (final x in lessons.take((lessons.length + 1) ~/ 2)) x.id,
+              ],
+              enrolledAt: now,
+            ).toMap(),
+          );
+    }
+    if (finished != null) {
+      final lessons = await this.lessons(finished.id);
+      await _enrollments
+          .doc(Enrollment.docId(demoTraineeId, finished.id))
+          .set(
+            Enrollment(
+              userId: demoTraineeId,
+              courseId: finished.id,
+              completedLessons: [for (final x in lessons) x.id],
+              enrolledAt: now,
+            ).toMap(),
+          );
+      await _certificates.doc(demoCertificateNumber(finished.id)).set({
+        ...CertificateRecord(
+          number: demoCertificateNumber(finished.id),
+          userId: demoTraineeId,
+          traineeName: demoTraineeName,
+          courseId: finished.id,
+          courseTitle: finished.title,
+          trainerName: finished.trainerName,
+          completedAt: now,
+        ).toMap(),
+        'demo': true,
+      });
+    }
+  });
+
+  @override
+  Future<void> deleteDemoTrainee() => _guard(() async {
+    final batch = _db.batch();
+    for (final d
+        in (await _enrollments.where('userId', isEqualTo: demoTraineeId).get())
+            .docs) {
+      batch.delete(d.reference);
+    }
+    for (final d
+        in (await _certificates.where('userId', isEqualTo: demoTraineeId).get())
+            .docs) {
+      batch.delete(d.reference);
+    }
+    batch.delete(_users.doc(demoTraineeId));
+    await batch.commit();
+  });
+
   // ---------------- Courses ----------------
 
   List<Course> _sortedCourses(QuerySnapshot<Map<String, dynamic>> q) {
@@ -520,6 +608,17 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> issueCertificate(CertificateRecord record) =>
       _guard(() => _certificates.doc(record.number).set(record.toMap()));
+
+  @override
+  Future<List<CertificateRecord>> allCertificates() => _guard(() async {
+    final q = await _certificates.get();
+    return q.docs.map((d) => CertificateRecord.fromMap(d.id, d.data())).toList()
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+  });
+
+  @override
+  Future<void> deleteCertificate(String number) =>
+      _guard(() => _certificates.doc(number).delete());
 
   @override
   Future<CertificateRecord?> certificate(String number) => _guard(() async {

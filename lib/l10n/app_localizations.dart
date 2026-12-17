@@ -476,7 +476,7 @@ abstract class AppLocalizations {
   /// No description provided for @noEnrollments.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t enrolled in any course yet.'**
+  /// **'Not enrolled in any course yet.'**
   String get noEnrollments;
 
   /// No description provided for @browseCourses.
@@ -800,7 +800,7 @@ abstract class AppLocalizations {
   /// No description provided for @publishCourse.
   ///
   /// In en, this message translates to:
-  /// **'Publish (visible to learners)'**
+  /// **'Publish'**
   String get publishCourse;
 
   /// No description provided for @addLesson.
@@ -1226,7 +1226,7 @@ abstract class AppLocalizations {
   /// No description provided for @lessonFreePreviewHint.
   ///
   /// In en, this message translates to:
-  /// **'In a paid course, anyone signed in can watch this lesson'**
+  /// **'Visitors can watch it on the free lessons page without an account'**
   String get lessonFreePreviewHint;
 
   /// No description provided for @paidLocked.
@@ -2042,7 +2042,7 @@ abstract class AppLocalizations {
   /// No description provided for @coursesAndLessonsHint.
   ///
   /// In en, this message translates to:
-  /// **'To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.'**
+  /// **'Add a lesson with “Add lesson”. “Lessons & quizzes” lets you edit or delete lessons and edit the course. “Hide” takes a course off the site without deleting it.'**
   String get coursesAndLessonsHint;
 
   /// No description provided for @allCoursesTitle.
@@ -2092,6 +2092,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pauseVideo;
+
+  /// No description provided for @adminTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminTabOverview;
+
+  /// No description provided for @adminTabCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses & lessons'**
+  String get adminTabCourses;
+
+  /// No description provided for @adminTabUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminTabUsers;
+
+  /// No description provided for @adminTabCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get adminTabCertificates;
+
+  /// No description provided for @adminTabSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get adminTabSettings;
+
+  /// No description provided for @statCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get statCourses;
+
+  /// No description provided for @statPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get statPublished;
+
+  /// No description provided for @statTrainees.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainees'**
+  String get statTrainees;
+
+  /// No description provided for @statTrainers.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainers'**
+  String get statTrainers;
+
+  /// No description provided for @statAdmins.
+  ///
+  /// In en, this message translates to:
+  /// **'Admins'**
+  String get statAdmins;
+
+  /// No description provided for @statCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get statCertificates;
+
+  /// No description provided for @statPendingPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation requests'**
+  String get statPendingPayments;
+
+  /// No description provided for @adminsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform admins'**
+  String get adminsTitle;
+
+  /// No description provided for @adminsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an admin by the Google email they use. They must have signed in to GeniusWay once.'**
+  String get adminsHint;
+
+  /// No description provided for @addAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Add admin'**
+  String get addAdmin;
+
+  /// No description provided for @adminEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Google email'**
+  String get adminEmailLabel;
+
+  /// No description provided for @adminNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account uses this email yet. Ask them to sign in to GeniusWay once, then add them.'**
+  String get adminNotFound;
+
+  /// No description provided for @adminAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now an admin'**
+  String adminAdded(String name);
+
+  /// No description provided for @removeAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove admin'**
+  String get removeAdmin;
+
+  /// No description provided for @confirmRemoveAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from the admins? They become a learner.'**
+  String confirmRemoveAdmin(String name);
+
+  /// No description provided for @ownerBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Site owner'**
+  String get ownerBadge;
+
+  /// No description provided for @youBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youBadge;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All users'**
+  String get usersTitle;
+
+  /// No description provided for @searchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or email'**
+  String get searchUsers;
+
+  /// No description provided for @changeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get changeRole;
+
+  /// No description provided for @roleChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Role updated'**
+  String get roleChanged;
+
+  /// No description provided for @noUsersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching users.'**
+  String get noUsersFound;
+
+  /// No description provided for @certificatesAdminTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued certificates'**
+  String get certificatesAdminTitle;
+
+  /// No description provided for @certificatesAdminEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No certificates yet. A trainee gets one on finishing a course.'**
+  String get certificatesAdminEmpty;
+
+  /// No description provided for @verifyCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyCertificate;
+
+  /// No description provided for @manageLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons & quizzes'**
+  String get manageLessons;
+
+  /// No description provided for @unpublishCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get unpublishCourse;
+
+  /// No description provided for @courseHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Course hidden from visitors'**
+  String get courseHidden;
+
+  /// No description provided for @coursePublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Course published'**
+  String get coursePublished;
+
+  /// No description provided for @demoTraineeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample trainee'**
+  String get demoTraineeTitle;
+
+  /// No description provided for @demoTraineeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a fictional trainee, marked “Sample”, who is halfway through the Civil 3D course and holds a sample certificate, so you can see how progress and certificates look. Remove it any time.'**
+  String get demoTraineeHint;
+
+  /// No description provided for @addDemoTrainee.
+  ///
+  /// In en, this message translates to:
+  /// **'Add sample trainee'**
+  String get addDemoTrainee;
+
+  /// No description provided for @removeDemoTrainee.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove sample trainee'**
+  String get removeDemoTrainee;
+
+  /// No description provided for @demoBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample'**
+  String get demoBadge;
+
+  /// No description provided for @demoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample trainee added'**
+  String get demoAdded;
+
+  /// No description provided for @demoRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample trainee removed'**
+  String get demoRemoved;
+
+  /// No description provided for @traineeCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses and progress'**
+  String get traineeCourses;
+
+  /// No description provided for @traineeCertificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get traineeCertificates;
+
+  /// No description provided for @lessonsProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} lessons'**
+  String lessonsProgress(int done, int total);
 }
 
 class _AppLocalizationsDelegate

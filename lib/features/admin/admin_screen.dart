@@ -5,6 +5,8 @@ import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
+import '../certificates/verify_screen.dart';
+import 'admin_people.dart';
 import 'admin_sections.dart';
 import 'site_admin.dart';
 
@@ -26,109 +28,166 @@ class AdminScreen extends ConsumerWidget {
       ref.invalidate(allTrainersProvider);
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.navAdmin)),
-      body: AsyncBody(
-        value: trainers,
-        onRetry: () => ref.invalidate(allTrainersProvider),
-        builder: (all) {
-          final pending = all
-              .where((u) => u.trainerStatus == TrainerStatus.pending)
-              .toList();
-          final others = all
-              .where((u) => u.trainerStatus != TrainerStatus.pending)
-              .toList();
-          return RefreshIndicator(
-            onRefresh: () async {
-              ref
-                ..invalidate(allCoursesProvider)
-                ..invalidate(pendingPaymentsProvider)
-                ..invalidate(paymentSettingsProvider)
-                ..invalidate(plansProvider)
-                ..invalidate(siteContentProvider)
-                ..invalidate(trainerProfilesProvider)
-                ..invalidate(allTrainersProvider);
-              await ref.read(allTrainersProvider.future);
-            },
-            child: ListView(
-              children: [
-                MaxWidth(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const AdminCoursesCard(),
-                      const PaymentRequestsSection(),
-                      const PaymentSettingsCard(),
-                      const PlansCard(),
-                      const SiteContentCard(),
-                      const StarterCoursesCard(),
-                      const TrainerProfilesCard(),
-                      AdminHeader(l.pendingTrainers),
-                      if (pending.isEmpty)
-                        ListTile(title: Text(l.noPending))
-                      else
-                        for (final u in pending)
-                          Card(
-                            margin: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 4,
+    Widget trainersSection() => AsyncBody(
+      value: trainers,
+      onRetry: () => ref.invalidate(allTrainersProvider),
+      builder: (all) {
+        final pending = all
+            .where((u) => u.trainerStatus == TrainerStatus.pending)
+            .toList();
+        final others = all
+            .where((u) => u.trainerStatus != TrainerStatus.pending)
+            .toList();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AdminHeader(l.pendingTrainers),
+            if (pending.isEmpty)
+              ListTile(title: Text(l.noPending))
+            else
+              for (final u in pending)
+                Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _TrainerTile(user: u),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () =>
+                                  setStatus(u, TrainerStatus.rejected),
+                              child: Text(l.reject),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(8),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _TrainerTile(user: u),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      TextButton(
-                                        onPressed: () => setStatus(
-                                          u,
-                                          TrainerStatus.rejected,
-                                        ),
-                                        child: Text(l.reject),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      FilledButton(
-                                        onPressed: () => setStatus(
-                                          u,
-                                          TrainerStatus.approved,
-                                        ),
-                                        child: Text(l.approve),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                            const SizedBox(width: 8),
+                            FilledButton(
+                              onPressed: () =>
+                                  setStatus(u, TrainerStatus.approved),
+                              child: Text(l.approve),
                             ),
-                          ),
-                      AdminHeader(l.allTrainersTitle),
-                      for (final u in others)
-                        _TrainerTile(
-                          user: u,
-                          trailing: PopupMenuButton<TrainerStatus>(
-                            onSelected: (s) => setStatus(u, s),
-                            itemBuilder: (_) => [
-                              PopupMenuItem(
-                                value: TrainerStatus.approved,
-                                child: Text(l.approve),
-                              ),
-                              PopupMenuItem(
-                                value: TrainerStatus.rejected,
-                                child: Text(l.reject),
-                              ),
-                            ],
-                          ),
+                          ],
                         ),
-                      const SizedBox(height: 24),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ],
+            AdminHeader(l.allTrainersTitle),
+            for (final u in others)
+              _TrainerTile(
+                user: u,
+                trailing: PopupMenuButton<TrainerStatus>(
+                  onSelected: (s) => setStatus(u, s),
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: TrainerStatus.approved,
+                      child: Text(l.approve),
+                    ),
+                    PopupMenuItem(
+                      value: TrainerStatus.rejected,
+                      child: Text(l.reject),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+
+    Future<void> refresh() async {
+      ref
+        ..invalidate(allCoursesProvider)
+        ..invalidate(pendingPaymentsProvider)
+        ..invalidate(paymentSettingsProvider)
+        ..invalidate(plansProvider)
+        ..invalidate(siteContentProvider)
+        ..invalidate(trainerProfilesProvider)
+        ..invalidate(allTrainersProvider)
+        ..invalidate(allUsersProvider)
+        ..invalidate(allCertificatesProvider);
+      await ref.read(allUsersProvider.future);
+    }
+
+    Widget page(List<Widget> children) => RefreshIndicator(
+      onRefresh: refresh,
+      child: ListView(
+        children: [
+          MaxWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [...children, const SizedBox(height: 32)],
             ),
-          );
-        },
+          ),
+        ],
+      ),
+    );
+
+    void verify(String number) => Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (ctx) => VerifyCertificateScreen(
+          number: number,
+          onOpenApp: () => Navigator.of(ctx).pop(),
+        ),
+      ),
+    );
+
+    return DefaultTabController(
+      length: 5,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.navAdmin),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [
+              Tab(
+                icon: const Icon(Icons.dashboard_outlined),
+                text: l.adminTabOverview,
+              ),
+              Tab(
+                icon: const Icon(Icons.school_outlined),
+                text: l.adminTabCourses,
+              ),
+              Tab(
+                icon: const Icon(Icons.people_outline),
+                text: l.adminTabUsers,
+              ),
+              Tab(
+                icon: const Icon(Icons.workspace_premium_outlined),
+                text: l.adminTabCertificates,
+              ),
+              Tab(
+                icon: const Icon(Icons.settings_outlined),
+                text: l.adminTabSettings,
+              ),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            page([const AdminOverview(), const PaymentRequestsSection()]),
+            page([const AdminCoursesCard(), const StarterCoursesCard()]),
+            page([
+              const AdminsCard(),
+              const AllUsersCard(),
+              trainersSection(),
+              const DemoTraineeCard(),
+            ]),
+            page([CertificatesAdminCard(onVerify: verify)]),
+            page([
+              const PaymentSettingsCard(),
+              const PlansCard(),
+              const SiteContentCard(),
+              const TrainerProfilesCard(),
+            ]),
+          ],
+        ),
       ),
     );
   }

@@ -234,14 +234,13 @@ class _LessonEditorScreenState extends ConsumerState<LessonEditorScreen> {
                       ),
                     ],
                   ),
-                  if (widget.course.isPaid)
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(l.lessonFreePreview),
-                      subtitle: Text(l.lessonFreePreviewHint),
-                      value: _freePreview,
-                      onChanged: (v) => setState(() => _freePreview = v),
-                    ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.lessonFreePreview),
+                    subtitle: Text(l.lessonFreePreviewHint),
+                    value: _freePreview,
+                    onChanged: (v) => setState(() => _freePreview = v),
+                  ),
                   const SizedBox(height: 24),
                   FilledButton.icon(
                     onPressed: _busy ? null : _save,

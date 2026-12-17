@@ -22,6 +22,34 @@ void main() {
   setUpAll(() => GoogleFonts.config.allowRuntimeFetching = false);
 
   group('DemoBackend', () {
+    test(
+      'admin adds and removes the sample trainee and other admins',
+      () async {
+        final b = DemoBackend();
+        await b.createDemoTrainee();
+        final users = await b.allUsers();
+        expect(users.any((u) => u.id == demoTraineeId), isTrue);
+        final certs = await b.allCertificates();
+        expect(certs.where((c) => c.userId == demoTraineeId), hasLength(1));
+        expect(
+          (await b.myEnrollments(demoTraineeId)).length,
+          greaterThanOrEqualTo(1),
+        );
+        final learner = users.firstWhere((u) => u.role == UserRole.student);
+        await b.setUserRole(learner.id, UserRole.admin);
+        expect(
+          (await b.allUsers()).firstWhere((u) => u.id == learner.id).role,
+          UserRole.admin,
+        );
+        await b.deleteDemoTrainee();
+        expect((await b.allUsers()).any((u) => u.id == demoTraineeId), isFalse);
+        expect(
+          (await b.allCertificates()).where((c) => c.userId == demoTraineeId),
+          isEmpty,
+        );
+      },
+    );
+
     test('signs in with demo credentials and rejects wrong ones', () async {
       final b = DemoBackend();
       await expectLater(

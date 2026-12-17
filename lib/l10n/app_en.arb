@@ -112,7 +112,7 @@
   "enrollToAccess": "Enroll to access lessons and quizzes.",
   "noLessons": "No lessons yet.",
   "noQuizzes": "No quizzes yet.",
-  "noEnrollments": "You haven't enrolled in any course yet.",
+  "noEnrollments": "Not enrolled in any course yet.",
   "browseCourses": "Browse courses",
   "markComplete": "Mark as complete",
   "completed": "Completed",
@@ -210,7 +210,7 @@
   "level": "Level",
   "teachingLanguage": "Teaching language",
   "coverUrl": "Cover image URL (optional)",
-  "publishCourse": "Publish (visible to learners)",
+  "publishCourse": "Publish",
   "addLesson": "Add lesson",
   "editLesson": "Edit lesson",
   "lessonTitle": "Lesson title",
@@ -309,7 +309,7 @@
   "coursePrice": "Course price (LYD)",
   "coursePriceHint": "0 means the course is free",
   "lessonFreePreview": "Free preview lesson",
-  "lessonFreePreviewHint": "In a paid course, anyone signed in can watch this lesson",
+  "lessonFreePreviewHint": "Visitors can watch it on the free lessons page without an account",
   "paidLocked": "Part of a paid course",
   "starterCoursesTitle": "Starter courses",
   "starterCoursesBody": "Add GeniusWay's starter courses (AutoCAD, Civil 3D, SketchUp, Revit, ArchiCAD, 3ds Max, Lumion, V-Ray, Corona, Enscape and more) with their trainers' names. Courses already added are skipped.",
@@ -563,7 +563,7 @@
   "appLinkHint": "Leave empty to show the button as \"coming soon\".",
   "downloadApp": "Download the app",
   "coursesAndLessons": "Courses & lessons",
-  "coursesAndLessonsHint": "To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.",
+  "coursesAndLessonsHint": "Add a lesson with “Add lesson”. “Lessons & quizzes” lets you edit or delete lessons and edit the course. “Hide” takes a course off the site without deleting it.",
   "allCoursesTitle": "All courses",
   "siteVideosTitle": "Platform videos",
   "introVideoLabel": "Welcome video (home page)",
@@ -571,5 +571,73 @@
   "videoLinkHint": "YouTube link, direct .mp4 link, or empty to hide",
   "welcomeVideo": "Meet GeniusWay",
   "playVideo": "Play",
-  "pauseVideo": "Pause"
+  "pauseVideo": "Pause",
+  "adminTabOverview": "Overview",
+  "adminTabCourses": "Courses & lessons",
+  "adminTabUsers": "Users",
+  "adminTabCertificates": "Certificates",
+  "adminTabSettings": "Settings",
+  "statCourses": "Courses",
+  "statPublished": "Published",
+  "statTrainees": "Trainees",
+  "statTrainers": "Trainers",
+  "statAdmins": "Admins",
+  "statCertificates": "Certificates",
+  "statPendingPayments": "Activation requests",
+  "adminsTitle": "Platform admins",
+  "adminsHint": "Add an admin by the Google email they use. They must have signed in to GeniusWay once.",
+  "addAdmin": "Add admin",
+  "adminEmailLabel": "Google email",
+  "adminNotFound": "No account uses this email yet. Ask them to sign in to GeniusWay once, then add them.",
+  "adminAdded": "{name} is now an admin",
+  "@adminAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeAdmin": "Remove admin",
+  "confirmRemoveAdmin": "Remove {name} from the admins? They become a learner.",
+  "@confirmRemoveAdmin": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "ownerBadge": "Site owner",
+  "youBadge": "You",
+  "usersTitle": "All users",
+  "searchUsers": "Search by name or email",
+  "changeRole": "Change role",
+  "roleChanged": "Role updated",
+  "noUsersFound": "No matching users.",
+  "certificatesAdminTitle": "Issued certificates",
+  "certificatesAdminEmpty": "No certificates yet. A trainee gets one on finishing a course.",
+  "verifyCertificate": "Verify",
+  "manageLessons": "Lessons & quizzes",
+  "unpublishCourse": "Hide",
+  "courseHidden": "Course hidden from visitors",
+  "coursePublished": "Course published",
+  "demoTraineeTitle": "Sample trainee",
+  "demoTraineeHint": "Adds a fictional trainee, marked “Sample”, who is halfway through the Civil 3D course and holds a sample certificate, so you can see how progress and certificates look. Remove it any time.",
+  "addDemoTrainee": "Add sample trainee",
+  "removeDemoTrainee": "Remove sample trainee",
+  "demoBadge": "Sample",
+  "demoAdded": "Sample trainee added",
+  "demoRemoved": "Sample trainee removed",
+  "traineeCourses": "Courses and progress",
+  "traineeCertificates": "Certificates",
+  "lessonsProgress": "{done} of {total} lessons",
+  "@lessonsProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

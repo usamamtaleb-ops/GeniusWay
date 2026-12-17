@@ -142,6 +142,73 @@ class DemoBackend implements Backend {
         if (_current?.id == userId) _emit(_users[userId]);
       });
 
+  @override
+  Future<List<AppUser>> allUsers() => _delay(
+    () => _users.values.toList()
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase())),
+  );
+
+  @override
+  Future<void> setUserRole(String userId, UserRole role) => _delay(() {
+    final u = _users[userId];
+    if (u == null) return;
+    _users[userId] = u.copyWith(
+      role: role,
+      trainerStatus: role == UserRole.trainer
+          ? TrainerStatus.approved
+          : u.trainerStatus,
+    );
+    if (_current?.id == userId) _emit(_users[userId]);
+  });
+
+  @override
+  Future<void> createDemoTrainee() => _delay(() {
+    final (inProgress, finished) = demoCourses(_courses.values.toList());
+    final now = DateTime.now();
+    _users[demoTraineeId] = const AppUser(
+      id: demoTraineeId,
+      name: demoTraineeName,
+      email: 'demo@geniusway.example',
+    );
+    List<String> ids(Course c) => [
+      for (final x in _lessons.values.where((x) => x.courseId == c.id)) x.id,
+    ];
+    if (inProgress != null) {
+      final all = ids(inProgress);
+      _enrollments[Enrollment.docId(demoTraineeId, inProgress.id)] = Enrollment(
+        userId: demoTraineeId,
+        courseId: inProgress.id,
+        completedLessons: all.take((all.length + 1) ~/ 2).toList(),
+        enrolledAt: now,
+      );
+    }
+    if (finished != null) {
+      _enrollments[Enrollment.docId(demoTraineeId, finished.id)] = Enrollment(
+        userId: demoTraineeId,
+        courseId: finished.id,
+        completedLessons: ids(finished),
+        enrolledAt: now,
+      );
+      final n = demoCertificateNumber(finished.id);
+      _certificates[n] = CertificateRecord(
+        number: n,
+        userId: demoTraineeId,
+        traineeName: demoTraineeName,
+        courseId: finished.id,
+        courseTitle: finished.title,
+        trainerName: finished.trainerName,
+        completedAt: now,
+      );
+    }
+  });
+
+  @override
+  Future<void> deleteDemoTrainee() => _delay(() {
+    _enrollments.removeWhere((_, e) => e.userId == demoTraineeId);
+    _certificates.removeWhere((_, c) => c.userId == demoTraineeId);
+    _users.remove(demoTraineeId);
+  });
+
   // ---------------- Courses ----------------
 
   List<Course> _sorted(Iterable<Course> c) => c.toList()
@@ -405,6 +472,17 @@ class DemoBackend implements Backend {
   @override
   Future<CertificateRecord?> certificate(String number) =>
       _delay(() => _certificates[number]);
+
+  @override
+  Future<List<CertificateRecord>> allCertificates() => _delay(
+    () =>
+        _certificates.values.toList()
+          ..sort((a, b) => b.completedAt.compareTo(a.completedAt)),
+  );
+
+  @override
+  Future<void> deleteCertificate(String number) =>
+      _delay(() => _certificates.remove(number));
 
   // ---------------- Notifications ----------------
 

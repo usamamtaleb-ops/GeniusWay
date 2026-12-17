@@ -104,6 +104,21 @@ final allTrainersProvider = FutureProvider<List<AppUser>>(
   (ref) => ref.watch(backendProvider).allTrainers(),
 );
 
+/// Every account (admins only).
+final allUsersProvider = FutureProvider<List<AppUser>>(
+  (ref) => ref.watch(backendProvider).allUsers(),
+);
+
+/// Enrollments of any trainee (admins only).
+final userEnrollmentsProvider = FutureProvider.family<List<Enrollment>, String>(
+  (ref, userId) => ref.watch(backendProvider).myEnrollments(userId),
+);
+
+/// Every certificate issued (admins only).
+final allCertificatesProvider = FutureProvider<List<CertificateRecord>>(
+  (ref) => ref.watch(backendProvider).allCertificates(),
+);
+
 // ---------------- Payments ----------------
 
 final paymentSettingsProvider = FutureProvider<PaymentSettings>(

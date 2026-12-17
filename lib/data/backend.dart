@@ -2,6 +2,39 @@ import 'dart:async';
 
 import '../models/models.dart';
 
+/// Id of the fictional trainee made by [Backend.createDemoTrainee].
+const demoTraineeId = 'demo-trainee';
+
+/// Name of the fictional trainee.
+const demoTraineeName = 'متدرب تجريبي';
+
+/// Picks the demo trainee's two courses: one in progress (Civil 3D when it
+/// exists) and one finished with a sample certificate (AutoCAD when it
+/// exists). Either is null when there are too few courses.
+(Course?, Course?) demoCourses(List<Course> all) {
+  Course? find(String software) {
+    for (final c in all) {
+      if (c.software == software) return c;
+    }
+    return null;
+  }
+
+  final inProgress = find('Civil 3D') ?? (all.isEmpty ? null : all.first);
+  final finished =
+      find('AutoCAD') ?? all.where((c) => c.id != inProgress?.id).firstOrNull;
+  return (inProgress, finished);
+}
+
+/// A sample certificate number for the demo trainee, in the `GW-XXXXXXXX`
+/// format the rules expect.
+String demoCertificateNumber(String courseId) {
+  var h = 0x811c9dc5;
+  for (final c in 'demo:$courseId'.codeUnits) {
+    h = ((h ^ c) * 0x01000193) & 0xffffffff;
+  }
+  return 'GW-${h.toRadixString(16).toUpperCase().padLeft(8, '0')}';
+}
+
 /// A user-facing failure. [code] is a stable key translated in the UI.
 class BackendException implements Exception {
   const BackendException(this.code, [this.detail]);
@@ -43,6 +76,20 @@ abstract interface class Backend {
   Future<List<AppUser>> pendingTrainers();
   Future<List<AppUser>> allTrainers();
   Future<void> setTrainerStatus(String userId, TrainerStatus status);
+
+  /// Every account on the platform: admins, trainers and trainees.
+  Future<List<AppUser>> allUsers();
+
+  /// Admin only. Making someone a trainer also approves them to teach.
+  Future<void> setUserRole(String userId, UserRole role);
+
+  /// Admin only. Adds a fictional, clearly-labelled trainee ([demoTraineeId])
+  /// who is halfway through the Civil 3D course and holds a sample
+  /// certificate, so the admin can see how progress and certificates look.
+  Future<void> createDemoTrainee();
+
+  /// Removes the demo trainee with its enrollments and certificates.
+  Future<void> deleteDemoTrainee();
 
   // ---- Courses ----
   Future<List<Course>> publishedCourses();
@@ -119,6 +166,10 @@ abstract interface class Backend {
 
   /// Public lookup for the verification page. Null when there is none.
   Future<CertificateRecord?> certificate(String number);
+
+  /// Admin only. Every certificate issued, newest first.
+  Future<List<CertificateRecord>> allCertificates();
+  Future<void> deleteCertificate(String number);
 
   // ---- Notifications ----
   Future<List<AppNotification>> myNotifications(String userId);

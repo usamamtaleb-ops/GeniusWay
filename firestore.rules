@@ -34,12 +34,16 @@ service cloud.firestore {
       allow read: if signedIn() && (userId == uid() || isAdmin());
       // Self sign-up: learner, or trainer awaiting approval. Only the
       // owner's account may start as admin.
-      allow create: if signedIn() && userId == uid()
+      // An admin may also add the fictional demo trainee.
+      allow create: if (isAdmin() && userId == 'demo-trainee'
+          && request.resource.data.get('demo', false) == true
+          && request.resource.data.role == 'student')
+        || (signedIn() && userId == uid()
         && ((request.resource.data.role == 'admin' && isOwnerAccount())
           || (request.resource.data.role == 'student'
               && request.resource.data.trainerStatus == 'none')
           || (request.resource.data.role == 'trainer'
-              && request.resource.data.trainerStatus == 'pending'));
+              && request.resource.data.trainerStatus == 'pending')));
       // Users edit their profile but not their role / approval status.
       allow update: if isAdmin() || (userId == uid()
         && !request.resource.data.diff(resource.data).affectedKeys()
@@ -171,7 +175,12 @@ service cloud.firestore {
     // in; the course title and trainer must match the course itself.
     match /certificates/{number} {
       allow read: if true;
-      allow create, update: if signedIn()
+      // Admins may record the demo trainee's sample certificate.
+      allow create, update: if (isAdmin()
+          && number.matches('GW-[0-9A-F]{8}')
+          && request.resource.data.userId == 'demo-trainee'
+          && request.resource.data.get('demo', false) == true)
+        || signedIn()
         && number.matches('GW-[0-9A-F]{8}')
         && request.resource.data.userId == uid()
         && (resource == null || resource.data.userId == uid())

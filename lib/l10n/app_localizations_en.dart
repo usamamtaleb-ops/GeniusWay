@@ -229,7 +229,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noQuizzes => 'No quizzes yet.';
 
   @override
-  String get noEnrollments => 'You haven\'t enrolled in any course yet.';
+  String get noEnrollments => 'Not enrolled in any course yet.';
 
   @override
   String get browseCourses => 'Browse courses';
@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get coverUrl => 'Cover image URL (optional)';
 
   @override
-  String get publishCourse => 'Publish (visible to learners)';
+  String get publishCourse => 'Publish';
 
   @override
   String get addLesson => 'Add lesson';
@@ -638,7 +638,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonFreePreviewHint =>
-      'In a paid course, anyone signed in can watch this lesson';
+      'Visitors can watch it on the free lessons page without an account';
 
   @override
   String get paidLocked => 'Part of a paid course';
@@ -1105,7 +1105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coursesAndLessonsHint =>
-      'To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.';
+      'Add a lesson with “Add lesson”. “Lessons & quizzes” lets you edit or delete lessons and edit the course. “Hide” takes a course off the site without deleting it.';
 
   @override
   String get allCoursesTitle => 'All courses';
@@ -1131,4 +1131,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pauseVideo => 'Pause';
+
+  @override
+  String get adminTabOverview => 'Overview';
+
+  @override
+  String get adminTabCourses => 'Courses & lessons';
+
+  @override
+  String get adminTabUsers => 'Users';
+
+  @override
+  String get adminTabCertificates => 'Certificates';
+
+  @override
+  String get adminTabSettings => 'Settings';
+
+  @override
+  String get statCourses => 'Courses';
+
+  @override
+  String get statPublished => 'Published';
+
+  @override
+  String get statTrainees => 'Trainees';
+
+  @override
+  String get statTrainers => 'Trainers';
+
+  @override
+  String get statAdmins => 'Admins';
+
+  @override
+  String get statCertificates => 'Certificates';
+
+  @override
+  String get statPendingPayments => 'Activation requests';
+
+  @override
+  String get adminsTitle => 'Platform admins';
+
+  @override
+  String get adminsHint =>
+      'Add an admin by the Google email they use. They must have signed in to GeniusWay once.';
+
+  @override
+  String get addAdmin => 'Add admin';
+
+  @override
+  String get adminEmailLabel => 'Google email';
+
+  @override
+  String get adminNotFound =>
+      'No account uses this email yet. Ask them to sign in to GeniusWay once, then add them.';
+
+  @override
+  String adminAdded(String name) {
+    return '$name is now an admin';
+  }
+
+  @override
+  String get removeAdmin => 'Remove admin';
+
+  @override
+  String confirmRemoveAdmin(String name) {
+    return 'Remove $name from the admins? They become a learner.';
+  }
+
+  @override
+  String get ownerBadge => 'Site owner';
+
+  @override
+  String get youBadge => 'You';
+
+  @override
+  String get usersTitle => 'All users';
+
+  @override
+  String get searchUsers => 'Search by name or email';
+
+  @override
+  String get changeRole => 'Change role';
+
+  @override
+  String get roleChanged => 'Role updated';
+
+  @override
+  String get noUsersFound => 'No matching users.';
+
+  @override
+  String get certificatesAdminTitle => 'Issued certificates';
+
+  @override
+  String get certificatesAdminEmpty =>
+      'No certificates yet. A trainee gets one on finishing a course.';
+
+  @override
+  String get verifyCertificate => 'Verify';
+
+  @override
+  String get manageLessons => 'Lessons & quizzes';
+
+  @override
+  String get unpublishCourse => 'Hide';
+
+  @override
+  String get courseHidden => 'Course hidden from visitors';
+
+  @override
+  String get coursePublished => 'Course published';
+
+  @override
+  String get demoTraineeTitle => 'Sample trainee';
+
+  @override
+  String get demoTraineeHint =>
+      'Adds a fictional trainee, marked “Sample”, who is halfway through the Civil 3D course and holds a sample certificate, so you can see how progress and certificates look. Remove it any time.';
+
+  @override
+  String get addDemoTrainee => 'Add sample trainee';
+
+  @override
+  String get removeDemoTrainee => 'Remove sample trainee';
+
+  @override
+  String get demoBadge => 'Sample';
+
+  @override
+  String get demoAdded => 'Sample trainee added';
+
+  @override
+  String get demoRemoved => 'Sample trainee removed';
+
+  @override
+  String get traineeCourses => 'Courses and progress';
+
+  @override
+  String get traineeCertificates => 'Certificates';
+
+  @override
+  String lessonsProgress(int done, int total) {
+    return '$done of $total lessons';
+  }
 }
