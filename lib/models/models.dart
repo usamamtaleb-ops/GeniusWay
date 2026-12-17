@@ -957,7 +957,7 @@ class SiteContent {
 
   /// Bundled fallback for the intro video, e.g. `assets/videos/intro.mp4`.
   /// Used until the admin saves a link. Empty: no fallback.
-  static const bundledIntroVideo = '';
+  static const bundledIntroVideo = 'assets/videos/intro.mp4';
 
   /// The newest Android app built by CI, published as a GitHub release.
   static const androidApkUrl =

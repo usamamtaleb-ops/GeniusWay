@@ -29,12 +29,18 @@ class SiteVideo extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
         ],
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: LessonVideo(
-            key: ValueKey(url),
-            lessonId: 'site-$slot',
-            url: url,
+        // Portrait clips stay a sensible size instead of filling the page.
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 460),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: LessonVideo(
+                key: ValueKey(url),
+                lessonId: 'site-$slot',
+                url: url,
+              ),
+            ),
           ),
         ),
       ],
