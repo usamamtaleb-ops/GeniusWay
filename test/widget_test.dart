@@ -546,7 +546,9 @@ void main() {
     await settle(tester);
 
     expect(find.text('المدربون'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilterChip, ibrahimName));
+    await tester.tap(find.text('المدربون'));
+    await settle(tester);
+    await tester.tap(find.text(ibrahimName).first);
     await settle(tester);
     Finder onCards(String text) =>
         find.descendant(of: find.byType(CourseCard), matching: find.text(text));

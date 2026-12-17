@@ -152,29 +152,6 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
 
-    // Phones scroll the chips sideways; wider screens wrap them onto
-    // more lines so none is cut off at the edge.
-    Widget row(List<Widget> chips) => LayoutBuilder(
-      builder: (context, box) => box.maxWidth >= 700
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: Wrap(spacing: 8, runSpacing: 8, children: chips),
-            )
-          : SizedBox(
-              height: 52,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
-                ),
-                itemCount: chips.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => chips[i],
-              ),
-            ),
-    );
-
     return [
       if (!_filtering)
         const SliverToBoxAdapter(
@@ -183,89 +160,158 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: MaxWidth(width: 720, child: SiteVideo('intro')),
           ),
         ),
-      // Engineering software first: the platform's main focus.
-      SliverToBoxAdapter(child: header(l.engineeringSoftware)),
+      // Filters: each group is a table hidden behind its title, so the page
+      // stays tidy; tapping the title shows the cells.
       SliverToBoxAdapter(
-        child: row([
-          for (final sw in TrainingCategory.engineeringSoftware)
-            FilterChip(
-              avatar: SoftwareBadge(
-                software: sw,
-                category: TrainingCategory.ofSoftware(sw)?.key ?? 'other',
-                size: 22,
-              ),
-              label: Text(sw),
-              selected: _software == sw,
-              onSelected: (sel) => setState(() {
-                _software = sel ? sw : null;
-                if (sel) _category = null;
-              }),
-            ),
-        ]),
-      ),
-      SliverToBoxAdapter(child: header(l.fieldsTitle)),
-      SliverToBoxAdapter(
-        child: row([
-          ChoiceChip(
-            label: Text(l.allCategories),
-            selected:
-                _category == null &&
-                _software == null &&
-                _trainer == null &&
-                _level == null,
-            onSelected: (_) => setState(() {
-              _category = null;
-              _software = null;
-              _trainer = null;
-              _level = null;
-            }),
-          ),
-          for (final c in TrainingCategory.all)
-            ChoiceChip(
-              avatar: Icon(c.icon, size: 18, color: c.color),
-              label: Text(c.label(l)),
-              selected: _category == c.key,
-              onSelected: (sel) => setState(() {
-                _category = sel ? c.key : null;
-                _software = null;
-              }),
-            ),
-        ]),
-      ),
-      SliverToBoxAdapter(child: header(l.level)),
-      SliverToBoxAdapter(
-        child: row([
-          for (final lv in const ['beginner', 'intermediate', 'advanced'])
-            FilterChip(
-              avatar: Icon(switch (lv) {
-                'advanced' => Icons.signal_cellular_alt_rounded,
-                'intermediate' => Icons.signal_cellular_alt_2_bar_rounded,
-                _ => Icons.signal_cellular_alt_1_bar_rounded,
-              }, size: 18),
-              label: Text(levelLabel(context, lv)),
-              selected: _level == lv,
-              onSelected: (sel) => setState(() => _level = sel ? lv : null),
-            ),
-        ]),
-      ),
-      if (trainers.isNotEmpty) ...[
-        SliverToBoxAdapter(child: header(l.filterByTrainer)),
-        SliverToBoxAdapter(
-          child: row([
-            for (final name in trainers)
-              FilterChip(
-                avatar: TrainerAvatar(
-                  profile: ref.watch(trainerProfileProvider(name)),
-                  radius: 12,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_filtering)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    icon: const Icon(Icons.filter_alt_off_outlined),
+                    label: Text(l.allCategories),
+                    onPressed: () => setState(() {
+                      _category = null;
+                      _software = null;
+                      _trainer = null;
+                      _level = null;
+                    }),
+                  ),
                 ),
-                label: Text(name),
-                selected: _trainer == name,
-                onSelected: (sel) =>
-                    setState(() => _trainer = sel ? name : null),
+              // Engineering software first: the platform's main focus.
+              _FilterPanel(
+                key: const PageStorageKey('filter-software'),
+                icon: Icons.apps_rounded,
+                title: l.engineeringSoftware,
+                count: TrainingCategory.engineeringSoftware.length,
+                selected: _software,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final c in TrainingCategory.all.where(
+                      (c) => c.isEngineering && c.software.isNotEmpty,
+                    )) ...[
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+                        child: Row(
+                          children: [
+                            Icon(c.icon, size: 16, color: c.color),
+                            const SizedBox(width: 6),
+                            Text(
+                              c.label(l),
+                              style: t.labelLarge?.copyWith(
+                                color: c.color,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      _CellTable(
+                        cells: [
+                          for (final sw in c.software)
+                            _FilterCell(
+                              leading: SoftwareBadge(
+                                software: sw,
+                                category: c.key,
+                                size: 22,
+                              ),
+                              label: sw,
+                              selected: _software == sw,
+                              onTap: () => setState(() {
+                                _software = _software == sw ? null : sw;
+                                if (_software != null) _category = null;
+                              }),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
               ),
-          ]),
+              _FilterPanel(
+                key: const PageStorageKey('filter-fields'),
+                icon: Icons.category_outlined,
+                title: l.fieldsTitle,
+                count: TrainingCategory.all.length,
+                selected: _category == null
+                    ? null
+                    : TrainingCategory.of(_category!).label(l),
+                child: _CellTable(
+                  cells: [
+                    for (final c in TrainingCategory.all)
+                      _FilterCell(
+                        leading: Icon(c.icon, size: 20, color: c.color),
+                        label: c.label(l),
+                        selected: _category == c.key,
+                        onTap: () => setState(() {
+                          _category = _category == c.key ? null : c.key;
+                          _software = null;
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+              _FilterPanel(
+                key: const PageStorageKey('filter-level'),
+                icon: Icons.signal_cellular_alt_rounded,
+                title: l.level,
+                count: 3,
+                selected: _level == null ? null : levelLabel(context, _level!),
+                child: _CellTable(
+                  cells: [
+                    for (final lv in const [
+                      'beginner',
+                      'intermediate',
+                      'advanced',
+                    ])
+                      _FilterCell(
+                        leading: Icon(switch (lv) {
+                          'advanced' => Icons.signal_cellular_alt_rounded,
+                          'intermediate' =>
+                            Icons.signal_cellular_alt_2_bar_rounded,
+                          _ => Icons.signal_cellular_alt_1_bar_rounded,
+                        }, size: 20),
+                        label: levelLabel(context, lv),
+                        selected: _level == lv,
+                        onTap: () =>
+                            setState(() => _level = _level == lv ? null : lv),
+                      ),
+                  ],
+                ),
+              ),
+              if (trainers.isNotEmpty)
+                _FilterPanel(
+                  key: const PageStorageKey('filter-trainers'),
+                  icon: Icons.person_search_outlined,
+                  title: l.filterByTrainer,
+                  count: trainers.length,
+                  selected: _trainer,
+                  child: _CellTable(
+                    cells: [
+                      for (final name in trainers)
+                        _FilterCell(
+                          leading: TrainerAvatar(
+                            profile: ref.watch(trainerProfileProvider(name)),
+                            radius: 12,
+                          ),
+                          label: name,
+                          selected: _trainer == name,
+                          onTap: () => setState(
+                            () => _trainer = _trainer == name ? null : name,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
-      ],
+      ),
       if (!_filtering) ...[
         const SliverToBoxAdapter(child: AchievementsSection()),
         SliverToBoxAdapter(
@@ -449,6 +495,134 @@ class _VideoLessonCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One filter group: a card whose table of cells stays hidden until the
+/// title is tapped. The subtitle shows the current choice, if any.
+class _FilterPanel extends StatelessWidget {
+  const _FilterPanel({
+    required this.icon,
+    required this.title,
+    required this.count,
+    required this.child,
+    this.selected,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final int count;
+  final String? selected;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final picked = selected;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        leading: Icon(icon, color: scheme.primary),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800)),
+        subtitle: Text(
+          picked ?? '$count',
+          style: TextStyle(
+            color: picked == null ? null : scheme.primary,
+            fontWeight: picked == null ? null : FontWeight.w700,
+          ),
+        ),
+        initiallyExpanded: picked != null,
+        shape: const Border(),
+        collapsedShape: const Border(),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [child],
+      ),
+    );
+  }
+}
+
+/// Cells laid out as a table: equal widths, as many columns as fit.
+class _CellTable extends StatelessWidget {
+  const _CellTable({required this.cells});
+
+  final List<Widget> cells;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 8.0;
+        final cols = (box.maxWidth / 230).floor().clamp(2, 6);
+        final w = (box.maxWidth - gap * (cols - 1)) / cols;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [for (final c in cells) SizedBox(width: w, child: c)],
+        );
+      },
+    );
+  }
+}
+
+/// A selectable table cell: icon and label, highlighted when chosen.
+class _FilterCell extends StatelessWidget {
+  const _FilterCell({
+    required this.leading,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final Widget leading;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? scheme.primaryContainer : scheme.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: onTap,
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                const SizedBox(width: 10),
+                leading,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: selected ? FontWeight.w800 : null,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  Icon(Icons.check_rounded, size: 18, color: scheme.primary),
+                const SizedBox(width: 8),
+              ],
+            ),
           ),
         ),
       ),
