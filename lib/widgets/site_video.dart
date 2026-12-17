@@ -6,7 +6,7 @@ import '../data/providers.dart';
 import '../features/courses/lesson_screen.dart';
 
 /// A platform video slot set by the admin (see `SiteContent.videoKeys`):
-/// `intro` on the sign-in and home pages, `free` on the free lessons page.
+/// `intro` on the home page, `free` on the free lessons page.
 /// Shows nothing while no video is set.
 class SiteVideo extends ConsumerWidget {
   const SiteVideo(this.slot, {this.showTitle = true, super.key});

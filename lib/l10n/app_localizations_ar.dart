@@ -1117,7 +1117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get siteVideosTitle => 'فيديوهات المنصة';
 
   @override
-  String get introVideoLabel => 'فيديو الترحيب (الدخول والرئيسية)';
+  String get introVideoLabel => 'فيديو الترحيب (الصفحة الرئيسية)';
 
   @override
   String get freeVideoLabel => 'فيديو الدروس المجانية';

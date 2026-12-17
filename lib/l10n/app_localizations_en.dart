@@ -1114,7 +1114,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get siteVideosTitle => 'Platform videos';
 
   @override
-  String get introVideoLabel => 'Welcome video (sign-in & home)';
+  String get introVideoLabel => 'Welcome video (home page)';
 
   @override
   String get freeVideoLabel => 'Free lessons video';

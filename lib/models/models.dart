@@ -951,7 +951,7 @@ class SiteContent {
     },
   );
 
-  /// Platform video slots: `intro` (sign-in and home page) and `free`
+  /// Platform video slots: `intro` (home page) and `free`
   /// (top of the free lessons page). Admin-editable, no rebuild needed.
   static const videoKeys = ['intro', 'free'];
 

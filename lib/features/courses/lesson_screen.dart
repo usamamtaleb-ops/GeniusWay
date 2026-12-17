@@ -152,14 +152,15 @@ class _LessonVideoState extends State<LessonVideo> {
   }
 
   Future<void> _openPlayer() async {
-    final local = offlineSupported
+    final bundled = widget.url.startsWith('assets/');
+    final local = offlineSupported && !bundled
         ? await localVideoPath(widget.lessonId)
         : null;
     final VideoPlayerController? c;
-    if (local != null) {
-      c = fileVideoController(local);
-    } else if (widget.url.startsWith('assets/')) {
+    if (bundled) {
       c = VideoPlayerController.asset(widget.url);
+    } else if (local != null) {
+      c = fileVideoController(local);
     } else if (_yt == null && isDownloadableVideo(widget.url)) {
       c = VideoPlayerController.networkUrl(Uri.parse(widget.url));
     } else {

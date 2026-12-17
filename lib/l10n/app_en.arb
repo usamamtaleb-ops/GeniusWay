@@ -566,7 +566,7 @@
   "coursesAndLessonsHint": "To add a lesson, find the course below and tap “Add lesson”. Every course appears here, published or draft.",
   "allCoursesTitle": "All courses",
   "siteVideosTitle": "Platform videos",
-  "introVideoLabel": "Welcome video (sign-in & home)",
+  "introVideoLabel": "Welcome video (home page)",
   "freeVideoLabel": "Free lessons video",
   "videoLinkHint": "YouTube link, direct .mp4 link, or empty to hide",
   "welcomeVideo": "Meet GeniusWay"

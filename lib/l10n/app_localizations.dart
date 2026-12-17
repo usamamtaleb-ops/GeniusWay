@@ -2060,7 +2060,7 @@ abstract class AppLocalizations {
   /// No description provided for @introVideoLabel.
   ///
   /// In en, this message translates to:
-  /// **'Welcome video (sign-in & home)'**
+  /// **'Welcome video (home page)'**
   String get introVideoLabel;
 
   /// No description provided for @freeVideoLabel.
