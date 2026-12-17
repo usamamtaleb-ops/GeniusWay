@@ -2080,6 +2080,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meet GeniusWay'**
   String get welcomeVideo;
+
+  /// No description provided for @playVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playVideo;
+
+  /// No description provided for @pauseVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseVideo;
 }
 
 class _AppLocalizationsDelegate

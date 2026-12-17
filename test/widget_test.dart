@@ -440,6 +440,8 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    await tester.ensureVisible(find.text(paid.title).last);
+    await settle(tester);
     await tester.tap(find.text(paid.title).last);
     await settle(tester);
     await tester.tap(find.textContaining('سجّل الآن ·'));

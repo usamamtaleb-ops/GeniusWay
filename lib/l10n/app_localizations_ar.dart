@@ -1128,4 +1128,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get welcomeVideo => 'تعرّف على GeniusWay';
+
+  @override
+  String get playVideo => 'تشغيل';
+
+  @override
+  String get pauseVideo => 'إيقاف مؤقت';
 }

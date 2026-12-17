@@ -230,36 +230,90 @@ class _FilePlayer extends StatefulWidget {
 }
 
 class _FilePlayerState extends State<_FilePlayer> {
+  static const _barHeight = 44.0;
+
+  Future<void> _toggle() async {
+    final c = widget.controller;
+    c.value.isPlaying ? await c.pause() : await c.play();
+  }
+
+  String _time(Duration d) =>
+      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    return AspectRatio(
-      aspectRatio: c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio,
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        children: [
-          GestureDetector(
-            onTap: () async {
-              c.value.isPlaying ? await c.pause() : await c.play();
-              if (mounted) setState(() {});
-            },
-            child: VideoPlayer(c),
-          ),
-          ValueListenableBuilder(
-            valueListenable: c,
-            builder: (context, value, _) => value.isPlaying
-                ? const SizedBox.shrink()
-                : const Center(
-                    child: Icon(
-                      Icons.play_circle_fill_rounded,
-                      size: 64,
-                      color: Colors.white70,
+    final l = context.l10n;
+    final ratio = c.value.aspectRatio == 0 ? 16 / 9 : c.value.aspectRatio;
+    // The controls sit under the picture, not on it: in browsers the
+    // video element takes the clicks made on top of it.
+    return LayoutBuilder(
+      builder: (context, box) {
+        var width = box.maxWidth;
+        if (box.maxHeight.isFinite) {
+          final fit = (box.maxHeight - _barHeight) * ratio;
+          if (fit < width) width = fit;
+        }
+        return Center(
+          child: SizedBox(
+            width: width,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: width / ratio,
+                  child: GestureDetector(onTap: _toggle, child: VideoPlayer(c)),
+                ),
+                ColoredBox(
+                  color: Colors.black87,
+                  child: SizedBox(
+                    height: _barHeight,
+                    child: ValueListenableBuilder(
+                      valueListenable: c,
+                      builder: (context, value, _) => Row(
+                        children: [
+                          IconButton(
+                            tooltip: value.isPlaying
+                                ? l.pauseVideo
+                                : l.playVideo,
+                            color: Colors.white,
+                            onPressed: _toggle,
+                            icon: Icon(
+                              value.isPlaying
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_rounded,
+                            ),
+                          ),
+                          Expanded(
+                            child: VideoProgressIndicator(
+                              c,
+                              allowScrubbing: true,
+                              padding: const EdgeInsets.symmetric(vertical: 18),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              '${_time(value.position)} / '
+                              '${_time(value.duration)}',
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+                ),
+              ],
+            ),
           ),
-          VideoProgressIndicator(c, allowScrubbing: true),
-        ],
-      ),
+        );
+      },
     );
   }
 }

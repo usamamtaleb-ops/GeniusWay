@@ -25,6 +25,7 @@ class SiteVideo extends ConsumerWidget {
         if (showTitle) ...[
           Text(
             context.l10n.welcomeVideo,
+            textAlign: TextAlign.center,
             style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 8),
@@ -32,7 +33,7 @@ class SiteVideo extends ConsumerWidget {
         // Portrait clips stay a sensible size instead of filling the page.
         Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 460),
+            constraints: const BoxConstraints(maxHeight: 504),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16),
               child: LessonVideo(

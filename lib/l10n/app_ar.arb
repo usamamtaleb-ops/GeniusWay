@@ -330,5 +330,7 @@
   "introVideoLabel": "فيديو الترحيب (الصفحة الرئيسية)",
   "freeVideoLabel": "فيديو الدروس المجانية",
   "videoLinkHint": "رابط YouTube أو رابط ملف ‎.mp4، أو اتركه فارغًا للإخفاء",
-  "welcomeVideo": "تعرّف على GeniusWay"
+  "welcomeVideo": "تعرّف على GeniusWay",
+  "playVideo": "تشغيل",
+  "pauseVideo": "إيقاف مؤقت"
 }

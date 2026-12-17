@@ -152,15 +152,27 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
       ),
     );
 
-    Widget row(List<Widget> chips) => SizedBox(
-      height: 52,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        itemCount: chips.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (_, i) => chips[i],
-      ),
+    // Phones scroll the chips sideways; wider screens wrap them onto
+    // more lines so none is cut off at the edge.
+    Widget row(List<Widget> chips) => LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= 700
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+            )
+          : SizedBox(
+              height: 52,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
+                itemCount: chips.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => chips[i],
+              ),
+            ),
     );
 
     return [
@@ -393,16 +405,23 @@ class _VideoLessonCard extends StatelessWidget {
                     PositionedDirectional(
                       top: 6,
                       end: 6,
-                      child: open
-                          ? Pill(
-                              course.isPaid ? l.freePreview : l.free,
-                              color: const Color(0xFF2E7D32),
-                            )
-                          : Pill(
-                              l.priceLyd(course.price),
-                              color: const Color(0xFFB26A00),
-                              icon: Icons.lock_outline,
-                            ),
+                      // White backing so the label reads on the dark cover.
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: open
+                            ? Pill(
+                                course.isPaid ? l.freePreview : l.free,
+                                color: const Color(0xFF2E7D32),
+                              )
+                            : Pill(
+                                l.priceLyd(course.price),
+                                color: const Color(0xFFB26A00),
+                                icon: Icons.lock_outline,
+                              ),
+                      ),
                     ),
                   ],
                 ),

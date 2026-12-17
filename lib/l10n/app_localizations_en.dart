@@ -1125,4 +1125,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeVideo => 'Meet GeniusWay';
+
+  @override
+  String get playVideo => 'Play';
+
+  @override
+  String get pauseVideo => 'Pause';
 }

@@ -397,17 +397,22 @@ class CourseCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                    // Same layout on every card: price and level, then the
+                    // training field, so the cards line up.
+                    Row(
                       children: [
                         PricePill(course),
-                        CategoryPill(course.category),
+                        const SizedBox(width: 6),
                         Pill(
                           levelLabel(context, course.level),
                           color: Brand.gray,
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 6),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CategoryPill(course.category),
                     ),
                     const SizedBox(height: 8),
                     Text(

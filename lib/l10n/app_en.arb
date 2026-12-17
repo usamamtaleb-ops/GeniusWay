@@ -569,5 +569,7 @@
   "introVideoLabel": "Welcome video (home page)",
   "freeVideoLabel": "Free lessons video",
   "videoLinkHint": "YouTube link, direct .mp4 link, or empty to hide",
-  "welcomeVideo": "Meet GeniusWay"
+  "welcomeVideo": "Meet GeniusWay",
+  "playVideo": "Play",
+  "pauseVideo": "Pause"
 }
