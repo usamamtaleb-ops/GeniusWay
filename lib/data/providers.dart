@@ -248,3 +248,38 @@ final freeLessonsProvider = FutureProvider<List<(Course, List<Lesson>)>>((
         (c, list..sort((a, b) => a.order.compareTo(b.order))),
   ];
 });
+
+/// Fetches everything again from the server: courses, lessons, progress,
+/// certificates, site pages and the rest. Used by the "Refresh" link.
+void refreshAllData(WidgetRef ref) {
+  ref
+    ..invalidate(publishedCoursesProvider)
+    ..invalidate(trainerCoursesProvider)
+    ..invalidate(allCoursesProvider)
+    ..invalidate(courseProvider)
+    ..invalidate(lessonsProvider)
+    ..invalidate(quizzesProvider)
+    ..invalidate(liveLessonsProvider)
+    ..invalidate(enrollmentCountProvider)
+    ..invalidate(myEnrollmentsProvider)
+    ..invalidate(myAttemptsProvider)
+    ..invalidate(courseAttemptsProvider)
+    ..invalidate(allTrainersProvider)
+    ..invalidate(allUsersProvider)
+    ..invalidate(userEnrollmentsProvider)
+    ..invalidate(allCertificatesProvider)
+    ..invalidate(paymentSettingsProvider)
+    ..invalidate(myPaymentRequestsProvider)
+    ..invalidate(pendingPaymentsProvider)
+    ..invalidate(videoLessonsProvider)
+    ..invalidate(reviewsProvider)
+    ..invalidate(ratingProvider)
+    ..invalidate(trainerProfilesProvider)
+    ..invalidate(trainerProfileProvider)
+    ..invalidate(myNotificationsProvider)
+    ..invalidate(certificateLookupProvider)
+    ..invalidate(siteContentProvider)
+    ..invalidate(plansProvider)
+    ..invalidate(mySubscriptionProvider)
+    ..invalidate(freeLessonsProvider);
+}

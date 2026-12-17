@@ -1276,4 +1276,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String lessonsProgress(int done, int total) {
     return '$done من $total دروس';
   }
+
+  @override
+  String get refresh => 'تحديث';
+
+  @override
+  String get refreshed => 'تم تحديث كل البيانات';
 }

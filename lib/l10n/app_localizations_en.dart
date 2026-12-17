@@ -1273,4 +1273,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String lessonsProgress(int done, int total) {
     return '$done of $total lessons';
   }
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get refreshed => 'Everything is up to date';
 }

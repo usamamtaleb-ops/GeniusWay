@@ -376,5 +376,7 @@
   "demoRemoved": "تم حذف المتدرب التجريبي",
   "traineeCourses": "الدورات والتقدّم",
   "traineeCertificates": "الشهادات",
-  "lessonsProgress": "{done} من {total} دروس"
+  "lessonsProgress": "{done} من {total} دروس",
+  "refresh": "تحديث",
+  "refreshed": "تم تحديث كل البيانات"
 }

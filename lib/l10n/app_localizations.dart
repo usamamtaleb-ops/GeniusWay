@@ -2356,6 +2356,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{done} of {total} lessons'**
   String lessonsProgress(int done, int total);
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @refreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is up to date'**
+  String get refreshed;
 }
 
 class _AppLocalizationsDelegate

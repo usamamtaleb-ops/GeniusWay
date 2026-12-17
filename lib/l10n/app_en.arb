@@ -639,5 +639,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "refresh": "Refresh",
+  "refreshed": "Everything is up to date"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/reload/reload.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../models/models.dart';
@@ -85,9 +86,16 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final index = _index.clamp(0, tabs.length - 1);
     final wide = MediaQuery.sizeOf(context).width >= 840;
 
-    final body = IndexedStack(
-      index: index,
-      children: [for (final t in tabs) t.page],
+    final body = Column(
+      children: [
+        const RefreshBar(),
+        Expanded(
+          child: IndexedStack(
+            index: index,
+            children: [for (final t in tabs) t.page],
+          ),
+        ),
+      ],
     );
 
     if (wide) {
@@ -131,6 +139,39 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               label: t.label,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A slim bar at the top with a "Refresh" link. It fetches everything again
+/// from the server, and on the website also loads the newest version of the
+/// site, so nobody has to reinstall or clear anything.
+class RefreshBar extends ConsumerWidget {
+  const RefreshBar({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l10n;
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      child: SafeArea(
+        bottom: false,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: TextButton.icon(
+              style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+              onPressed: () {
+                refreshAllData(ref);
+                if (!reloadApp()) context.toast(l.refreshed);
+              },
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(l.refresh),
+            ),
+          ),
+        ),
       ),
     );
   }
