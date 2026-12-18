@@ -4,6 +4,6 @@
  * (مفتاح anon/public آمن للوضع هنا، ولا تضع أبدًا مفتاح service_role).
  */
 window.MUKHTAR_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: ''
+  supabaseUrl: 'https://xhchhgfvzjhzjrifvrcp.supabase.co',
+  supabaseAnonKey: 'sb_publishable_sEtZ4twOmGS5KHo1HZotYA_5pqWefz_'
 };
