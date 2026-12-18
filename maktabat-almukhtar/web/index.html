@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة المختار الليبية</title>
+<meta name="claude:search" content="متجر إلكتروني لبيع الكتب الورقية والإلكترونية الليبية والعربية، بالعربية ومن اليمين إلى اليسار. يتصفح الزائر الكتب ويصفّيها ويضيفها إلى السلة ويطلبها مع اختيار وسيلة دفع محلية أو دولية والتوصيل داخل ليبيا، ويتابع طلباته ويحمّل كتبه الإلكترونية. وفيه لوحة إدارة لإضافة الكتب وتعديلها وحذفها ورفع الأغلفة وملفات PDF واستيراد وتصدير CSV وإدارة الطلبات ووسائل الدفع. تصميم بالنيلي والأحمر وبوابة على طراز غدامس.">
+<meta name="theme-color" content="#1f2a6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!--web-only-->
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="seed.js"></script>
+<script src="backend.js"></script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'))</script>
+<!--/web-only-->
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1330);--ink:light-dark(#151a3a,#eef0fa);--mut:light-dark(#5a6080,#a9aed0);
+--ind:light-dark(#1f2a6b,#161d4d);--ind2:light-dark(#2c3a8c,#3a49a8);--sand:light-dark(#efe2c4,#24263f);
+--red:#d6452b;--line:light-dark(#e4e2ea,#2b3160);--card:light-dark(#fff,#161b42);--soft:light-dark(#f5f4f9,#1a1f4a);
+/* سلّم الخطوط: كل جزء له حجمه */
+--fs-hero:clamp(34px,5vw,52px);--fs-h2:clamp(24px,3vw,32px);--fs-dtitle:clamp(24px,3vw,30px);
+--fs-btitle:18px;
+/* الخط الخطاطي: المغربي أولًا حين يُرفع ملفه، ثم عارف رقعة */
+--cal:"Maghribi","Aref Ruqaa","Reem Kufi",serif;--fs-body:16px;--fs-price:16px;--fs-meta:14px;--fs-desc:14px;--fs-small:13px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs-body)/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:"Reem Kufi","IBM Plex Sans Arabic",sans-serif;line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{position:sticky;top:0;z-index:20;background:var(--ind);color:#fff}
+header .wrap{display:flex;align-items:center;gap:10px;min-height:68px;flex-wrap:wrap;padding-block:8px}
+.logo{font-family:var(--cal);font-weight:700;font-size:22px;display:flex;align-items:center;gap:10px;white-space:nowrap;color:#fff;text-decoration:none}
+.logo svg{flex:none}
+#q{flex:1 1 150px;height:44px;border-radius:22px;border:0;padding:0 18px;background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+#q::placeholder{color:#c9cdf0}
+.ib{height:44px;border-radius:22px;border:0;padding:0 16px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1f2a6b;font-weight:700;font-size:15px}
+.ib.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.badge{background:var(--red);color:#fff;border-radius:12px;min-width:24px;height:24px;padding:0 6px;font-size:var(--fs-small);display:inline-grid;place-items:center}
+.hero{background:var(--ind);color:#fff;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center;padding-block:clamp(28px,5vw,64px)}
+.hero h1{font-family:var(--cal);font-weight:700;font-size:var(--fs-hero);line-height:1.35;margin-bottom:14px}
+.hero p{color:#d6d9f5;max-width:34em;margin:0 0 22px;font-size:17px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.alt{background:#fff;color:#1f2a6b}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{height:40px;padding:0 16px;font-size:15px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.facts{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
+.facts b{display:block;font-size:26px;font-family:"Reem Kufi",sans-serif;color:#fff}
+.facts span{color:#c4c8ee;font-size:var(--fs-meta)}
+.hero svg.art{width:100%;height:auto;display:block}
+.frieze{height:18px;background:linear-gradient(135deg,var(--red) 25%,transparent 25%) 0 0/18px 18px,linear-gradient(225deg,var(--red) 25%,transparent 25%) 0 0/18px 18px,var(--sand)}
+.bar{border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 16px;border-radius:20px;border:1.5px solid var(--line);background:transparent;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ind2);border-color:var(--ind2);color:#fff}
+select.s{height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.sp{flex:1}
+.sec{padding-block:28px}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.sh h2{font-size:var(--fs-h2)}
+.sh small{color:var(--mut);font-size:var(--fs-meta)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:26px 22px}
+.book{display:flex;flex-direction:column;gap:6px}
+.cover{aspect-ratio:2/3;width:100%;border-radius:4px 10px 10px 4px;position:relative;overflow:hidden;color:#fff;padding:14px 12px;display:flex;flex-direction:column;justify-content:space-between;border:0;text-align:start;box-shadow:0 10px 22px -12px rgba(10,14,40,.55),inset -6px 0 0 rgba(0,0,0,.18);background:var(--k,#2c3a8c);margin-bottom:6px}
+.cover::before{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(135deg,rgba(255,255,255,.16) 25%,transparent 25%) 0 0/22px 22px,linear-gradient(225deg,rgba(255,255,255,.16) 25%,transparent 25%) 0 0/22px 22px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.img::before{display:none}
+.cover .ct{font-family:var(--cal);font-weight:700;font-size:19px;line-height:1.25;position:relative}
+.cover .ca{font-size:var(--fs-small);opacity:.9;position:relative}
+.tag{position:absolute;top:10px;left:10px;background:#fff;color:#1f2a6b;font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;z-index:1}
+/* بطاقة الكتاب: العنوان أكبر، ثم المؤلف، ثم النبذة أصغر */
+.bt{font:700 var(--fs-btitle)/1.35 "IBM Plex Sans Arabic",sans-serif}
+.ba{color:var(--mut);font-size:var(--fs-meta)}
+.bd{color:var(--mut);font-size:var(--fs-desc);line-height:1.65;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pr{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:var(--fs-small);color:var(--mut);margin-top:2px}
+.pr b{color:var(--ink);font-size:var(--fs-price)}
+.out{color:var(--red)}
+.add{height:44px;border-radius:22px;border:1.5px solid var(--ind2);background:transparent;color:var(--ink);font-weight:700;margin-top:auto}
+.add:hover{background:var(--ind2);color:#fff}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:14px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.feat{background:var(--sand)}
+.feat .wrap{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:28px;align-items:center;padding-block:36px}
+.kick{font-size:var(--fs-small);font-weight:700;color:var(--red);margin-bottom:6px}
+.feat h2{font-family:var(--cal);font-weight:700;font-size:clamp(28px,3.6vw,42px);line-height:1.35;margin-bottom:6px}
+.feat .ba{margin-bottom:10px}
+.feat p{margin:0 0 16px;max-width:40em;font-size:15px;line-height:1.8}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px}
+.steps div{border-top:3px solid var(--ind2);padding-top:12px}
+.steps b{font-family:var(--cal);font-size:20px;display:block;margin-bottom:4px}
+.steps p{margin:0;color:var(--mut);font-size:15px}
+.paylogos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.paylogos span{border:1.5px solid var(--line);border-radius:8px;padding:4px 10px;font-size:var(--fs-small);font-weight:700}
+footer{background:var(--ind);color:#d6d9f5;margin-top:20px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;padding-block:36px}
+footer h3{color:#fff;font-size:18px;margin-bottom:8px}
+footer p{margin:0 0 4px;font-size:15px}
+.note{font-size:var(--fs-small);color:var(--mut)}
+footer .note{color:#aab0e0}
+dialog{border:0;padding:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(600px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(8,10,30,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.dh h2{font-size:22px}
+.x{width:44px;height:44px;border-radius:22px;border:0;background:transparent;font-size:24px}
+.db{padding:18px 20px}
+.df{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;background:var(--card);z-index:2}
+/* تفاصيل الكتاب */
+.det{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.det h3{font-size:var(--fs-dtitle);margin-bottom:6px}
+.det .ba{font-size:15px;margin-bottom:12px}
+.det p{font-size:15px;line-height:1.85;margin:0}
+.fmt{display:grid;gap:10px;margin-top:18px}
+.opt{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;min-height:56px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--ind2);background:color-mix(in srgb,var(--ind2) 10%,transparent)}
+.opt:has(input:disabled){opacity:.55;cursor:not-allowed}
+.opt input{width:20px;height:20px;accent-color:var(--red);flex:none}
+.opt .on{font-weight:700;font-size:15px}
+.opt .os{display:block;font-size:var(--fs-small);color:var(--mut);font-weight:400}
+.opt .sp{flex:1}
+.li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mini{width:48px;aspect-ratio:2/3;padding:0;border-radius:2px 5px 5px 2px;margin:0;box-shadow:none}
+.mini::before,.mini span{display:none}
+.li b{font-size:15px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:18px;border:1.5px solid var(--line);background:transparent;font-size:18px}
+.rm{border:0;background:transparent;color:var(--red);font-size:var(--fs-small);padding:4px 0;min-height:32px}
+.sum{display:grid;gap:4px;margin-top:14px;font-size:15px}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-weight:700;font-size:19px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label,.lbl{font-weight:500;font-size:15px}
+.f input:not([type=checkbox]):not([type=color]),.f select,.f textarea{height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+.f textarea{height:96px;padding:10px 12px;resize:vertical;line-height:1.7}
+.f input[type=file]{padding:9px 12px}
+.f input[type=color]{width:64px;height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:4px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.ck input{width:20px;height:20px;accent-color:var(--red)}
+.pg{font-size:var(--fs-small);font-weight:700;color:var(--mut);margin:12px 0 6px}
+.pay{display:grid;gap:8px}
+.info{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;margin-top:10px;white-space:pre-line}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.ok{text-align:center}
+.ok svg{margin:0 auto 10px;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:24px;z-index:50;transition:transform .25s;font-weight:500;max-width:calc(100vw - 32px)}
+.toast:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.pill{display:inline-block;border-radius:12px;padding:1px 10px;font-size:var(--fs-small);font-weight:700;background:var(--soft)}
+.pill.new{background:#fde7c8;color:#7a4300}.pill.paid{background:#d9ecff;color:#0b4f8a}.pill.shipped{background:#e6e0ff;color:#3d2a8c}.pill.done{background:#d8f1e3;color:#17603a}.pill.cancel{background:#f6d8d8;color:#8a1c1c}
+.pill.hid{background:#eee;color:#555}
+.ord{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.ord .oh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ord .oh b{font-size:16px}
+.ord ul{margin:6px 0;padding-inline-start:18px;font-size:14px}
+.ord .om{font-size:var(--fs-small);color:var(--mut)}
+.dl{color:var(--ind2);font-weight:700;font-size:14px}
+/* لوحة الإدارة */
+.adm{background:var(--soft);min-height:70vh;padding-bottom:40px}
+.ahd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:24px 8px}
+.ahd h1{font-size:var(--fs-h2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
+.stats div{background:var(--card);border-radius:14px;padding:14px 16px}
+.stats b{display:block;font:700 28px/1.2 "Reem Kufi",sans-serif}
+.stats span{font-size:var(--fs-small);color:var(--mut)}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{height:46px;border:0;background:transparent;padding:0 16px;font-weight:700;font-size:16px;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;flex:none}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.panel{background:var(--card);border-radius:16px;padding:18px}
+.tool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tool input[type=search]{height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;flex:1 1 200px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-size:var(--fs-small);color:var(--mut);font-weight:700;padding:8px;border-bottom:1.5px solid var(--line)}
+td{white-space:nowrap;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td .tb{white-space:normal;display:flex;gap:10px;align-items:center}
+td .tb b{font-size:15px;display:block}
+td .tb small{color:var(--mut);font-size:var(--fs-small)}
+.acts{display:flex;gap:4px;flex-wrap:wrap}
+.acts button{height:36px;border-radius:18px;border:1.5px solid var(--line);background:transparent;padding:0 12px;font-size:14px}
+.acts button.del{color:var(--red)}
+.ord select{height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.setg h3{font-size:18px;margin-bottom:8px}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg.art{max-width:440px;margin:0 auto}.feat .wrap{grid-template-columns:minmax(0,1fr)}.feat .cover{width:140px}}
+@media(max-width:520px){.det{grid-template-columns:minmax(0,1fr)}.det .cover{width:130px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}.cover .ct{font-size:16px}.logo span{font-size:17px}:root{--fs-btitle:16px;--fs-desc:13px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut);font-size:var(--fs-small)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* ===== تصميم Canva المعتمد ===== */
+:root{--cal:"Maghribi","Reem Kufi",serif;--cream:light-dark(#f8f3e6,#161b42);--tan:#d9bf8a;--hd:light-dark(#1f2a6b,#eef0fa)}
+header .wrap{gap:14px;min-height:78px}
+.logo{font-family:"Reem Kufi",sans-serif;font-weight:500;font-size:clamp(22px,2.6vw,32px)}
+.logo svg{display:none}
+#q{flex:0 1 420px;margin-inline-start:auto;background:#fff;color:#1f2a6b;height:46px}
+#q::placeholder{color:#5b6080}
+.ib{height:46px;padding:0 24px;border-radius:23px}
+.ib.cart{background:var(--red);color:#fff}
+.ib.ghost{border-color:rgba(255,255,255,.5)}
+.frieze{height:30px;background:var(--sand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='30'%3E%3Cpath d='M14 8l7 7-7 7-7-7z' fill='%23d6452b'/%3E%3C/svg%3E") repeat-x center/28px 30px}
+.hero{background:var(--sand);color:var(--ink)}
+.hero .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-block:clamp(30px,4vw,56px)}
+.hero h1{font-family:"Reem Kufi",sans-serif;font-weight:500;color:var(--hd);line-height:1.35;font-size:clamp(32px,4.4vw,50px);margin-bottom:22px}
+.hero p{color:var(--mut);font-size:clamp(16px,1.6vw,19px);line-height:1.8;margin-bottom:30px}
+.hero .btn{height:54px;padding:0 34px;font-size:17px}
+.hero .btn.alt{background:#fff;color:#1f2a6b}
+.arch{justify-self:center;width:100%;max-width:400px;aspect-ratio:17/20;border:16px solid var(--red);border-radius:60px;padding:12px;background:light-dark(#fff,#0f1330)}
+.arch img{display:block;width:100%;height:100%;object-fit:cover;border-radius:44px}
+.shop{padding-block:44px 52px}
+.sh{display:block;margin-bottom:22px}
+.sh h2{font-family:"Reem Kufi",sans-serif;font-weight:500;font-size:clamp(28px,3.4vw,38px);color:var(--hd)}
+.sh small{display:block;margin-top:6px;font-size:15px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
+.chip{height:46px;padding:0 28px;border:0;border-radius:23px;background:var(--cream);color:var(--hd);font-weight:700;font-size:16px}
+.chip[aria-pressed=true]{background:var(--red);color:#fff}
+.filters select.s{background:var(--cream);border-color:transparent;height:46px;border-radius:23px}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.book{background:var(--cream);border-radius:22px;padding:14px 14px 20px;gap:6px}
+.book .cover{aspect-ratio:6/5;border-radius:14px;box-shadow:none;display:grid;place-items:center;padding:12px;margin-bottom:12px}
+.book .cover::before{display:none}
+.ctag{position:relative;color:#fff;font-size:15px}
+.cover.lt .ctag{color:#1f2a6b}
+.cover.img .ctag{background:rgba(255,255,255,.92);color:#1f2a6b;border-radius:12px;padding:2px 10px;align-self:start;justify-self:start}
+.bt{font-family:"Reem Kufi",sans-serif;font-weight:500;font-size:clamp(18px,1.8vw,22px);line-height:1.4;color:var(--hd)}
+.ba{color:var(--red);font-size:15px}
+.bd{font-size:14px;-webkit-line-clamp:3}
+.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:14px}
+.price{font-size:19px;color:var(--hd);white-space:nowrap}
+.price small{display:block;color:var(--red);font-size:12px;font-weight:700}
+.add{height:42px;border-radius:21px;border:0;background:var(--red);color:#fff;padding:0 20px;margin:0;font-weight:700;font-size:15px}
+.add:hover{background:#b8381f;color:#fff}
+.feat{background:var(--ind);color:#fff}
+.feat .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:60px;align-items:center;padding-block:64px}
+.kick{display:inline-block;background:var(--red);color:#fff;border-radius:16px;padding:4px 18px;font-size:14px;font-weight:700;margin-bottom:16px}
+.feat h2{font-family:"Reem Kufi",sans-serif;font-weight:500;font-size:clamp(30px,3.6vw,44px);line-height:1.3;color:#efe2c4;margin-bottom:24px}
+.feat p{color:#fff;font-size:clamp(16px,1.5vw,19px);line-height:1.8;margin:0 0 10px;max-width:32em}
+.fmeta{color:var(--tan);margin-bottom:16px}
+.fprice{font-size:clamp(26px,3vw,34px);font-weight:700;margin-bottom:18px}
+.feat .btn{height:54px;padding:0 34px;font-size:17px}
+.fframe{position:relative;overflow:hidden;aspect-ratio:4/5;border:9px solid var(--red);border-radius:20px;background:#efe2c4;display:grid;place-content:center;text-align:center;padding:24px;color:#1f2a6b;cursor:pointer;width:100%}
+.fframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fframe b{display:block;font:700 clamp(26px,3vw,38px)/1.35 "Aref Ruqaa",serif}
+.fframe span{color:var(--red);font:700 18px "Aref Ruqaa",serif}
+.paysec{background:var(--sand);padding-block:38px 44px}
+.paysec h2{font-family:"Reem Kufi",sans-serif;font-weight:500;font-size:clamp(24px,2.6vw,32px);color:var(--hd);margin-bottom:22px}
+.paylogos{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0}
+.paylogos span{background:light-dark(#fff,#161b42);border:0;border-radius:14px;min-height:60px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;padding:6px 10px;color:var(--hd)}
+footer{background:var(--ind);color:#fff;margin:0}
+footer .wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:32px;padding-block:44px 24px}
+footer h3{font-family:"Reem Kufi",sans-serif;font-weight:500;color:#efe2c4;font-size:20px;margin-bottom:12px}
+footer .brand h3{font-size:clamp(24px,2.4vw,30px)}
+footer p{color:#fff;font-size:15px;line-height:1.8}
+.lnk{display:block;background:none;border:0;padding:3px 0;color:#fff;font-size:15px;text-decoration:none;text-align:start}
+.lnk:hover{color:var(--tan)}
+footer .wrap.copy{display:block;padding-block:18px 28px}
+.ib.cart{gap:0}
+.copy{border-top:1px solid #4a5694;text-align:center;color:#c9d0f0;font-size:14px;padding-block:18px 28px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:28px}.arch{max-width:320px}.feat .wrap{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:44px}.fframe{max-width:260px;justify-self:center}footer .wrap{grid-template-columns:minmax(0,1fr);gap:22px}#q{flex:1 1 100%;order:3;margin:0}}
+@media(max-width:520px){.grid{gap:12px}.book{padding:10px 10px 14px;border-radius:16px}.foot{flex-direction:column-reverse;align-items:stretch;text-align:center}.add{width:100%}.chip{padding:0 18px}.ib{padding:0 16px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="logo" href="#"><span>مكتبة المختار الليبية</span></a>
+  <input id="q" type="search" placeholder="ابحث عن كتاب أو مؤلف…" aria-label="بحث">
+  <button class="ib cart" id="cartBtn" type="button">السلة (<span id="cnt">0</span>)</button>
+  <button class="ib" id="ordBtn" type="button">طلباتي</button>
+  <button class="ib ghost" id="adminBtn" type="button" hidden>لوحة الإدارة</button>
+ </div>
+</header>
+<div class="frieze"></div>
+
+<div id="shopView">
+<div class="hero">
+ <div class="wrap">
+  <div>
+   <h1>كتب ليبيا والعالم العربي،<br>ورقية وإلكترونية</h1>
+   <p>من صحراء الكوني إلى أزقة محفوظ: كتب ورقية تصلك إلى باب بيتك في أي مدينة ليبية، وكتب إلكترونية تحمّلها فور تأكيد الدفع.</p>
+   <div class="cta">
+    <button class="btn" type="button" data-go="ly">الأدب الليبي</button>
+    <button class="btn alt" type="button" data-go="e">الكتب الإلكترونية</button>
+   </div>
+  </div>
+  <div class="arch"><img src="arch.jpg" alt="بوابة مقوّسة على طراز غدامس تطل على رفوف الكتب"></div>
+ </div>
+</div>
+
+<main class="wrap shop" id="shop">
+ <div class="sh"><h2 id="gTitle">أحدث الإصدارات</h2><small>كتب ليبية وعربية مختارة، ورقية وإلكترونية</small></div>
+ <div class="filters">
+  <div class="chips" role="group" aria-label="تصفية" id="oChips"></div>
+  <span class="sp"></span>
+  <select class="s" id="cat" aria-label="التصنيف"></select>
+  <select class="s" id="sort" aria-label="الترتيب">
+   <option value="f">الأبرز</option><option value="new">الأحدث</option><option value="lo">السعر: الأقل أولًا</option><option value="hi">السعر: الأعلى أولًا</option><option value="az">العنوان أ-ي</option>
+  </select>
+ </div>
+ <div class="grid" id="grid"></div>
+</main>
+
+<div class="feat" id="feat" hidden></div>
+
+<section class="paysec">
+ <div class="wrap">
+  <h2>طرق الدفع الآمنة</h2>
+  <div class="paylogos" id="payLogos"></div>
+ </div>
+</section>
+</div>
+
+<div id="adminView" class="adm" hidden></div>
+
+<div class="frieze"></div>
+<footer>
+ <div class="wrap">
+  <div class="brand"><h3>مكتبة المختار الليبية</h3><p>متجر للكتاب الليبي والعربي، ورقيًا وإلكترونيًا. نوصل الكتب إلى بابك، ونتيح لك القراءة فورًا.</p></div>
+  <div><h3>روابط سريعة</h3>
+   <a class="lnk" href="#">الرئيسية</a>
+   <button class="lnk" type="button" data-go="ly">الأدب الليبي</button>
+   <button class="lnk" type="button" data-go="e">الكتب الإلكترونية</button>
+   <button class="lnk" type="button" data-orders>طلباتي</button>
+  </div>
+  <div><h3>تواصل معنا</h3><p>للاستفسار عن طلبك أو عن الكتب المتوفرة: هاتف 0910000000</p><p id="shipTxt"></p></div>
+ </div>
+ <div class="wrap copy">© 2026 مكتبة المختار الليبية. جميع الحقوق محفوظة.</div>
+</footer>
+
+<dialog id="dBook"></dialog>
+<dialog id="dCart"></dialog>
+<dialog id="dCheck"></dialog>
+<dialog id="dOrd"></dialog>
+<dialog id="dForm"></dialog>
+<dialog id="dConfirm"></dialog>
+<input type="file" id="csvIn" accept=".csv,text/csv" hidden>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>v===null||v===undefined||v===''||isNaN(Number(v))?null:Number(v);
+const blob=id=>window.MUKHTAR?.url?window.MUKHTAR.url(id):'/_blob/'+encodeURIComponent(id);
+const money=n=>Number(n||0).toLocaleString('ar-LY')+' د.ل';
+const col=k=>/^#[0-9a-f]{6}$/i.test(k||'')?k:'#2c3a8c';
+const METHODS=[
+ {id:'cod',g:'l',n:'الدفع عند الاستلام',h:'تدفع نقدًا لمندوب التوصيل عند استلام الكتب.'},
+ {id:'bank',g:'l',n:'تحويل مصرفي',h:''},
+ {id:'moamalat',g:'l',n:'بطاقة مصرفية محلية (معاملات)',h:'يصلك رابط دفع بالبطاقة المحلية على هاتفك بعد تأكيد الطلب.'},
+ {id:'sadad',g:'l',n:'سداد',h:'يصلك طلب الدفع عبر سداد على رقم هاتفك.'},
+ {id:'tadawul',g:'l',n:'تداول',h:'يصلك رابط الدفع عبر تداول على رقم هاتفك.'},
+ {id:'mobicash',g:'l',n:'موبي كاش',h:'يصلك رقم مرجعي للدفع عبر موبي كاش.'},
+ {id:'edfali',g:'l',n:'إدفع لي',h:'يصلك طلب الدفع عبر إدفع لي على رقم هاتفك.'},
+ {id:'card',g:'i',n:'Visa / Mastercard',h:'يصلك رابط دفع آمن من بوابة الدفع. لا تكتب بيانات بطاقتك في هذه الصفحة.'},
+ {id:'paypal',g:'i',n:'PayPal',h:'يصلك رابط دفع PayPal على هاتفك أو بريدك.'}];
+const MN=Object.fromEntries(METHODS.map(m=>[m.id,m.n]));
+const DEF={methods:{cod:true,bank:true,moamalat:true,sadad:true,tadawul:false,mobicash:true,edfali:false,card:true,paypal:true},bank:'',shipT:10,shipO:20,free:200};
+const ST={new:'بانتظار الدفع',paid:'مدفوع',shipped:'تم الشحن',done:'مكتمل',cancel:'ملغي'};
+const PAIDLIKE=['paid','shipped','done'];
+const CITIES=['طرابلس','بنغازي','مصراتة','الزاوية','سبها','البيضاء','طبرق','درنة','سرت','غدامس'];
+const HEAD=['العنوان','المؤلف','الأصل','التصنيف','السعر الورقي','المخزون','السعر الإلكتروني','النبذة','منشور'];
+
+let C=null,db=null,user=null,assets=null,downloads=null,uid=null,admin=false;
+let books=[],loaded=false,fail='',settings={...DEF},myOrders=[],allOrders=[];
+let S;
+
+const pubBooks=()=>books.filter(b=>b.pub!==false);
+const byId=id=>books.find(b=>b.id===id);
+function saveLocal(){try{localStorage.setItem('mukhtar2',JSON.stringify({cart:S.cart}))}catch(e){}}
+function loadLocal(){try{return JSON.parse(localStorage.getItem('mukhtar2'))||{}}catch(e){return {}}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function coverHtml(b,cls=''){
+ const img=b.cover?`<img src="${blob(b.cover)}" alt="">`:'';
+ return `<span class="tag">${b.o==='ly'?'ليبي':'عربي'}</span>${img}${img?'':`<span class="ct">${esc(b.t)}</span><span class="ca">${esc(b.a)}</span>`}`;
+}
+const coverDiv=(b,cls='')=>`<div class="cover ${b.cover?'img':''} ${cls}" style="--k:${col(b.k)}">${coverHtml(b)}</div>`;
+
+/* ---------- المتجر ---------- */
+function chip(g,v,l){return `<button type="button" class="chip" data-g="${g}" data-v="${v}" aria-pressed="${S[g]===v}">${l}</button>`}
+function renderChips(){
+ const fc=(v,l,on)=>`<button type="button" class="chip" data-f="${v}" aria-pressed="${on}">${l}</button>`;
+ $('#oChips').innerHTML=fc('all','الكل',S.o==='all'&&S.t==='all')+fc('ly','ليبي',S.o==='ly')+fc('ar','عربي',S.o==='ar')+fc('p','ورقي',S.t==='p')+fc('e','إلكتروني',S.t==='e');
+ const cats=['all',...new Set(pubBooks().map(b=>b.c).filter(Boolean))];
+ if(!cats.includes(S.cat))S.cat='all';
+ $('#cat').innerHTML=cats.map(c=>`<option value="${esc(c)}">${c==='all'?'كل التصنيفات':esc(c)}</option>`).join('');
+ $('#cat').value=S.cat;
+}
+function list(){
+ const q=S.q.trim();
+ let r=pubBooks().filter(b=>(S.o==='all'||b.o===S.o)&&(S.cat==='all'||b.c===S.cat)&&(S.t!=='e'||num(b.e)!==null)&&(S.t!=='p'||num(b.p)!==null)&&(!q||String(b.t).includes(q)||String(b.a).includes(q)));
+ const pr=b=>S.t==='e'?num(b.e):(num(b.p)??num(b.e));
+ const sorts={f:(a,b)=>(a.n??0)-(b.n??0),new:(a,b)=>(b.created??0)-(a.created??0),lo:(a,b)=>pr(a)-pr(b),hi:(a,b)=>pr(b)-pr(a),az:(a,b)=>String(a.t).localeCompare(String(b.t),'ar')};
+ return [...r].sort(sorts[S.sort]||sorts.f);
+}
+function priceLine(b){
+ const p=num(b.p),e=num(b.e),st=num(b.stock);
+ return `<div class="pr">${p!==null?`<span>ورقي <b>${money(p)}</b>${st!==null&&st<=0?' <span class="out">نفد</span>':''}</span>`:''}${e!==null?`<span>إلكتروني <b>${money(e)}</b></span>`:''}</div>`;
+}
+const PAL=['#1f2a6b','#d6452b','#d9bf8a'];
+function fmtOf(b){const p=num(b.p)!==null,e=num(b.e)!==null;return p&&e?'ورقي وإلكتروني':p?'ورقي':'إلكتروني'}
+function tagOf(b){return (b.o==='ly'?'ليبي':'عربي')+' · '+fmtOf(b)}
+function pOk(b){const st=num(b.stock);return num(b.p)!==null&&(st===null||st>0)}
+function priceTag(b){
+ if(pOk(b))return `<b class="price">${money(b.p)}</b>`;
+ if(num(b.e)!==null)return `<b class="price">${money(b.e)}${num(b.p)!==null?'<small>الورقي نفد · إلكتروني</small>':''}</b>`;
+ return `<b class="price">${num(b.p)!==null?money(b.p):''}<small>نفد</small></b>`;
+}
+function quickAdd(id){
+ const b=byId(id);if(!b)return;
+ const f=S.t==='e'&&num(b.e)!==null?'e':pOk(b)?'p':num(b.e)!==null?'e':null;
+ if(!f){toast('هذا الكتاب غير متوفر حاليًا');return}
+ addToCart(id,f);
+}
+function renderGrid(){
+ const g=$('#grid');
+ if(!loaded&&!fail){g.innerHTML='<div class="empty" style="grid-column:1/-1">جارٍ تحميل الكتب…</div>';return}
+ if(fail==='nodb'){g.innerHTML='<div class="empty" style="grid-column:1/-1"><b>المتجر غير متاح في هذا العرض</b>افتح الصفحة وأنت مسجّل الدخول لعرض الكتب.</div>';return}
+ if(fail&&!books.length){g.innerHTML='<div class="empty" style="grid-column:1/-1"><b>تعذّر الوصول إلى الكتب حاليًا</b>تحقق من الاتصال، ستظهر الكتب تلقائيًا حين يعود.</div>';return}
+ const r=list();
+ const t={all:'أحدث الإصدارات',ly:'الأدب الليبي',ar:'الأدب العربي'}[S.o];
+ $('#gTitle').textContent=S.t==='e'?(S.o==='all'?'الكتب الإلكترونية':t+' · إلكتروني'):S.t==='p'?(S.o==='all'?'الكتب الورقية':t+' · ورقي'):t;
+ if(!pubBooks().length){g.innerHTML=`<div class="empty" style="grid-column:1/-1"><b>لا توجد كتب في المتجر بعد</b>${admin?'<button class="btn sm" type="button" data-new style="margin-top:12px">أضف أول كتاب</button>':'عُد قريبًا.'}</div>`;return}
+ g.innerHTML=r.length?r.map((b,i)=>{const k=PAL[i%3];return `<article class="book">
+  <button class="cover ${b.cover?'img':''} ${k===PAL[2]&&!b.cover?'lt':''}" style="--k:${k}" data-open="${esc(b.id)}" aria-label="تفاصيل ${esc(b.t)}">${b.cover?`<img src="${blob(b.cover)}" alt="">`:''}<span class="ctag">${esc(tagOf(b))}</span></button>
+  <h3 class="bt">${esc(b.t)}</h3>
+  <div class="ba">${esc(b.a)}</div>
+  ${b.d?`<p class="bd">${esc(b.d)}</p>`:''}
+  <div class="foot"><button class="add" type="button" data-add="${esc(b.id)}">أضف للسلة</button>${priceTag(b)}</div></article>`}).join('')
+  :'<div class="empty" style="grid-column:1/-1">لا توجد كتب تطابق بحثك. جرّب كلمة أخرى أو ألغِ بعض التصفية.</div>';
+}
+function renderFeat(){
+ const f=pubBooks().find(b=>b.feat),el=$('#feat');
+ if(!f){el.hidden=true;return}
+ el.hidden=false;
+ const fp=num(f.p)??num(f.e);
+ el.innerHTML=`<div class="wrap"><div><div class="kick">كتاب مميز</div><h2>${esc(f.t)}</h2>${f.d?`<p>${esc(f.d)}</p>`:''}<div class="fmeta">${esc(fmtOf(f))} · ${esc(f.a)}</div>${fp!==null?`<div class="fprice">${money(fp)}</div>`:''}<button class="btn" type="button" data-add="${esc(f.id)}">أضف للسلة</button></div>
+ <button class="fframe" type="button" data-open="${esc(f.id)}" aria-label="تفاصيل ${esc(f.t)}">${f.cover?`<img src="${blob(f.cover)}" alt="">`:`<b>${esc(f.t)}</b><span>${esc(f.a)}</span>`}</button></div>`;
+}
+function renderSettingsBits(){
+ $('#shipTxt').textContent=`التوصيل: طرابلس ${money(settings.shipT)} · باقي المدن ${money(settings.shipO)}`+(settings.free?` · مجاني فوق ${money(settings.free)}`:'');
+ $('#payLogos').innerHTML=METHODS.filter(m=>settings.methods[m.id]).map(m=>`<span>${esc(m.n)}</span>`).join('');
+}
+function renderCount(){$('#cnt').textContent=S.cart.reduce((s,i)=>s+i.n,0)}
+function renderShop(){renderChips();renderGrid();renderFeat();renderCount()}
+
+function openBook(id){
+ const b=byId(id);if(!b)return;
+ const d=$('#dBook'),p=num(b.p),e=num(b.e),st=num(b.stock),pOk=p!==null&&(st===null||st>0);
+ const def=(S.t==='e'&&e!==null)||!pOk?'e':'p';
+ d.innerHTML=`<div class="dh"><h2>تفاصيل الكتاب</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <div class="db"><div class="det">${coverDiv(b)}<div><h3>${esc(b.t)}</h3><div class="ba">${esc(b.a)}${b.c?' · '+esc(b.c):''}</div>${b.d?`<p>${esc(b.d)}</p>`:''}</div></div>
+ <div class="fmt" role="radiogroup" aria-label="الصيغة">
+  ${p!==null?`<label class="opt"><input type="radio" name="fmt" value="p" ${def==='p'&&pOk?'checked':''} ${pOk?'':'disabled'}><span class="on">نسخة ورقية<span class="os">${pOk?(st!==null&&st<=5?'بقي '+st+' نسخ فقط':'تُشحن إلى عنوانك'):'نفدت الكمية حاليًا'}</span></span><span class="sp"></span><b>${money(p)}</b></label>`:''}
+  ${e!==null?`<label class="opt"><input type="radio" name="fmt" value="e" ${def==='e'?'checked':''}><span class="on">نسخة إلكترونية<span class="os">ملف PDF يُحمَّل بعد تأكيد الدفع</span></span><span class="sp"></span><b>${money(e)}</b></label>`:'<p class="note">هذا العنوان غير متوفر إلكترونيًا حاليًا.</p>'}
+ </div></div>
+ <div class="df"><button class="btn line" type="button" data-close>متابعة التسوق</button><button class="btn" type="button" id="addBtn">أضف إلى السلة</button></div>`;
+ const ab=d.querySelector('#addBtn');
+ if(!d.querySelector('input[name=fmt]:checked'))ab.disabled=true;
+ ab.onclick=()=>{const f=d.querySelector('input[name=fmt]:checked');if(f){addToCart(id,f.value);d.close()}};
+ d.showModal();
+}
+function addToCart(id,f){
+ const b=byId(id),it=S.cart.find(i=>i.id===id&&i.f===f),st=num(b.stock);
+ if(it){
+  if(f==='e'){toast('النسخة الإلكترونية موجودة في السلة');return}
+  if(st!==null&&it.n>=st){toast('لا تتوفر نسخ إضافية من هذا الكتاب');return}
+  it.n++;
+ }else S.cart.push({id,f,n:1});
+ saveLocal();renderCount();toast('أُضيف «'+b.t+'» إلى السلة');
+}
+function cartLines(){return S.cart.map(i=>({...i,b:byId(i.id)})).filter(i=>i.b&&i.b.pub!==false&&num(i.f==='e'?i.b.e:i.b.p)!==null)}
+function totals(city){
+ const L=cartLines();
+ const sub=L.reduce((s,i)=>s+num(i.f==='e'?i.b.e:i.b.p)*i.n,0);
+ const phys=L.some(i=>i.f==='p');
+ const ship=!phys||(settings.free&&sub>=settings.free)?0:(city==='طرابلس'?num(settings.shipT)||0:num(settings.shipO)||0);
+ return {L,sub,ship,phys,tot:sub+ship};
+}
+function sumHtml(city){const t=totals(city);return `<div class="sum"><div><span>المجموع</span><span>${money(t.sub)}</span></div>${t.phys?`<div><span>التوصيل${city?' إلى '+esc(city):''}</span><span>${t.ship?money(t.ship):'مجاني'}</span></div>`:''}<div class="tot"><span>الإجمالي</span><span>${money(t.tot)}</span></div></div>`}
+function openCart(){
+ const d=$('#dCart'),t=totals('');
+ const items=t.L.map(i=>{const pr=num(i.f==='e'?i.b.e:i.b.p),ix=S.cart.indexOf(S.cart.find(c=>c.id===i.id&&c.f===i.f));return `<div class="li">${coverDiv(i.b,'mini')}<div><b>${esc(i.b.t)}</b><div class="note">${i.f==='e'?'إلكتروني':'ورقي'} · ${money(pr)}</div><button class="rm" data-rm="${ix}">إزالة</button></div>
+  ${i.f==='p'?`<div class="qty"><button data-q="${ix}" data-d="-1" aria-label="إنقاص">−</button><span>${i.n}</span><button data-q="${ix}" data-d="1" aria-label="زيادة">+</button></div>`:'<span class="note">نسخة واحدة</span>'}</div>`}).join('');
+ d.innerHTML=`<div class="dh"><h2>سلة المشتريات</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <div class="db">${t.L.length?items+sumHtml(''):'<div class="empty">سلتك فارغة. تصفّح الكتب وأضف ما يعجبك.</div>'}
+ ${t.phys&&settings.free&&t.sub<settings.free?`<p class="note">أضف كتبًا بقيمة ${money(settings.free-t.sub)} لتحصل على توصيل مجاني.</p>`:''}</div>
+ <div class="df"><button class="btn line" type="button" data-close>متابعة التسوق</button><button class="btn" type="button" id="toCheck" ${t.L.length?'':'disabled'}>إتمام الطلب</button></div>`;
+ d.querySelector('#toCheck').onclick=()=>{d.close();openCheck()};
+ if(!d.open)d.showModal();
+}
+function payInfo(id){
+ if(id==='bank')return settings.bank?'حوّل المبلغ إلى الحساب التالي واكتب رقم الطلب في البيان:\n'+settings.bank:'يرسل لك المتجر بيانات الحساب المصرفي بعد تأكيد الطلب.';
+ return (METHODS.find(m=>m.id===id)||{}).h||'';
+}
+function openCheck(){
+ const d=$('#dCheck'),phys=totals('').phys;
+ const ms=METHODS.filter(m=>settings.methods[m.id]&&(m.id!=='cod'||phys));
+ const grp=(g,l)=>{const a=ms.filter(m=>m.g===g);return a.length?`<div class="pg">${l}</div>`+a.map(m=>`<label class="opt"><input type="radio" name="pay" value="${m.id}" ${m===ms[0]?'checked':''}><span class="on">${esc(m.n)}</span></label>`).join(''):''};
+ d.innerHTML=`<div class="dh"><h2>إتمام الطلب</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <form id="cf" class="db" novalidate>
+  <div class="f"><label for="cName">الاسم الكامل</label><input id="cName" required autocomplete="name"></div>
+  <div class="f"><label for="cPhone">رقم الهاتف</label><input id="cPhone" required type="tel" inputmode="tel" placeholder="09xxxxxxxx" dir="ltr" style="text-align:right" autocomplete="tel"></div>
+  ${phys?`<div class="row2"><div class="f"><label for="cCity">المدينة</label><select id="cCity">${CITIES.map(c=>`<option>${c}</option>`).join('')}</select></div></div>
+  <div class="f"><label for="cAddr">العنوان بالتفصيل</label><textarea id="cAddr" required placeholder="الحي، الشارع، أقرب معلم"></textarea></div>`:''}
+  <div class="f"><span class="lbl">طريقة الدفع</span><div class="pay">${grp('l','دفع محلي')}${grp('i','دفع دولي')}</div><div class="info" id="pInfo"></div></div>
+  <div id="cSum">${sumHtml(phys?CITIES[0]:'')}</div>
+  <div class="err" id="cErr"></div>
+ </form>
+ <div class="df"><button class="btn line" type="button" id="back">رجوع للسلة</button><button class="btn" type="submit" form="cf" id="cGo" ${ms.length?'':'disabled'}>تأكيد الطلب</button></div>`;
+ const city=d.querySelector('#cCity'),info=d.querySelector('#pInfo');
+ const upInfo=()=>{const m=d.querySelector('input[name=pay]:checked');info.textContent=m?payInfo(m.value):'لا توجد وسيلة دفع مفعّلة حاليًا.'};
+ upInfo();
+ d.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=upInfo);
+ if(city)city.onchange=()=>{d.querySelector('#cSum').innerHTML=sumHtml(city.value)};
+ d.querySelector('#back').onclick=()=>{d.close();openCart()};
+ d.querySelector('#cf').onsubmit=e=>{e.preventDefault();placeOrder(d,city?city.value:'')};
+ d.showModal();
+}
+async function placeOrder(d,city){
+ const er=d.querySelector('#cErr'),go=d.querySelector('#cGo');
+ const name=d.querySelector('#cName').value.trim(),phone=d.querySelector('#cPhone').value.replace(/\s/g,''),addr=d.querySelector('#cAddr')?.value.trim()||'';
+ const pay=d.querySelector('input[name=pay]:checked')?.value;
+ if(!name||!/^0?9[1-6]\d{7}$/.test(phone)||(d.querySelector('#cAddr')&&!addr)||!pay){er.textContent='أكمل الاسم ورقم هاتف ليبي صحيح (مثل 0912345678)'+(d.querySelector('#cAddr')?' والعنوان':'')+' واختر طريقة الدفع.';return}
+ if(!db||!uid){er.textContent='يجب أن تكون مسجّل الدخول لإرسال الطلب.';return}
+ const t=totals(city);
+ const order={no:'MK-'+Date.now().toString(36).toUpperCase().slice(-6),at:Date.now(),items:t.L.map(i=>({id:i.id,t:i.b.t,f:i.f,n:i.n,pr:num(i.f==='e'?i.b.e:i.b.p)})),name,phone,city:t.phys?city:'',addr,pay,sub:t.sub,ship:t.ship,tot:t.tot,status:'new'};
+ go.disabled=true;er.textContent='';go.textContent='جارٍ الإرسال…';
+ try{
+  const ref=db.doc('orders/'+uid),snap=await ref.get();
+  const list=snap.exists?[...(snap.data().list||[])]:[];
+  list.push(order);await ref.set({list});
+ }catch(e){
+  go.disabled=false;go.textContent='تأكيد الطلب';
+  er.textContent=e&&e.code==='invalid_argument'?'حسابك لا يملك صلاحية إرسال الطلبات. اطلب من صاحب المتجر منحك صلاحية «مساهم».':e&&e.code==='quota_exceeded'?'امتلأت مساحة الطلبات في المتجر. أبلغ إدارة المتجر.':'تعذّر إرسال الطلب، حاول مرة أخرى.';
+  return;
+ }
+ S.cart=[];saveLocal();renderCount();
+ d.innerHTML=`<div class="dh"><h2>تم استلام طلبك</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <div class="db ok"><svg width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#d6452b"/><path d="M22 37l10 10 18-20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <p style="font-size:18px;margin:0 0 4px">رقم الطلب <b dir="ltr">${esc(order.no)}</b></p>
+ <p style="margin:0">الإجمالي ${money(order.tot)} · ${esc(MN[pay])}</p>
+ <div class="info" style="text-align:start"></div>
+ <p class="note">تتابع حالة طلبك من «طلباتي وكتبي».</p></div>
+ <div class="df"><button class="btn line" type="button" data-close>إغلاق</button><button class="btn" type="button" id="goOrd">طلباتي وكتبي</button></div>`;
+ d.querySelector('.info').textContent=payInfo(pay);
+ d.querySelector('#goOrd').onclick=()=>{d.close();openOrders()};
+}
+function orderHtml(o,adm,ouid){
+ const ok=PAIDLIKE.includes(o.status);
+ const items=(o.items||[]).map(i=>{const b=byId(i.id),dl=i.f==='e'&&ok&&b&&b.file;return `<li>${esc(i.t)} · ${i.f==='e'?'إلكتروني':'ورقي ×'+esc(i.n)} · ${money(i.pr*(i.n||1))}${dl&&!adm?` · <a class="dl" data-dl="${esc(b.file)}" href="${blob(b.file)}" target="_blank" rel="noopener">تحميل PDF</a>`:''}${i.f==='e'&&!ok&&!adm?' · <span class="note">يتاح التحميل بعد تأكيد الدفع</span>':''}</li>`}).join('');
+ return `<div class="ord"><div class="oh"><b dir="ltr">${esc(o.no)}</b><span class="pill ${esc(o.status)}">${esc(ST[o.status]||o.status)}</span></div>
+ <div class="om">${new Date(o.at).toLocaleString('ar-LY',{dateStyle:'medium',timeStyle:'short'})} · ${esc(MN[o.pay]||o.pay)}</div>
+ ${adm?`<div class="om">${esc(o.name)} · <span dir="ltr">${esc(o.phone)}</span>${o.city?' · '+esc(o.city)+' – '+esc(o.addr):''}</div>`:''}
+ <ul>${items}</ul>
+ <div class="oh"><span>الإجمالي <b>${money(o.tot)}</b>${o.ship?` <span class="note">(شامل التوصيل ${money(o.ship)})</span>`:''}</span>
+ ${adm?`<select aria-label="حالة الطلب" data-st="${esc(ouid)}|${esc(o.no)}">${Object.entries(ST).map(([k,v])=>`<option value="${k}" ${o.status===k?'selected':''}>${v}</option>`).join('')}</select>`:''}</div></div>`;
+}
+function openOrders(){
+ const d=$('#dOrd');
+ const L=[...myOrders].sort((a,b)=>b.at-a.at);
+ const ebooks=[];myOrders.filter(o=>PAIDLIKE.includes(o.status)).forEach(o=>(o.items||[]).forEach(i=>{if(i.f==='e'&&!ebooks.includes(i.id))ebooks.push(i.id)}));
+ d.innerHTML=`<div class="dh"><h2>طلباتي وكتبي</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <div class="db">
+  <h3 style="font-size:18px;margin-bottom:8px">مكتبتي الإلكترونية</h3>
+  ${ebooks.length?ebooks.map(id=>{const b=byId(id);if(!b)return '';return `<div class="li">${coverDiv(b,'mini')}<div><b>${esc(b.t)}</b><div class="note">${esc(b.a)}</div></div>${b.file?`<a class="btn sm" data-dl="${esc(b.file)}" href="${blob(b.file)}" target="_blank" rel="noopener">تحميل</a>`:'<span class="note">الملف قيد التجهيز</span>'}</div>`}).join(''):'<p class="note">تظهر هنا الكتب الإلكترونية بعد تأكيد دفعها.</p>'}
+  <h3 style="font-size:18px;margin:22px 0 8px">طلباتي</h3>
+  ${!uid?'<p class="note">سجّل الدخول لعرض طلباتك.</p>':L.length?L.map(o=>orderHtml(o,false)).join(''):'<p class="note">لم ترسل أي طلب بعد.</p>'}
+ </div>`;
+ if(!d.open)d.showModal();
+}
+
+/* ---------- لوحة الإدارة ---------- */
+function flatOrders(){const r=[];allOrders.forEach(u=>(u.list||[]).forEach(o=>r.push({...o,uid:u.uid})));return r.sort((a,b)=>b.at-a.at)}
+function renderAdmin(){
+ const v=$('#adminView');if(v.hidden)return;
+ const O=flatOrders();
+ const sales=O.filter(o=>PAIDLIKE.includes(o.status)).reduce((s,o)=>s+(o.tot||0),0);
+ const tabs=[['books','الكتب'],['orders','الطلبات'],['settings','الدفع والتوصيل']];
+ v.innerHTML=`<div class="wrap">
+ <div class="ahd"><h1>لوحة إدارة المتجر</h1><a class="btn line sm" href="#">عرض المتجر</a></div>
+ <div class="stats">
+  <div><b>${books.length}</b><span>كتابًا (${pubBooks().length} منشور)</span></div>
+  <div><b>${books.filter(b=>num(b.p)!==null&&num(b.stock)!==null&&num(b.stock)<=3).length}</b><span>مخزون منخفض (3 أو أقل)</span></div>
+  <div><b>${O.filter(o=>o.status==='new').length}</b><span>طلبات بانتظار الدفع</span></div>
+  <div><b>${money(sales)}</b><span>مبيعات مؤكدة</span></div>
+ </div>
+ <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" type="button" data-tab="${k}" aria-selected="${S.tab===k}">${l}</button>`).join('')}</div>
+ <div class="panel" id="panel"></div></div>`;
+ renderPanel();
+}
+function renderPanel(){
+ const p=$('#panel');if(!p)return;
+ if(S.tab==='books'){
+  const q=S.aq.trim();
+  const L=[...books].sort((a,b)=>(a.n??0)-(b.n??0)).filter(b=>!q||String(b.t).includes(q)||String(b.a).includes(q));
+  p.innerHTML=`<div class="tool"><input type="search" id="aq" placeholder="ابحث في الكتب…" aria-label="بحث في الكتب" value="${esc(S.aq)}">
+   <button class="btn sm" type="button" data-new>إضافة كتاب</button>
+   <button class="btn line sm" type="button" id="impBtn">استيراد CSV</button>
+   <button class="btn line sm" type="button" id="expBtn">تصدير CSV</button></div>
+   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الكتاب</th><th>ورقي</th><th>إلكتروني</th><th>المخزون</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>
+   ${L.map(b=>`<tr><td><div class="tb">${coverDiv(b,'mini')}<div><b>${esc(b.t)}</b><small>${esc(b.a)} · ${b.o==='ly'?'ليبي':'عربي'}${b.c?' · '+esc(b.c):''}</small></div></div></td>
+   <td>${num(b.p)!==null?money(b.p):'—'}</td><td>${num(b.e)!==null?money(b.e)+(b.file?'':' <span class="note out">بلا ملف</span>'):'—'}</td>
+   <td>${num(b.p)===null?'—':num(b.stock)===null?'غير محدد':esc(b.stock)}</td>
+   <td><span class="pill ${b.pub===false?'hid':'done'}">${b.pub===false?'مخفي':'منشور'}</span>${b.feat?' <span class="pill new">مميز</span>':''}</td>
+   <td><div class="acts"><button type="button" data-edit="${esc(b.id)}">تعديل</button><button type="button" data-tog="${esc(b.id)}">${b.pub===false?'نشر':'إخفاء'}</button><button type="button" class="del" data-del="${esc(b.id)}">حذف</button></div></td></tr>`).join('')}
+   </tbody></table></div>`:`<div class="empty"><b>${books.length?'لا نتائج':'لا توجد كتب بعد'}</b>${books.length?'جرّب كلمة أخرى.':'أضف كتابك الأول أو استورد ملف CSV.'}</div>`}
+   <p class="note" style="margin-top:12px">أعمدة ملف CSV: ${HEAD.join('، ')}. الأصل: ليبي أو عربي. منشور: نعم أو لا. استيراد كتاب له العنوان والمؤلف نفسهما يحدّث بياناته بدل تكراره.</p>`;
+  const aq=p.querySelector('#aq');aq.oninput=()=>{S.aq=aq.value;const pos=aq.selectionStart;renderPanel();const n=$('#aq');n.focus();n.setSelectionRange(pos,pos)};
+  p.querySelector('#impBtn').onclick=()=>$('#csvIn').click();
+  p.querySelector('#expBtn').onclick=exportCSV;
+ }else if(S.tab==='orders'){
+  const O=flatOrders().filter(o=>S.os==='all'||o.status===S.os);
+  p.innerHTML=`<div class="tool chips">${[['all','الكل'],...Object.entries(ST)].map(([k,l])=>`<button type="button" class="chip" data-os="${k}" aria-pressed="${S.os===k}">${l}</button>`).join('')}</div>
+  ${O.length?O.map(o=>orderHtml(o,true,o.uid)).join(''):'<div class="empty"><b>لا توجد طلبات</b>تظهر هنا طلبات العملاء فور إرسالها.</div>'}
+  <p class="note">تأكيد الدفع («مدفوع») يخصم النسخ الورقية من المخزون ويتيح للعميل تحميل الكتب الإلكترونية. الإلغاء بعد ذلك يعيد النسخ إلى المخزون.</p>`;
+ }else{
+  const m=settings.methods;
+  const box=g=>METHODS.filter(x=>x.g===g).map(x=>`<label class="ck"><input type="checkbox" id="m_${x.id}" ${m[x.id]?'checked':''}> ${esc(x.n)}</label>`).join('');
+  p.innerHTML=`<form id="sf"><div class="setg">
+   <div><h3>الدفع المحلي</h3>${box('l')}</div>
+   <div><h3>الدفع الدولي</h3>${box('i')}</div>
+   <div><h3>التوصيل</h3>
+    <div class="f"><label for="sT">رسوم التوصيل داخل طرابلس (د.ل)</label><input id="sT" type="number" min="0" inputmode="decimal" value="${esc(settings.shipT)}"></div>
+    <div class="f"><label for="sO">رسوم التوصيل لباقي المدن (د.ل)</label><input id="sO" type="number" min="0" inputmode="decimal" value="${esc(settings.shipO)}"></div>
+    <div class="f"><label for="sF">توصيل مجاني للطلبات فوق (د.ل، 0 للإلغاء)</label><input id="sF" type="number" min="0" inputmode="decimal" value="${esc(settings.free)}"></div>
+   </div></div>
+   <div class="f"><label for="sB">بيانات الحساب المصرفي التي تظهر للعميل عند اختيار التحويل</label><textarea id="sB" placeholder="اسم المصرف، اسم الحساب، رقم الحساب">${esc(settings.bank)}</textarea></div>
+   <p class="note">لا تضع هنا كلمات مرور أو مفاتيح بوابات الدفع؛ هذا النص يراه العملاء.</p>
+   <div class="info">تفعيل الوسيلة هنا يعرضها للعميل عند الطلب. التحصيل الإلكتروني الآلي يحتاج عقد تاجر مع كل مزوّد (معاملات، سداد، تداول، موبي كاش، إدفع لي، بوابة بطاقات دولية، PayPal) وربطه بخادم خلفي. في هذه النسخة يرسل المتجر رابط الدفع للعميل، ثم يؤكد المسؤول الدفع يدويًا من تبويب «الطلبات».</div>
+   <div class="err" id="sErr"></div>
+   <button class="btn" type="submit" style="margin-top:14px">حفظ الإعدادات</button></form>`;
+  p.querySelector('#sf').onsubmit=async e=>{e.preventDefault();
+   const methods={};METHODS.forEach(x=>methods[x.id]=$('#m_'+x.id).checked);
+   const data={methods,bank:$('#sB').value.trim(),shipT:num($('#sT').value)??0,shipO:num($('#sO').value)??0,free:num($('#sF').value)??0};
+   try{await db.doc('settings/store').set(data);toast('حُفظت الإعدادات')}catch(err){$('#sErr').textContent='تعذّر الحفظ. تأكد من أن لديك صلاحية التحرير.'}
+  };
+ }
+}
+function openForm(id){
+ const b=id?byId(id):null,d=$('#dForm');
+ const cats=[...new Set(books.map(x=>x.c).filter(Boolean))];
+ const v=k=>esc(b?b[k]??'':'');
+ d.innerHTML=`<div class="dh"><h2>${b?'تعديل كتاب':'إضافة كتاب'}</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+ <form id="bf" class="db" novalidate>
+  <div class="f"><label for="fT">عنوان الكتاب *</label><input id="fT" required value="${v('t')}"></div>
+  <div class="f"><label for="fA">المؤلف *</label><input id="fA" required value="${v('a')}"></div>
+  <div class="row2">
+   <div class="f"><label for="fO">الأصل</label><select id="fO"><option value="ly">ليبي</option><option value="ar">عربي</option></select></div>
+   <div class="f"><label for="fC">التصنيف</label><input id="fC" list="catList" value="${v('c')}" placeholder="رواية، شعر، فكر…"><datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="fP">سعر النسخة الورقية (د.ل)</label><input id="fP" type="number" min="0" step="0.5" inputmode="decimal" value="${v('p')}" placeholder="فارغ = غير متوفر"></div>
+   <div class="f"><label for="fS">المخزون الورقي (نسخ)</label><input id="fS" type="number" min="0" step="1" inputmode="numeric" value="${v('stock')}" placeholder="فارغ = غير محدد"></div>
+   <div class="f"><label for="fE">سعر النسخة الإلكترونية (د.ل)</label><input id="fE" type="number" min="0" step="0.5" inputmode="decimal" value="${v('e')}" placeholder="فارغ = غير متوفر"></div>
+  </div>
+  <div class="f"><label for="fD">نبذة عن الكتاب</label><textarea id="fD">${v('d')}</textarea></div>
+  <div class="row2">
+   <div class="f"><label for="fCover">صورة الغلاف${b&&b.cover?' (مرفوعة، اختر صورة لاستبدالها)':''}</label><input id="fCover" type="file" accept="image/png,image/jpeg,image/webp"></div>
+   <div class="f"><label for="fFile">ملف الكتاب الإلكتروني PDF${b&&b.file?' (مرفوع، اختر ملفًا لاستبداله)':''}</label><input id="fFile" type="file" accept="application/pdf"></div>
+  </div>
+  <div class="row2">
+   <div class="f"><label for="fK">لون الغلاف حين لا توجد صورة</label><input id="fK" type="color" value="${col(b&&b.k)}"></div>
+   <div><label class="ck"><input type="checkbox" id="fPub" ${!b||b.pub!==false?'checked':''}> منشور في المتجر</label>
+   <label class="ck"><input type="checkbox" id="fFeat" ${b&&b.feat?'checked':''}> كتاب مميز في الصفحة الرئيسية</label></div>
+  </div>
+  <div class="err" id="fErr"></div>
+ </form>
+ <div class="df"><button class="btn line" type="button" data-close>إلغاء</button><button class="btn" type="submit" form="bf" id="fGo">${b?'حفظ التعديلات':'إضافة الكتاب'}</button></div>`;
+ d.querySelector('#fO').value=b&&b.o==='ar'?'ar':'ly';
+ d.querySelector('#bf').onsubmit=e=>{e.preventDefault();saveBook(d,b)};
+ d.showModal();
+}
+async function saveBook(d,b){
+ const er=d.querySelector('#fErr'),go=d.querySelector('#fGo'),g=k=>d.querySelector(k);
+ const t=g('#fT').value.trim(),a=g('#fA').value.trim(),p=num(g('#fP').value),e=num(g('#fE').value);
+ if(!t||!a){er.textContent='العنوان والمؤلف مطلوبان.';return}
+ if(p===null&&e===null){er.textContent='ضع سعرًا للنسخة الورقية أو الإلكترونية على الأقل.';return}
+ const cf=g('#fCover').files[0],pf=g('#fFile').files[0];
+ if(pf&&pf.type!=='application/pdf'){er.textContent='ملف الكتاب يجب أن يكون PDF.';return}
+ if((cf||pf)&&!assets){er.textContent='رفع الملفات غير متاح في هذا العرض.';return}
+ go.disabled=true;er.textContent='';
+ const old={cover:b?.cover||'',file:b?.file||''};
+ let cover=old.cover,file=old.file;
+ try{
+  if(cf){go.textContent='جارٍ رفع الغلاف…';cover=(await assets.upload(cf)).id}
+  if(pf){go.textContent='جارٍ رفع ملف الكتاب…';file=(await assets.upload(pf)).id}
+ }catch(err){go.disabled=false;go.textContent='حفظ';er.textContent='تعذّر رفع الملف: '+(err&&err.message||'');return}
+ go.textContent='جارٍ الحفظ…';
+ const data={t,a,o:g('#fO').value,c:g('#fC').value.trim(),p,e,stock:num(g('#fS').value),d:g('#fD').value.trim(),k:g('#fK').value,cover,file,pub:g('#fPub').checked,feat:g('#fFeat').checked,n:b?.n??(Math.max(0,...books.map(x=>x.n||0))+1),created:b?.created??Date.now()};
+ try{
+  const ref=b?db.doc('books/'+b.id):db.collection('books').doc();
+  await ref.set(data);
+  if(data.feat)for(const x of books.filter(x=>x.feat&&x.id!==ref.id))await db.doc('books/'+x.id).update({feat:false});
+ }catch(err){go.disabled=false;go.textContent='حفظ';er.textContent=err&&err.code==='quota_exceeded'?'امتلأت مساحة قاعدة البيانات.':'تعذّر الحفظ، حاول مرة أخرى.';return}
+ for(const k of ['cover','file'])if(old[k]&&old[k]!==data[k])try{await assets.delete(old[k])}catch(x){}
+ d.close();toast(b?'حُفظت التعديلات':'أُضيف «'+t+'»');
+}
+function confirmDo(title,text,label,fn){
+ const d=$('#dConfirm');
+ d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="x" data-close aria-label="إغلاق">×</button></div><div class="db"><p style="margin:0"></p></div><div class="df"><button class="btn line" type="button" data-close>تراجع</button><button class="btn" type="button" id="cfm">${esc(label)}</button></div>`;
+ d.querySelector('p').textContent=text;
+ d.querySelector('#cfm').onclick=async()=>{d.querySelector('#cfm').disabled=true;await fn();d.close()};
+ d.showModal();
+}
+function delBook(id){
+ const b=byId(id);if(!b)return;
+ confirmDo('حذف كتاب',`سيُحذف «${b.t}» من المتجر نهائيًا مع صورة غلافه وملفه الإلكتروني. الطلبات السابقة تبقى كما هي.`,'حذف نهائيًا',async()=>{
+  try{await db.doc('books/'+id).delete();for(const k of ['cover','file'])if(b[k])try{await assets?.delete(b[k])}catch(x){}toast('حُذف الكتاب')}catch(e){toast('تعذّر الحذف')}
+ });
+}
+async function setStatus(key,st){
+ const [ou,no]=key.split('|');
+ try{
+  const ref=db.doc('orders/'+ou),snap=await ref.get();if(!snap.exists)return;
+  const list=(snap.data().list||[]).map(o=>({...o}));
+  const o=list.find(x=>x.no===no);if(!o)return;
+  const want=PAIDLIKE.includes(st);
+  if(want!==!!o.stockDone){
+   for(const i of (o.items||[]).filter(i=>i.f==='p')){const b=byId(i.id);if(b&&num(b.stock)!==null)await db.doc('books/'+b.id).update({stock:Math.max(0,num(b.stock)+(want?-i.n:i.n))})}
+   o.stockDone=want;
+  }
+  o.status=st;await ref.set({list});toast('تحدّثت حالة الطلب إلى «'+ST[st]+'»');
+ }catch(e){toast('تعذّر تحديث الطلب');renderPanel()}
+}
+const csvCell=v=>{const s=String(v??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+async function exportCSV(){
+ const rows=[HEAD,...[...books].sort((a,b)=>(a.n??0)-(b.n??0)).map(b=>[b.t,b.a,b.o==='ar'?'عربي':'ليبي',b.c,b.p??'',b.stock??'',b.e??'',b.d,b.pub===false?'لا':'نعم'])];
+ const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ if(downloads){try{await downloads.save({filename:'كتب-مكتبة-المختار.csv',data:csv});return}catch(e){}}
+ try{await navigator.clipboard.writeText(csv);toast('نُسخ ملف CSV إلى الحافظة')}catch(e){toast('تعذّر التنزيل')}
+}
+function parseCSV(t){const R=[];let r=[],f='',q=false;t=t.replace(/^\ufeff/,'');for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);R.push(r);r=[];f=''}else if(c!=='\r')f+=c}if(f||r.length){r.push(f);R.push(r)}return R.filter(x=>x.some(v=>v.trim()))}
+async function importCSV(file){
+ const rows=parseCSV(await file.text());if(rows.length<2){toast('الملف فارغ أو بلا عناوين أعمدة');return}
+ const h=rows[0].map(x=>x.trim()),ix=k=>h.indexOf(k);
+ if(ix('العنوان')<0||ix('المؤلف')<0){toast('يجب أن يحتوي الملف على عمودي «العنوان» و«المؤلف»');return}
+ let add=0,upd=0,skip=0,n=Math.max(0,...books.map(x=>x.n||0));
+ toast('جارٍ الاستيراد…');
+ for(const r of rows.slice(1)){
+  const g=k=>ix(k)<0?'':(r[ix(k)]||'').trim();
+  const t=g('العنوان'),a=g('المؤلف'),p=num(g('السعر الورقي')),e=num(g('السعر الإلكتروني'));
+  if(!t||!a||(p===null&&e===null)){skip++;continue}
+  const ex=books.find(b=>b.t===t&&b.a===a);
+  const data={t,a,o:g('الأصل')==='عربي'?'ar':'ly',c:g('التصنيف'),p,e,stock:num(g('المخزون')),d:g('النبذة'),pub:g('منشور')!=='لا'};
+  try{
+   if(ex){await db.doc('books/'+ex.id).update(data);upd++}
+   else{await db.collection('books').doc().set({...data,k:col(),cover:'',file:'',feat:false,n:++n,created:Date.now()});add++}
+  }catch(err){skip++;if(err&&err.code==='quota_exceeded')break}
+ }
+ toast(`أُضيف ${add} وحُدّث ${upd}`+(skip?` وتُخطّي ${skip} صف`:''));
+}
+
+/* ---------- التنقل والأحداث ---------- */
+function route(){
+ const a=location.hash==='#admin'&&admin;
+ $('#shopView').hidden=a;$('#adminView').hidden=!a;
+ if(a)renderAdmin();
+}
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el)return;
+ const ds=el.dataset;
+ if(ds.f){const v=ds.f;if(v==='all'){S.o='all';S.t='all'}else if(v==='ly'||v==='ar')S.o=S.o===v?'all':v;else S.t=S.t===v?'all':v;renderChips();renderGrid();return}
+ if(ds.add){quickAdd(ds.add);return}
+ if(el.hasAttribute('data-orders')){openOrders();return}
+ if(ds.open){openBook(ds.open);return}
+ if(el.hasAttribute('data-close')){el.closest('dialog').close();return}
+ if(ds.rm!==undefined){S.cart.splice(+ds.rm,1);saveLocal();renderCount();openCart();return}
+ if(ds.q!==undefined){const it=S.cart[+ds.q],b=byId(it.id),st=num(b?.stock);if(+ds.d>0&&st!==null&&it.n>=st){toast('لا تتوفر نسخ إضافية');return}it.n+=+ds.d;if(it.n<1)S.cart.splice(+ds.q,1);saveLocal();renderCount();openCart();return}
+ if(ds.go){if(ds.go==='ly'){S.o='ly';S.t='all'}else S.t='e';renderChips();renderGrid();$('#shop').scrollIntoView({behavior:'smooth'});return}
+ if(ds.tab){S.tab=ds.tab;renderAdmin();return}
+ if(ds.os){S.os=ds.os;renderPanel();return}
+ if(el.hasAttribute('data-new')){if(!admin)return;openForm(null);return}
+ if(ds.edit){openForm(ds.edit);return}
+ if(ds.del){delBook(ds.del);return}
+ if(ds.tog){const b=byId(ds.tog);if(b)db.doc('books/'+b.id).update({pub:b.pub===false}).then(()=>toast(b.pub===false?'نُشر الكتاب':'أُخفي الكتاب'),()=>toast('تعذّر التحديث'));return}
+});
+document.addEventListener('change',e=>{const s=e.target.closest('select[data-st]');if(s)setStatus(s.dataset.st,s.value)});
+$('#cartBtn').onclick=openCart;
+$('#ordBtn').onclick=openOrders;
+$('#adminBtn').onclick=()=>{location.hash='admin'};
+$('#q').addEventListener('input',e=>{S.q=e.target.value;if(location.hash==='#admin')location.hash='';renderGrid()});
+$('#cat').onchange=e=>{S.cat=e.target.value;renderGrid()};
+$('#sort').onchange=e=>{S.sort=e.target.value;renderGrid()};
+$('#csvIn').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&admin&&db)importCSV(f)};
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+addEventListener('hashchange',route);
+
+async function init(){
+ C=window.claude?.use?window.claude:window.MUKHTAR_BACKEND;
+ const tm=setTimeout(()=>{if(!loaded){fail='timeout';renderGrid()}},10000);
+ db=C&&C.use?await C.use('db'):null;
+ if(!db){clearTimeout(tm);fail='nodb';renderGrid();return}
+ db.collection('books').onSnapshot(s=>{
+  books=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(!s.metadata.fromCache||s.size){loaded=true;fail='';clearTimeout(tm)}
+  renderShop();if(S.tab!=='settings')renderAdmin();
+ },()=>{fail='error';clearTimeout(tm);renderGrid()});
+ db.doc('settings/store').onSnapshot(s=>{const v=s.exists?s.data():{};settings={...DEF,...v,methods:{...DEF.methods,...(v.methods||{})}};renderSettingsBits();if(S.tab!=='settings')renderAdmin()},()=>{});
+ user=await C.use('user');
+ if(user){try{uid=await user.id()}catch(e){}try{admin=!!(await user.canEdit())}catch(e){}}
+ if(uid)db.doc('orders/'+uid).onSnapshot(s=>{myOrders=s.exists?(s.data().list||[]):[];if($('#dOrd').open)openOrders()},()=>{});
+ if(admin){
+  $('#adminBtn').hidden=false;
+  assets=await C.use('assets');downloads=await C.use('downloads');
+  db.collection('orders').onSnapshot(s=>{allOrders=s.docs.map(d=>({uid:d.id,list:d.data().list||[]}));if(S.tab!=='settings')renderAdmin()},()=>{});
+  renderGrid();route();
+ }
+}
+function boot(d){
+ const st=loadLocal();
+ S={o:'all',t:'all',cat:'all',sort:'f',q:'',cart:st.cart||[],tab:'books',os:'all',aq:'',...(d&&d.S?d.S:{})};
+ window.claude?.hot?.snapshot?.(()=>({S}));
+ $('#q').value=S.q;$('#sort').value=S.sort;
+ renderSettingsBits();renderShop();route();init();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(boot):boot(h?.data??{});
+}
+</script>
+</body>
+</html>

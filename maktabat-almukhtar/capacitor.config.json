@@ -1,0 +1,6 @@
+{
+  "appId": "ly.almukhtar.books",
+  "appName": "مكتبة المختار",
+  "webDir": "web",
+  "android": { "backgroundColor": "#1f2a6b" }
+}
