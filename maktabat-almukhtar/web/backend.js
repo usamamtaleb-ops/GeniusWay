@@ -42,7 +42,7 @@
       onChange(f) { subs.add(f); return () => subs.delete(f); }
     };
   } else {
-    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     window.MUKHTAR_SB = sb;
     const subs = new Set();
     let t;
@@ -102,6 +102,7 @@
       }
       return (uidP = (async () => {
         const sb = store.sb;
+        await authReady;
         let { data } = await sb.auth.getSession();
         if (!data.session) {
           const r = await sb.auth.signInAnonymously();
@@ -175,10 +176,92 @@
     openFile(a.dataset.dl);
   });
 
+  /* ---------- روابط الدعوة واستعادة كلمة المرور من Supabase ----------
+   * الرابط يصل إلى الموقع (أو إلى التطبيق عبر ly.almukhtar.books://auth)
+   * ومعه إما access_token في الـ hash، أو code (PKCE)، أو token_hash.
+   * نفتح به الجلسة ثم نطلب كلمة مرور جديدة. */
+  const AUTH_TYPES = ['invite', 'recovery', 'signup', 'magiclink', 'email'];
+  async function handleAuthUrl(url) {
+    if (MODE !== 'live') return false;
+    let u; try { u = new URL(url); } catch (e) { return false; }
+    const h = new URLSearchParams(u.hash.replace(/^#/, '')), q = u.searchParams;
+    const g = k => h.get(k) || q.get(k);
+    const type = g('type');
+    const errDesc = g('error_description');
+    const hasToken = g('access_token') || q.get('code') || g('token_hash');
+    if (!hasToken && !errDesc) return false;
+    if (url === location.href) history.replaceState(null, '', location.pathname);
+    if (errDesc) { whenUi(() => setPassword(null, 'الرابط غير صالح أو منتهي الصلاحية. اطلب دعوة جديدة.')); return true; }
+    const sb = store.sb;
+    let r;
+    if (g('access_token') && g('refresh_token')) r = await sb.auth.setSession({ access_token: g('access_token'), refresh_token: g('refresh_token') });
+    else if (q.get('code')) r = await sb.auth.exchangeCodeForSession(q.get('code'));
+    else r = await sb.auth.verifyOtp({ token_hash: g('token_hash'), type: AUTH_TYPES.includes(type) ? type : 'invite' });
+    if (r.error) { console.warn(r.error); whenUi(() => setPassword(null, 'الرابط غير صالح أو منتهي الصلاحية. اطلب دعوة جديدة.')); return true; }
+    const email = r.data?.session?.user?.email || r.data?.user?.email || '';
+    whenUi(() => setPassword(email));
+    return true;
+  }
+  const authReady = MODE === 'live' ? handleAuthUrl(location.href).catch(e => console.warn(e)) : Promise.resolve();
+  // داخل تطبيق أندرويد: الرابط يفتح التطبيق نفسه
+  const CapApp = window.Capacitor && (window.Capacitor.Plugins?.App || window.Capacitor.registerPlugin?.('App'));
+  if (CapApp && MODE === 'live') {
+    let last = '';
+    const open = url => { if (url && url !== last) { last = url; handleAuthUrl(url); } };
+    CapApp.addListener('appUrlOpen', e => open(e.url));
+    CapApp.getLaunchUrl?.().then(r => open(r?.url)).catch(() => {});
+  }
+  function whenUi(f) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', f); else f(); }
+
+  function setPassword(email, err) {
+    let d = document.getElementById('mkPass');
+    if (!d) { d = document.createElement('dialog'); d.id = 'mkPass'; document.body.appendChild(d); }
+    if (err) {
+      d.innerHTML = '<div class="dh"><h2>تعيين كلمة المرور</h2><button class="x" type="button" aria-label="إغلاق">×</button></div><div class="db"><p class="note" style="color:var(--red)">' + err + '</p></div>';
+      d.querySelector('.x').onclick = () => d.close();
+      d.open || d.showModal(); return;
+    }
+    d.innerHTML = '<form id="mkPF"><div class="dh"><h2>تعيين كلمة المرور</h2></div><div class="db"><p class="note">اختر كلمة مرور لحساب الإدارة' + (email ? ' <b dir="ltr"></b>' : '') + '.</p><label>كلمة المرور الجديدة<input id="mkP1" type="password" required minlength="8" autocomplete="new-password"></label><label>أعد كتابتها<input id="mkP2" type="password" required minlength="8" autocomplete="new-password"></label><p class="note">8 أحرف على الأقل.</p><p class="note" id="mkPErr" style="color:var(--red)"></p></div><div class="df"><span></span><button class="btn" type="submit" id="mkPGo">حفظ كلمة المرور</button></div></form>';
+    if (email) d.querySelector('b').textContent = email;
+    d.addEventListener('cancel', e => e.preventDefault());
+    d.querySelector('#mkPF').onsubmit = async ev => {
+      ev.preventDefault();
+      const p1 = d.querySelector('#mkP1').value, p2 = d.querySelector('#mkP2').value, errEl = d.querySelector('#mkPErr'), go = d.querySelector('#mkPGo');
+      if (p1 !== p2) { errEl.textContent = 'كلمتا المرور غير متطابقتين.'; return; }
+      go.disabled = true; go.textContent = 'جارٍ الحفظ…';
+      const { error } = await store.sb.auth.updateUser({ password: p1 });
+      if (error) { errEl.textContent = 'تعذّر الحفظ: ' + (error.message || '') ; go.disabled = false; go.textContent = 'حفظ كلمة المرور'; return; }
+      await store.sb.auth.signOut();
+      uidP = null;
+      d.close();
+      openLogin(email, 'تم حفظ كلمة المرور. ادخل الآن بها.');
+    };
+    d.open || d.showModal();
+  }
+
+  function openLogin(email, msg) {
+    const sb = store.sb;
+    let d = document.getElementById('mkLogin');
+    if (!d) { d = document.createElement('dialog'); d.id = 'mkLogin'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
+    d.innerHTML = '<form method="dialog" id="mkF"><div class="dh"><h2>دخول الإدارة</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div><div class="db"><p class="note" id="mkMsg" style="color:var(--green,#2e7d32)"></p><label>البريد الإلكتروني<input id="mkE" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="mkP" type="password" required autocomplete="current-password"></label><p class="note" id="mkErr" style="color:var(--red)"></p></div><div class="df"><span></span><button class="btn" type="submit" id="mkGo">دخول</button></div></form>';
+    d.querySelector('[data-close]').onclick = () => d.close();
+    if (email) d.querySelector('#mkE').value = email;
+    d.querySelector('#mkMsg').textContent = msg || '';
+    d.querySelector('#mkF').onsubmit = async ev => {
+      ev.preventDefault();
+      const go = d.querySelector('#mkGo'); go.disabled = true; go.textContent = 'جارٍ الدخول…';
+      const { error } = await sb.auth.signInWithPassword({ email: d.querySelector('#mkE').value.trim(), password: d.querySelector('#mkP').value });
+      if (error) { d.querySelector('#mkErr').textContent = 'البريد أو كلمة المرور غير صحيحة.'; go.disabled = false; go.textContent = 'دخول'; return; }
+      location.hash = 'admin'; location.reload();
+    };
+    d.showModal();
+    (email ? d.querySelector('#mkP') : d.querySelector('#mkE')).focus();
+  }
+
   /* ---------- دخول الإدارة وشريط الوضع التجريبي ---------- */
   function ui() {
     const st = document.createElement('style');
-    st.textContent = '.mkbar{background:#d9bf8a;color:#1f2a6b;text-align:center;font-size:14px;padding:6px 12px;font-weight:700}.mkbar button{background:none;border:0;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}#mkLogin .db label{display:block;margin-bottom:12px}#mkLogin input{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;background:var(--bg)}';
+    st.textContent = '.mkbar{background:#d9bf8a;color:#1f2a6b;text-align:center;font-size:14px;padding:6px 12px;font-weight:700}.mkbar button{background:none;border:0;text-decoration:underline;color:inherit;font:inherit;cursor:pointer}#mkLogin .db label,#mkPass .db label{display:block;margin-bottom:12px}#mkLogin input,#mkPass input{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;background:var(--bg)}';
     document.head.appendChild(st);
     if (MODE === 'demo') {
       const bar = document.createElement('div');
@@ -197,22 +280,9 @@
       const { data } = await sb.auth.getSession();
       const signed = data.session && !data.session.user.is_anonymous;
       btn.textContent = signed ? 'خروج من حساب الإدارة' : 'دخول الإدارة';
-      btn.onclick = signed ? async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); } : openLogin;
+      btn.onclick = signed ? async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); } : () => openLogin();
     };
     refresh();
-    function openLogin() {
-      let d = document.getElementById('mkLogin');
-      if (!d) { d = document.createElement('dialog'); d.id = 'mkLogin'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d) d.close(); }); }
-      d.innerHTML = '<form method="dialog" id="mkF"><div class="dh"><h2>دخول الإدارة</h2><button class="x" type="button" data-close aria-label="إغلاق">×</button></div><div class="db"><label>البريد الإلكتروني<input id="mkE" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="mkP" type="password" required autocomplete="current-password"></label><p class="note" id="mkErr" style="color:var(--red)"></p></div><div class="df"><span></span><button class="btn" type="submit" id="mkGo">دخول</button></div></form>';
-      d.querySelector('#mkF').onsubmit = async ev => {
-        ev.preventDefault();
-        const go = d.querySelector('#mkGo'); go.disabled = true; go.textContent = 'جارٍ الدخول…';
-        const { error } = await sb.auth.signInWithPassword({ email: d.querySelector('#mkE').value.trim(), password: d.querySelector('#mkP').value });
-        if (error) { d.querySelector('#mkErr').textContent = 'البريد أو كلمة المرور غير صحيحة.'; go.disabled = false; go.textContent = 'دخول'; return; }
-        location.hash = 'admin'; location.reload();
-      };
-      d.showModal();
-    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
 })();
