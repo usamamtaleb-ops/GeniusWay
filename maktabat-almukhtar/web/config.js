@@ -5,5 +5,7 @@
  */
 window.MUKHTAR_CONFIG = {
   supabaseUrl: 'https://xhchhgfvzjhzjrifvrcp.supabase.co',
-  supabaseAnonKey: 'sb_publishable_sEtZ4twOmGS5KHo1HZotYA_5pqWefz_'
+  supabaseAnonKey: 'sb_publishable_sEtZ4twOmGS5KHo1HZotYA_5pqWefz_',
+  // عنوان الموقع المنشور، تُبنى منه روابط مشاركة الكتب
+  siteUrl: 'https://usamamtaleb-ops.github.io/GeniusWay/maktabat-almukhtar/'
 };
