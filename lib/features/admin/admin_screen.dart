@@ -6,6 +6,7 @@ import '../../data/providers.dart';
 import '../../models/models.dart';
 import '../../widgets/common.dart';
 import '../certificates/verify_screen.dart';
+import '../registration/registrations_admin.dart';
 import 'admin_people.dart';
 import 'admin_sections.dart';
 import 'site_admin.dart';
@@ -110,7 +111,8 @@ class AdminScreen extends ConsumerWidget {
         ..invalidate(trainerProfilesProvider)
         ..invalidate(allTrainersProvider)
         ..invalidate(allUsersProvider)
-        ..invalidate(allCertificatesProvider);
+        ..invalidate(allCertificatesProvider)
+        ..invalidate(registrationsProvider);
       await ref.read(allUsersProvider.future);
     }
 
@@ -138,7 +140,7 @@ class AdminScreen extends ConsumerWidget {
     );
 
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l.navAdmin),
@@ -149,6 +151,10 @@ class AdminScreen extends ConsumerWidget {
               Tab(
                 icon: const Icon(Icons.dashboard_outlined),
                 text: l.adminTabOverview,
+              ),
+              Tab(
+                icon: const _RegistrationsTabIcon(),
+                text: l.adminTabRegistrations,
               ),
               Tab(
                 icon: const Icon(Icons.school_outlined),
@@ -172,6 +178,7 @@ class AdminScreen extends ConsumerWidget {
         body: TabBarView(
           children: [
             page([const AdminOverview(), const PaymentRequestsSection()]),
+            page([const RegistrationsAdminCard()]),
             page([const AdminCoursesCard(), const StarterCoursesCard()]),
             page([
               const AdminsCard(),
@@ -189,6 +196,21 @@ class AdminScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Registrations tab icon with the number received so far.
+class _RegistrationsTabIcon extends ConsumerWidget {
+  const _RegistrationsTabIcon();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final n = ref.watch(registrationsProvider).value?.length ?? 0;
+    return Badge(
+      isLabelVisible: n > 0,
+      label: Text('$n'),
+      child: const Icon(Icons.how_to_reg_outlined),
     );
   }
 }

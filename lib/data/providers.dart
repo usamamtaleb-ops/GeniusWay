@@ -119,6 +119,11 @@ final allCertificatesProvider = FutureProvider<List<CertificateRecord>>(
   (ref) => ref.watch(backendProvider).allCertificates(),
 );
 
+/// Registrations sent from shared forms (admins only).
+final registrationsProvider = FutureProvider<List<CourseRegistration>>(
+  (ref) => ref.watch(backendProvider).registrations(),
+);
+
 // ---------------- Payments ----------------
 
 final paymentSettingsProvider = FutureProvider<PaymentSettings>(

@@ -641,5 +641,73 @@
     }
   },
   "refresh": "Refresh",
-  "refreshed": "Everything is up to date"
+  "refreshed": "Everything is up to date",
+  "regFormTitle": "Registration",
+  "regOpenForm": "Register for a course or lecture",
+  "regChoose": "What are you registering for?",
+  "regOtherCourse": "Another course / not decided yet",
+  "regTrainer": "Trainer",
+  "regWhen": "Date & time",
+  "regPlace": "Place",
+  "regFullName": "Full name",
+  "regPhone": "WhatsApp / phone number",
+  "regPhoneHint": "e.g. 0912345678 or +218 91…",
+  "regEmail": "Email (optional)",
+  "regCity": "City",
+  "regSpecialty": "Field of study / work (optional)",
+  "regSpecialtyHint": "e.g. architect, civil engineering student",
+  "regNotes": "Notes (optional)",
+  "regSubmit": "Register",
+  "regRequired": "Required",
+  "regInvalidPhone": "Enter a valid phone number",
+  "regInvalidEmail": "Enter a valid email",
+  "regClosed": "Registration for this form is closed.",
+  "regNotFound": "This registration form was not found.",
+  "regDoneTitle": "Registration received",
+  "regDoneBody": "Thank you {name}. Your registration is saved; please confirm it on WhatsApp so we can reach you.",
+  "@regDoneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regConfirmWhatsapp": "Confirm on WhatsApp",
+  "regAnother": "Register another person",
+  "regMessageHeader": "New registration — GeniusWay",
+  "regLabelForm": "Registering for",
+  "adminTabRegistrations": "Registrations",
+  "regFormsTitle": "Registration forms",
+  "regFormsHint": "Share a form's link in posts and groups (in place of Google Forms). People register without an account.",
+  "regGeneralForm": "General form (all courses)",
+  "regAddForm": "Add a form",
+  "regEditForm": "Edit form",
+  "regFieldTitle": "Title",
+  "regFieldDescription": "Description",
+  "regFieldWhen": "Date & time (as written)",
+  "regFieldPlace": "Place",
+  "regFieldPrice": "Price (e.g. free, 150 LYD)",
+  "regFieldImage": "Poster image link (optional)",
+  "regFormOpen": "Open for registration",
+  "regNotifyTitle": "Where registrations are sent",
+  "regNotifyWhatsapp": "WhatsApp number",
+  "regNotifyEmail": "Email (sent automatically)",
+  "regNotifyEmailHint": "The first registration asks you by email to confirm this address once.",
+  "regListTitle": "Registrations received",
+  "regNone": "No registrations yet.",
+  "regCount": "{count} registrations",
+  "@regCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "regCopyAll": "Copy as table",
+  "regTableCopied": "Copied. Paste into Excel or Google Sheets.",
+  "regChat": "Message on WhatsApp",
+  "regShareLink": "Share registration link",
+  "regAllForms": "All forms",
+  "regDemoNote": "Demo mode: registrations here are lost on refresh. They still reach you on WhatsApp (and email, if set).",
+  "regSentAt": "Registered on"
 }

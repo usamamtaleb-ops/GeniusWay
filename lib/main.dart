@@ -23,7 +23,10 @@ Future<void> main() async {
         backendProvider.overrideWithValue(backend),
         savedLocaleProvider.overrideWithValue(locale),
       ],
-      child: GeniusWayApp(verifyNumber: _verifyParam()),
+      child: GeniusWayApp(
+        verifyNumber: _verifyParam(),
+        registerForm: _registerParam(),
+      ),
     ),
   );
 }
@@ -33,6 +36,15 @@ String? _verifyParam() {
   if (!kIsWeb) return null;
   final v = Uri.base.queryParameters['verify']?.trim().toUpperCase();
   return (v == null || v.isEmpty) ? null : v;
+}
+
+/// The form id in a `?register=` web link (`all` when given empty).
+String? _registerParam() {
+  if (!kIsWeb) return null;
+  final q = Uri.base.queryParameters;
+  if (!q.containsKey('register')) return null;
+  final v = q['register']!.trim();
+  return v.isEmpty ? 'all' : v;
 }
 
 Future<Backend> _createBackend() async {

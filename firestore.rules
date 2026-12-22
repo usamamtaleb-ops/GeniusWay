@@ -194,6 +194,28 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------------- Registration forms ----------------
+    // Anyone may register from a shared link, without an account; only
+    // admins read the list.
+    function shortText(v, max) { return v is string && v.size() <= max; }
+    match /registrations/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['formId', 'formTitle',
+          'courseId', 'name', 'phone', 'email', 'city', 'specialty', 'notes', 'createdAt'])
+        && shortText(request.resource.data.formId, 80)
+        && shortText(request.resource.data.formTitle, 200)
+        && shortText(request.resource.data.courseId, 80)
+        && shortText(request.resource.data.name, 120)
+        && request.resource.data.name.size() >= 2
+        && shortText(request.resource.data.phone, 30)
+        && request.resource.data.phone.size() >= 6
+        && shortText(request.resource.data.email, 120)
+        && shortText(request.resource.data.city, 80)
+        && shortText(request.resource.data.specialty, 120)
+        && shortText(request.resource.data.notes, 1000)
+        && request.resource.data.createdAt == request.time;
+      allow read, delete: if isAdmin();
+    }
+
     // ---------------- Notifications ----------------
     // Written by an admin action (e.g. activating a paid course); the
     // trainee reads them and may only flip `read`.

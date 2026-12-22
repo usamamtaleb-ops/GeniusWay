@@ -6,15 +6,19 @@ import 'data/providers.dart';
 import 'features/auth/login_screen.dart';
 import 'features/certificates/verify_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/registration/registration_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'widgets/common.dart';
 
 class GeniusWayApp extends ConsumerStatefulWidget {
-  const GeniusWayApp({this.verifyNumber, super.key});
+  const GeniusWayApp({this.verifyNumber, this.registerForm, super.key});
 
   /// Certificate number from a `?verify=` link; opens the public check page
   /// instead of the sign-in flow.
   final String? verifyNumber;
+
+  /// Form id from a `?register=` link; opens the public registration page.
+  final String? registerForm;
 
   @override
   ConsumerState<GeniusWayApp> createState() => _GeniusWayAppState();
@@ -22,10 +26,12 @@ class GeniusWayApp extends ConsumerStatefulWidget {
 
 class _GeniusWayAppState extends ConsumerState<GeniusWayApp> {
   late String? _verify = widget.verifyNumber;
+  late String? _register = widget.registerForm;
 
   @override
   Widget build(BuildContext context) {
     final verify = _verify;
+    final register = _register;
     return MaterialApp(
       title: 'GeniusWay',
       debugShowCheckedModeBanner: false,
@@ -34,12 +40,17 @@ class _GeniusWayAppState extends ConsumerState<GeniusWayApp> {
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      home: verify == null
-          ? const AuthGate()
-          : VerifyCertificateScreen(
+      home: verify != null
+          ? VerifyCertificateScreen(
               number: verify,
               onOpenApp: () => setState(() => _verify = null),
-            ),
+            )
+          : register != null
+          ? RegistrationScreen(
+              formId: register,
+              onOpenApp: () => setState(() => _register = null),
+            )
+          : const AuthGate(),
     );
   }
 }

@@ -32,6 +32,7 @@ class DemoBackend implements Backend {
   final _plans = <String, SubscriptionPlan>{};
   final _subscriptions = <String, Subscription>{};
   var _site = const SiteContent();
+  final _registrations = <CourseRegistration>[];
   final _notifications = <String, AppNotification>{};
   var _paymentSettings = const PaymentSettings();
 
@@ -433,6 +434,26 @@ class DemoBackend implements Backend {
   @override
   Future<void> saveSiteContent(SiteContent content) =>
       _delay(() => _site = content);
+
+  // ---------------- Registration forms ----------------
+
+  @override
+  Future<void> submitRegistration(CourseRegistration registration) =>
+      _delay(() {
+        _registrations.add(
+          CourseRegistration.fromMap('reg-${_seq++}', registration.toMap()),
+        );
+      });
+
+  @override
+  Future<List<CourseRegistration>> registrations() => _delay(
+    () =>
+        [..._registrations]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+  );
+
+  @override
+  Future<void> deleteRegistration(String id) =>
+      _delay(() => _registrations.removeWhere((r) => r.id == id));
 
   // ---------------- Subscriptions ----------------
 

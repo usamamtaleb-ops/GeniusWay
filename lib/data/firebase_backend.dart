@@ -44,6 +44,8 @@ class FirebaseBackend implements Backend {
       _db.collection('settings').doc('site');
   CollectionReference<Map<String, dynamic>> get _certificates =>
       _db.collection('certificates');
+  CollectionReference<Map<String, dynamic>> get _registrations =>
+      _db.collection('registrations');
   CollectionReference<Map<String, dynamic>> get _notifications =>
       _db.collection('notifications');
   CollectionReference<Map<String, dynamic>> get _payments =>
@@ -665,6 +667,29 @@ class FirebaseBackend implements Backend {
   @override
   Future<void> saveSiteContent(SiteContent content) =>
       _guard(() => _site.set(content.toMap()));
+
+  // ---------------- Registration forms ----------------
+
+  @override
+  Future<void> submitRegistration(CourseRegistration registration) => _guard(
+    () => _registrations.add({
+      ...registration.toMap(),
+      'createdAt': FieldValue.serverTimestamp(),
+    }),
+  );
+
+  @override
+  Future<List<CourseRegistration>> registrations() => _guard(() async {
+    final q = await _registrations.get();
+    return q.docs
+        .map((d) => CourseRegistration.fromMap(d.id, d.data()))
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  });
+
+  @override
+  Future<void> deleteRegistration(String id) =>
+      _guard(() => _registrations.doc(id).delete());
 
   // ---------------- Subscriptions ----------------
 

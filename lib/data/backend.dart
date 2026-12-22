@@ -179,6 +179,14 @@ abstract interface class Backend {
   Future<SiteContent> siteContent();
   Future<void> saveSiteContent(SiteContent content);
 
+  // ---- Registration forms ----
+  /// Public: anyone may register, without an account.
+  Future<void> submitRegistration(CourseRegistration registration);
+
+  /// Admin only. Newest first.
+  Future<List<CourseRegistration>> registrations();
+  Future<void> deleteRegistration(String id);
+
   // ---- Subscriptions ----
   Future<List<SubscriptionPlan>> plans();
 

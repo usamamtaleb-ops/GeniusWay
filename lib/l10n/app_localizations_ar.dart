@@ -1282,4 +1282,173 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get refreshed => 'تم تحديث كل البيانات';
+
+  @override
+  String get regFormTitle => 'التسجيل';
+
+  @override
+  String get regOpenForm => 'سجّل في دورة أو محاضرة';
+
+  @override
+  String get regChoose => 'في ماذا تريد التسجيل؟';
+
+  @override
+  String get regOtherCourse => 'دورة أخرى / لم أحدد بعد';
+
+  @override
+  String get regTrainer => 'المدرب';
+
+  @override
+  String get regWhen => 'الموعد';
+
+  @override
+  String get regPlace => 'المكان';
+
+  @override
+  String get regFullName => 'الاسم الكامل';
+
+  @override
+  String get regPhone => 'رقم الواتساب / الهاتف';
+
+  @override
+  String get regPhoneHint => 'مثل 0912345678 أو ‎+218 91…';
+
+  @override
+  String get regEmail => 'البريد الإلكتروني (اختياري)';
+
+  @override
+  String get regCity => 'المدينة';
+
+  @override
+  String get regSpecialty => 'التخصص / جهة العمل (اختياري)';
+
+  @override
+  String get regSpecialtyHint => 'مثل: مهندس معماري، طالب هندسة مدنية';
+
+  @override
+  String get regNotes => 'ملاحظات (اختياري)';
+
+  @override
+  String get regSubmit => 'تسجيل';
+
+  @override
+  String get regRequired => 'مطلوب';
+
+  @override
+  String get regInvalidPhone => 'أدخل رقم هاتف صحيحًا';
+
+  @override
+  String get regInvalidEmail => 'أدخل بريدًا إلكترونيًا صحيحًا';
+
+  @override
+  String get regClosed => 'التسجيل في هذا النموذج مغلق.';
+
+  @override
+  String get regNotFound => 'لم يُعثر على نموذج التسجيل هذا.';
+
+  @override
+  String get regDoneTitle => 'تم استلام تسجيلك';
+
+  @override
+  String regDoneBody(String name) {
+    return 'شكرًا $name. حُفظ تسجيلك؛ أكّده من فضلك على واتساب لنتواصل معك.';
+  }
+
+  @override
+  String get regConfirmWhatsapp => 'تأكيد التسجيل على واتساب';
+
+  @override
+  String get regAnother => 'تسجيل شخص آخر';
+
+  @override
+  String get regMessageHeader => 'تسجيل جديد — GeniusWay';
+
+  @override
+  String get regLabelForm => 'التسجيل في';
+
+  @override
+  String get adminTabRegistrations => 'التسجيلات';
+
+  @override
+  String get regFormsTitle => 'نماذج التسجيل';
+
+  @override
+  String get regFormsHint =>
+      'شارك رابط النموذج في المنشورات والمجموعات بدل نماذج Google. يسجّل الناس بدون حساب.';
+
+  @override
+  String get regGeneralForm => 'نموذج عام (كل الدورات)';
+
+  @override
+  String get regAddForm => 'إضافة نموذج';
+
+  @override
+  String get regEditForm => 'تعديل النموذج';
+
+  @override
+  String get regFieldTitle => 'العنوان';
+
+  @override
+  String get regFieldDescription => 'الوصف';
+
+  @override
+  String get regFieldWhen => 'الموعد (كما يُكتب)';
+
+  @override
+  String get regFieldPlace => 'المكان';
+
+  @override
+  String get regFieldPrice => 'السعر (مثل: مجانية، 150 د.ل)';
+
+  @override
+  String get regFieldImage => 'رابط صورة الإعلان (اختياري)';
+
+  @override
+  String get regFormOpen => 'مفتوح للتسجيل';
+
+  @override
+  String get regNotifyTitle => 'وجهة التسجيلات';
+
+  @override
+  String get regNotifyWhatsapp => 'رقم الواتساب';
+
+  @override
+  String get regNotifyEmail => 'البريد الإلكتروني (يصل تلقائيًا)';
+
+  @override
+  String get regNotifyEmailHint =>
+      'أول تسجيل يصلك برسالة تطلب تأكيد البريد مرة واحدة.';
+
+  @override
+  String get regListTitle => 'التسجيلات الواصلة';
+
+  @override
+  String get regNone => 'لا توجد تسجيلات بعد.';
+
+  @override
+  String regCount(int count) {
+    return '$count تسجيل';
+  }
+
+  @override
+  String get regCopyAll => 'نسخ كجدول';
+
+  @override
+  String get regTableCopied => 'نُسخت. الصقها في Excel أو Google Sheets.';
+
+  @override
+  String get regChat => 'مراسلة على واتساب';
+
+  @override
+  String get regShareLink => 'مشاركة رابط التسجيل';
+
+  @override
+  String get regAllForms => 'كل النماذج';
+
+  @override
+  String get regDemoNote =>
+      'وضع التجربة: التسجيلات هنا تضيع عند تحديث الصفحة، لكنها تصلك على واتساب (والبريد إن ضبطته).';
+
+  @override
+  String get regSentAt => 'تاريخ التسجيل';
 }

@@ -924,6 +924,8 @@ class SiteContent {
     this.achievements = const [],
     this.apps = defaultApps,
     this.videos = const {},
+    this.forms = RegistrationForm.defaults,
+    this.notify = const {},
   });
 
   factory SiteContent.fromMap(Map<String, dynamic> m) => SiteContent(
@@ -947,6 +949,17 @@ class SiteContent {
         : defaultApps,
     videos: {
       for (final e in ((m['videos'] as Map?) ?? const {}).entries)
+        '${e.key}': '${e.value ?? ''}',
+    },
+    forms: m['forms'] is List
+        ? [
+            for (final f in m['forms'] as List)
+              if (f is Map)
+                RegistrationForm.fromMap(Map<String, dynamic>.from(f)),
+          ]
+        : RegistrationForm.defaults,
+    notify: {
+      for (final e in ((m['notify'] as Map?) ?? const {}).entries)
         '${e.key}': '${e.value ?? ''}',
     },
   );
@@ -1012,18 +1025,51 @@ class SiteContent {
     return key == 'intro' ? bundledIntroVideo : '';
   }
 
+  /// Registration forms shared by link (`?register=<id>`), like a
+  /// Google Form: an event or course with its own page.
+  final List<RegistrationForm> forms;
+
+  /// Where new registrations are sent: `email` and `whatsapp` keys.
+  final Map<String, String> notify;
+
+  /// WhatsApp number that registrants send their details to. Falls back to
+  /// the site's WhatsApp link, then to the training center's number.
+  String get notifyWhatsapp {
+    for (final v in [notify['whatsapp'], socials['whatsapp']]) {
+      var d = (v ?? '').replaceAll(RegExp(r'[^0-9]'), '');
+      if (d.startsWith('00')) d = d.substring(2);
+      if (d.startsWith('0')) d = '218${d.substring(1)}';
+      if (d.length >= 9) return d;
+    }
+    return defaultNotifyWhatsapp;
+  }
+
+  /// Email that receives each registration (sent through FormSubmit).
+  /// Empty: no email.
+  String get notifyEmail => (notify['email'] ?? '').trim();
+
+  /// The training center's phone (0927826309) in international form.
+  static const defaultNotifyWhatsapp = '218927826309';
+
+  RegistrationForm? form(String id) =>
+      forms.where((f) => f.id == id).firstOrNull;
+
   SiteContent copyWith({
     Map<String, String>? pages,
     Map<String, String>? socials,
     List<Achievement>? achievements,
     Map<String, String>? apps,
     Map<String, String>? videos,
+    List<RegistrationForm>? forms,
+    Map<String, String>? notify,
   }) => SiteContent(
     pages: pages ?? this.pages,
     socials: socials ?? this.socials,
     achievements: achievements ?? this.achievements,
     apps: apps ?? this.apps,
     videos: videos ?? this.videos,
+    forms: forms ?? this.forms,
+    notify: notify ?? this.notify,
   );
 
   Map<String, dynamic> toMap() => {
@@ -1032,5 +1078,186 @@ class SiteContent {
     'achievements': [for (final a in achievements) a.toMap()],
     'apps': apps,
     'videos': videos,
+    'forms': [for (final f in forms) f.toMap()],
+    'notify': notify,
   };
+}
+
+/// A shareable registration page (`?register=<id>`): a free lecture, a
+/// course intake, a workshop. Visitors register without an account.
+class RegistrationForm {
+  const RegistrationForm({
+    required this.id,
+    required this.title,
+    this.description = '',
+    this.trainer = '',
+    this.when = '',
+    this.place = '',
+    this.price = '',
+    this.image = '',
+    this.courseId = '',
+    this.open = true,
+  });
+
+  factory RegistrationForm.fromMap(Map<String, dynamic> m) => RegistrationForm(
+    id: '${m['id'] ?? ''}',
+    title: '${m['title'] ?? ''}',
+    description: '${m['description'] ?? ''}',
+    trainer: '${m['trainer'] ?? ''}',
+    when: '${m['when'] ?? ''}',
+    place: '${m['place'] ?? ''}',
+    price: '${m['price'] ?? ''}',
+    image: '${m['image'] ?? ''}',
+    courseId: '${m['courseId'] ?? ''}',
+    open: m['open'] != false,
+  );
+
+  /// A form for a course, used by `?register=<courseId>` links.
+  factory RegistrationForm.forCourse(Course c, {required String price}) =>
+      RegistrationForm(
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        trainer: c.trainerName,
+        price: price,
+        courseId: c.id,
+      );
+
+  final String id;
+  final String title;
+  final String description;
+  final String trainer;
+
+  /// Date and time as written for people, e.g. "الأربعاء 31 ديسمبر – 4:00 مساءً".
+  final String when;
+  final String place;
+
+  /// "مجانية", "150 د.ل"…; empty hides it.
+  final String price;
+
+  /// Poster: an `assets/` path or an https link.
+  final String image;
+  final String courseId;
+
+  /// Closed forms show a message instead of the fields.
+  final bool open;
+
+  RegistrationForm copyWith({bool? open}) => RegistrationForm(
+    id: id,
+    title: title,
+    description: description,
+    trainer: trainer,
+    when: when,
+    place: place,
+    price: price,
+    image: image,
+    courseId: courseId,
+    open: open ?? this.open,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'trainer': trainer,
+    'when': when,
+    'place': place,
+    'price': price,
+    'image': image,
+    'courseId': courseId,
+    'open': open,
+  };
+
+  /// Free Revit lecture of 31 December 2026, announced on Facebook.
+  static const revitLecture = RegistrationForm(
+    id: 'revit-lecture',
+    title: 'محاضرة مجانية: صمّم بذكاء بالـ BIM.. ووفّر وقتك بالريفت',
+    description:
+        'المحاضرة المجانية لدورة الريفت المعماري (Revit Architecture).\n'
+        '• الفارق الحقيقي بين العمل التقليدي والعمل بتقنية الـ BIM عبر الريفت.\n'
+        '• استعراض محاور الدورة والمشاريع العملية التي ستُطبَّق.\n'
+        '• لقاء المدرب وطرح استفساراتك حول البرنامج ومستقبله في سوق العمل.\n'
+        '• تفاصيل الدورة وأسلوب التدريب قبل قرار التسجيل.\n'
+        'الدخول مجاني بالكامل، والمقاعد محدودة.',
+    trainer: 'م. أسامة بن طالب',
+    when: 'الأربعاء 31 ديسمبر 2026 – الساعة 4:00 مساءً',
+    place: 'مقر طريق العباقرة – طرابلس، السبعة، مقابل الحرس البلدي',
+    price: 'مجانية',
+    image: 'assets/images/forms/revit_lecture.jpg',
+  );
+
+  static const defaults = [revitLecture];
+}
+
+/// One person's registration, sent from a [RegistrationForm].
+class CourseRegistration {
+  const CourseRegistration({
+    required this.id,
+    required this.formId,
+    required this.formTitle,
+    required this.name,
+    required this.phone,
+    required this.createdAt,
+    this.courseId = '',
+    this.email = '',
+    this.city = '',
+    this.specialty = '',
+    this.notes = '',
+  });
+
+  factory CourseRegistration.fromMap(String id, Map<String, dynamic> m) =>
+      CourseRegistration(
+        id: id,
+        formId: '${m['formId'] ?? ''}',
+        formTitle: '${m['formTitle'] ?? ''}',
+        courseId: '${m['courseId'] ?? ''}',
+        name: '${m['name'] ?? ''}',
+        phone: '${m['phone'] ?? ''}',
+        email: '${m['email'] ?? ''}',
+        city: '${m['city'] ?? ''}',
+        specialty: '${m['specialty'] ?? ''}',
+        notes: '${m['notes'] ?? ''}',
+        createdAt: _date(m['createdAt']) ?? DateTime.now(),
+      );
+
+  final String id;
+  final String formId;
+  final String formTitle;
+  final String courseId;
+  final String name;
+  final String phone;
+  final String email;
+  final String city;
+
+  /// Field of study or work, e.g. "مهندس معماري".
+  final String specialty;
+  final String notes;
+  final DateTime createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'formId': formId,
+    'formTitle': formTitle,
+    'courseId': courseId,
+    'name': name,
+    'phone': phone,
+    'email': email,
+    'city': city,
+    'specialty': specialty,
+    'notes': notes,
+    'createdAt': createdAt,
+  };
+
+  /// Plain-text summary for WhatsApp and email, label: value per line.
+  String summary(Map<String, String> labels) => [
+    for (final (k, v) in [
+      ('form', formTitle),
+      ('name', name),
+      ('phone', phone),
+      ('email', email),
+      ('city', city),
+      ('specialty', specialty),
+      ('notes', notes),
+    ])
+      if (v.trim().isNotEmpty) '${labels[k] ?? k}: ${v.trim()}',
+  ].join('\n');
 }

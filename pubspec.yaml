@@ -76,6 +76,7 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/images/forms/
     - assets/videos/
 
 flutter_launcher_icons:

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../registration/registration_screen.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
@@ -117,6 +118,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       icon: const Icon(Icons.play_circle_outline_rounded),
                       label: Text(l.browseFreeLessons),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const RegistrationScreen(),
+                        ),
+                      ),
+                      icon: const Icon(Icons.how_to_reg_outlined),
+                      label: Text(l.regOpenForm),
                     ),
                     const SizedBox(height: 12),
                     if (isDemo) ...[

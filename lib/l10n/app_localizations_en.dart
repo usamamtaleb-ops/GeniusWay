@@ -1279,4 +1279,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get refreshed => 'Everything is up to date';
+
+  @override
+  String get regFormTitle => 'Registration';
+
+  @override
+  String get regOpenForm => 'Register for a course or lecture';
+
+  @override
+  String get regChoose => 'What are you registering for?';
+
+  @override
+  String get regOtherCourse => 'Another course / not decided yet';
+
+  @override
+  String get regTrainer => 'Trainer';
+
+  @override
+  String get regWhen => 'Date & time';
+
+  @override
+  String get regPlace => 'Place';
+
+  @override
+  String get regFullName => 'Full name';
+
+  @override
+  String get regPhone => 'WhatsApp / phone number';
+
+  @override
+  String get regPhoneHint => 'e.g. 0912345678 or +218 91…';
+
+  @override
+  String get regEmail => 'Email (optional)';
+
+  @override
+  String get regCity => 'City';
+
+  @override
+  String get regSpecialty => 'Field of study / work (optional)';
+
+  @override
+  String get regSpecialtyHint => 'e.g. architect, civil engineering student';
+
+  @override
+  String get regNotes => 'Notes (optional)';
+
+  @override
+  String get regSubmit => 'Register';
+
+  @override
+  String get regRequired => 'Required';
+
+  @override
+  String get regInvalidPhone => 'Enter a valid phone number';
+
+  @override
+  String get regInvalidEmail => 'Enter a valid email';
+
+  @override
+  String get regClosed => 'Registration for this form is closed.';
+
+  @override
+  String get regNotFound => 'This registration form was not found.';
+
+  @override
+  String get regDoneTitle => 'Registration received';
+
+  @override
+  String regDoneBody(String name) {
+    return 'Thank you $name. Your registration is saved; please confirm it on WhatsApp so we can reach you.';
+  }
+
+  @override
+  String get regConfirmWhatsapp => 'Confirm on WhatsApp';
+
+  @override
+  String get regAnother => 'Register another person';
+
+  @override
+  String get regMessageHeader => 'New registration — GeniusWay';
+
+  @override
+  String get regLabelForm => 'Registering for';
+
+  @override
+  String get adminTabRegistrations => 'Registrations';
+
+  @override
+  String get regFormsTitle => 'Registration forms';
+
+  @override
+  String get regFormsHint =>
+      'Share a form\'s link in posts and groups (in place of Google Forms). People register without an account.';
+
+  @override
+  String get regGeneralForm => 'General form (all courses)';
+
+  @override
+  String get regAddForm => 'Add a form';
+
+  @override
+  String get regEditForm => 'Edit form';
+
+  @override
+  String get regFieldTitle => 'Title';
+
+  @override
+  String get regFieldDescription => 'Description';
+
+  @override
+  String get regFieldWhen => 'Date & time (as written)';
+
+  @override
+  String get regFieldPlace => 'Place';
+
+  @override
+  String get regFieldPrice => 'Price (e.g. free, 150 LYD)';
+
+  @override
+  String get regFieldImage => 'Poster image link (optional)';
+
+  @override
+  String get regFormOpen => 'Open for registration';
+
+  @override
+  String get regNotifyTitle => 'Where registrations are sent';
+
+  @override
+  String get regNotifyWhatsapp => 'WhatsApp number';
+
+  @override
+  String get regNotifyEmail => 'Email (sent automatically)';
+
+  @override
+  String get regNotifyEmailHint =>
+      'The first registration asks you by email to confirm this address once.';
+
+  @override
+  String get regListTitle => 'Registrations received';
+
+  @override
+  String get regNone => 'No registrations yet.';
+
+  @override
+  String regCount(int count) {
+    return '$count registrations';
+  }
+
+  @override
+  String get regCopyAll => 'Copy as table';
+
+  @override
+  String get regTableCopied => 'Copied. Paste into Excel or Google Sheets.';
+
+  @override
+  String get regChat => 'Message on WhatsApp';
+
+  @override
+  String get regShareLink => 'Share registration link';
+
+  @override
+  String get regAllForms => 'All forms';
+
+  @override
+  String get regDemoNote =>
+      'Demo mode: registrations here are lost on refresh. They still reach you on WhatsApp (and email, if set).';
+
+  @override
+  String get regSentAt => 'Registered on';
 }

@@ -588,6 +588,38 @@ void main() {
     expect(find.text('AutoCAD · Civil 3D · SketchUp'), findsOneWidget);
   });
 
+  testWidgets('visitor registers from a shared form link', (tester) async {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final backend = DemoBackend();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [backendProvider.overrideWithValue(backend)],
+        child: const GeniusWayApp(registerForm: 'revit-lecture'),
+      ),
+    );
+    await settle(tester);
+
+    expect(find.textContaining('صمّم بذكاء'), findsOneWidget);
+    expect(find.textContaining('أسامة بن طالب'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'سالم علي');
+    await tester.enterText(fields.at(1), '0912345678');
+    await tester.enterText(fields.at(3), 'طرابلس');
+    await tester.tap(find.text('تسجيل'));
+    await settle(tester);
+
+    expect(find.text('تم استلام تسجيلك'), findsOneWidget);
+    expect(find.text('تأكيد التسجيل على واتساب'), findsOneWidget);
+    final saved = (await tester.runAsync(backend.registrations))!;
+    expect(saved, hasLength(1));
+    expect(saved.single.name, 'سالم علي');
+    expect(saved.single.formId, 'revit-lecture');
+    expect(saved.single.city, 'طرابلس');
+    expect(saved.single.phone, '0912345678');
+  });
+
   test('only the verified owner account is made admin', () {
     expect(isOwnerAccount('someone@example.com', verified: true), isFalse);
     expect(isOwnerAccount('', verified: true), isFalse);

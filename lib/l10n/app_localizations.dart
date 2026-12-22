@@ -2368,6 +2368,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everything is up to date'**
   String get refreshed;
+
+  /// No description provided for @regFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get regFormTitle;
+
+  /// No description provided for @regOpenForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Register for a course or lecture'**
+  String get regOpenForm;
+
+  /// No description provided for @regChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you registering for?'**
+  String get regChoose;
+
+  /// No description provided for @regOtherCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another course / not decided yet'**
+  String get regOtherCourse;
+
+  /// No description provided for @regTrainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trainer'**
+  String get regTrainer;
+
+  /// No description provided for @regWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time'**
+  String get regWhen;
+
+  /// No description provided for @regPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get regPlace;
+
+  /// No description provided for @regFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get regFullName;
+
+  /// No description provided for @regPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp / phone number'**
+  String get regPhone;
+
+  /// No description provided for @regPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 0912345678 or +218 91…'**
+  String get regPhoneHint;
+
+  /// No description provided for @regEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get regEmail;
+
+  /// No description provided for @regCity.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get regCity;
+
+  /// No description provided for @regSpecialty.
+  ///
+  /// In en, this message translates to:
+  /// **'Field of study / work (optional)'**
+  String get regSpecialty;
+
+  /// No description provided for @regSpecialtyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. architect, civil engineering student'**
+  String get regSpecialtyHint;
+
+  /// No description provided for @regNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get regNotes;
+
+  /// No description provided for @regSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get regSubmit;
+
+  /// No description provided for @regRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get regRequired;
+
+  /// No description provided for @regInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get regInvalidPhone;
+
+  /// No description provided for @regInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get regInvalidEmail;
+
+  /// No description provided for @regClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration for this form is closed.'**
+  String get regClosed;
+
+  /// No description provided for @regNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This registration form was not found.'**
+  String get regNotFound;
+
+  /// No description provided for @regDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration received'**
+  String get regDoneTitle;
+
+  /// No description provided for @regDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you {name}. Your registration is saved; please confirm it on WhatsApp so we can reach you.'**
+  String regDoneBody(String name);
+
+  /// No description provided for @regConfirmWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm on WhatsApp'**
+  String get regConfirmWhatsapp;
+
+  /// No description provided for @regAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Register another person'**
+  String get regAnother;
+
+  /// No description provided for @regMessageHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'New registration — GeniusWay'**
+  String get regMessageHeader;
+
+  /// No description provided for @regLabelForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Registering for'**
+  String get regLabelForm;
+
+  /// No description provided for @adminTabRegistrations.
+  ///
+  /// In en, this message translates to:
+  /// **'Registrations'**
+  String get adminTabRegistrations;
+
+  /// No description provided for @regFormsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration forms'**
+  String get regFormsTitle;
+
+  /// No description provided for @regFormsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a form\'s link in posts and groups (in place of Google Forms). People register without an account.'**
+  String get regFormsHint;
+
+  /// No description provided for @regGeneralForm.
+  ///
+  /// In en, this message translates to:
+  /// **'General form (all courses)'**
+  String get regGeneralForm;
+
+  /// No description provided for @regAddForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a form'**
+  String get regAddForm;
+
+  /// No description provided for @regEditForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit form'**
+  String get regEditForm;
+
+  /// No description provided for @regFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get regFieldTitle;
+
+  /// No description provided for @regFieldDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get regFieldDescription;
+
+  /// No description provided for @regFieldWhen.
+  ///
+  /// In en, this message translates to:
+  /// **'Date & time (as written)'**
+  String get regFieldWhen;
+
+  /// No description provided for @regFieldPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get regFieldPlace;
+
+  /// No description provided for @regFieldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (e.g. free, 150 LYD)'**
+  String get regFieldPrice;
+
+  /// No description provided for @regFieldImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Poster image link (optional)'**
+  String get regFieldImage;
+
+  /// No description provided for @regFormOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open for registration'**
+  String get regFormOpen;
+
+  /// No description provided for @regNotifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where registrations are sent'**
+  String get regNotifyTitle;
+
+  /// No description provided for @regNotifyWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp number'**
+  String get regNotifyWhatsapp;
+
+  /// No description provided for @regNotifyEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (sent automatically)'**
+  String get regNotifyEmail;
+
+  /// No description provided for @regNotifyEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The first registration asks you by email to confirm this address once.'**
+  String get regNotifyEmailHint;
+
+  /// No description provided for @regListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Registrations received'**
+  String get regListTitle;
+
+  /// No description provided for @regNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No registrations yet.'**
+  String get regNone;
+
+  /// No description provided for @regCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} registrations'**
+  String regCount(int count);
+
+  /// No description provided for @regCopyAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as table'**
+  String get regCopyAll;
+
+  /// No description provided for @regTableCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied. Paste into Excel or Google Sheets.'**
+  String get regTableCopied;
+
+  /// No description provided for @regChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Message on WhatsApp'**
+  String get regChat;
+
+  /// No description provided for @regShareLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Share registration link'**
+  String get regShareLink;
+
+  /// No description provided for @regAllForms.
+  ///
+  /// In en, this message translates to:
+  /// **'All forms'**
+  String get regAllForms;
+
+  /// No description provided for @regDemoNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: registrations here are lost on refresh. They still reach you on WhatsApp (and email, if set).'**
+  String get regDemoNote;
+
+  /// No description provided for @regSentAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered on'**
+  String get regSentAt;
 }
 
 class _AppLocalizationsDelegate

@@ -378,5 +378,73 @@
   "traineeCertificates": "الشهادات",
   "lessonsProgress": "{done} من {total} دروس",
   "refresh": "تحديث",
-  "refreshed": "تم تحديث كل البيانات"
+  "refreshed": "تم تحديث كل البيانات",
+  "regFormTitle": "التسجيل",
+  "regOpenForm": "سجّل في دورة أو محاضرة",
+  "regChoose": "في ماذا تريد التسجيل؟",
+  "regOtherCourse": "دورة أخرى / لم أحدد بعد",
+  "regTrainer": "المدرب",
+  "regWhen": "الموعد",
+  "regPlace": "المكان",
+  "regFullName": "الاسم الكامل",
+  "regPhone": "رقم الواتساب / الهاتف",
+  "regPhoneHint": "مثل 0912345678 أو ‎+218 91…",
+  "regEmail": "البريد الإلكتروني (اختياري)",
+  "regCity": "المدينة",
+  "regSpecialty": "التخصص / جهة العمل (اختياري)",
+  "regSpecialtyHint": "مثل: مهندس معماري، طالب هندسة مدنية",
+  "regNotes": "ملاحظات (اختياري)",
+  "regSubmit": "تسجيل",
+  "regRequired": "مطلوب",
+  "regInvalidPhone": "أدخل رقم هاتف صحيحًا",
+  "regInvalidEmail": "أدخل بريدًا إلكترونيًا صحيحًا",
+  "regClosed": "التسجيل في هذا النموذج مغلق.",
+  "regNotFound": "لم يُعثر على نموذج التسجيل هذا.",
+  "regDoneTitle": "تم استلام تسجيلك",
+  "regDoneBody": "شكرًا {name}. حُفظ تسجيلك؛ أكّده من فضلك على واتساب لنتواصل معك.",
+  "@regDoneBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "regConfirmWhatsapp": "تأكيد التسجيل على واتساب",
+  "regAnother": "تسجيل شخص آخر",
+  "regMessageHeader": "تسجيل جديد — GeniusWay",
+  "regLabelForm": "التسجيل في",
+  "adminTabRegistrations": "التسجيلات",
+  "regFormsTitle": "نماذج التسجيل",
+  "regFormsHint": "شارك رابط النموذج في المنشورات والمجموعات بدل نماذج Google. يسجّل الناس بدون حساب.",
+  "regGeneralForm": "نموذج عام (كل الدورات)",
+  "regAddForm": "إضافة نموذج",
+  "regEditForm": "تعديل النموذج",
+  "regFieldTitle": "العنوان",
+  "regFieldDescription": "الوصف",
+  "regFieldWhen": "الموعد (كما يُكتب)",
+  "regFieldPlace": "المكان",
+  "regFieldPrice": "السعر (مثل: مجانية، 150 د.ل)",
+  "regFieldImage": "رابط صورة الإعلان (اختياري)",
+  "regFormOpen": "مفتوح للتسجيل",
+  "regNotifyTitle": "وجهة التسجيلات",
+  "regNotifyWhatsapp": "رقم الواتساب",
+  "regNotifyEmail": "البريد الإلكتروني (يصل تلقائيًا)",
+  "regNotifyEmailHint": "أول تسجيل يصلك برسالة تطلب تأكيد البريد مرة واحدة.",
+  "regListTitle": "التسجيلات الواصلة",
+  "regNone": "لا توجد تسجيلات بعد.",
+  "regCount": "{count} تسجيل",
+  "@regCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "regCopyAll": "نسخ كجدول",
+  "regTableCopied": "نُسخت. الصقها في Excel أو Google Sheets.",
+  "regChat": "مراسلة على واتساب",
+  "regShareLink": "مشاركة رابط التسجيل",
+  "regAllForms": "كل النماذج",
+  "regDemoNote": "وضع التجربة: التسجيلات هنا تضيع عند تحديث الصفحة، لكنها تصلك على واتساب (والبريد إن ضبطته).",
+  "regSentAt": "تاريخ التسجيل"
 }

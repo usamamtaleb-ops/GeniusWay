@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../registration/registrations_admin.dart' show shareRegisterLink;
 import '../../core/progress.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
@@ -91,6 +92,12 @@ class _CourseBody extends ConsumerWidget {
                 ShareParams(text: l.shareText(course.title)),
               ),
             ),
+            if (isOwner)
+              IconButton(
+                tooltip: l.regShareLink,
+                icon: const Icon(Icons.how_to_reg_outlined),
+                onPressed: () => shareRegisterLink(course.title, course.id),
+              ),
             if (isOwner)
               IconButton(
                 tooltip: l.editCourse,
