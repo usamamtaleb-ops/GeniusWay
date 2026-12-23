@@ -1448,4 +1448,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get regSentAt => 'Registered on';
+
+  @override
+  String get updateAvailableTitle => 'New version available';
+
+  @override
+  String get updateAvailableBody =>
+      'A newer version of the GeniusWay app is ready. Download it and install it to get the latest changes.';
+
+  @override
+  String get later => 'Later';
+
+  @override
+  String get downloadUpdate => 'Download update';
+
+  @override
+  String get upToDate => 'You have the latest version';
 }

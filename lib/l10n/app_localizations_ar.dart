@@ -1451,4 +1451,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get regSentAt => 'تاريخ التسجيل';
+
+  @override
+  String get updateAvailableTitle => 'في نسخة جديدة';
+
+  @override
+  String get updateAvailableBody =>
+      'نسخة أحدث من تطبيق GeniusWay جاهزة. حمّلها وركّبها باش توصلك آخر التعديلات.';
+
+  @override
+  String get later => 'لاحقًا';
+
+  @override
+  String get downloadUpdate => 'تحميل التحديث';
+
+  @override
+  String get upToDate => 'عندك آخر نسخة';
 }

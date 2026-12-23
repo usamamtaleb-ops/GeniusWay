@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/theme.dart';
+import 'core/update/app_update.dart';
 import 'data/providers.dart';
 import 'features/auth/login_screen.dart';
 import 'features/certificates/verify_screen.dart';
@@ -27,12 +28,23 @@ class GeniusWayApp extends ConsumerStatefulWidget {
 class _GeniusWayAppState extends ConsumerState<GeniusWayApp> {
   late String? _verify = widget.verifyNumber;
   late String? _register = widget.registerForm;
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = _navigatorKey.currentContext;
+      if (context != null) checkForAppUpdate(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final verify = _verify;
     final register = _register;
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'GeniusWay',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(Brightness.light),

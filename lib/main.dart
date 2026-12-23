@@ -17,6 +17,10 @@ const _forceDemo = bool.fromEnvironment('DEMO');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final (backend, locale) = (await _createBackend(), await loadLocale());
+  if (backend == null) {
+    runApp(const _ConnectionErrorApp());
+    return;
+  }
   runApp(
     ProviderScope(
       overrides: [
@@ -47,16 +51,57 @@ String? _registerParam() {
   return v.isEmpty ? 'all' : v;
 }
 
-Future<Backend> _createBackend() async {
-  final options = DefaultFirebaseOptions.currentPlatform;
-  if (_forceDemo || options.apiKey.startsWith('REPLACE')) {
-    return DemoBackend();
-  }
+/// The real Firebase backend. Demo mode only with `--dart-define=DEMO=true`;
+/// a real build never falls back to demo data. Null when Firebase can't start.
+Future<Backend?> _createBackend() async {
+  if (_forceDemo) return DemoBackend();
   try {
-    await Firebase.initializeApp(options: options);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     return FirebaseBackend();
   } on Object catch (e) {
-    debugPrint('Firebase init failed, falling back to demo mode: $e');
-    return DemoBackend();
+    debugPrint('Firebase init failed: $e');
+    return null;
+  }
+}
+
+/// Shown instead of the app when the database can't be reached at start.
+class _ConnectionErrorApp extends StatelessWidget {
+  const _ConnectionErrorApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.cloud_off_rounded, size: 48),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'تعذّر الاتصال بقاعدة البيانات.\n'
+                    'تأكد من الإنترنت ثم أعد المحاولة.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: main,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('إعادة المحاولة'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -709,5 +709,10 @@
   "regShareLink": "Share registration link",
   "regAllForms": "All forms",
   "regDemoNote": "Demo mode: registrations here are lost on refresh. They still reach you on WhatsApp (and email, if set).",
-  "regSentAt": "Registered on"
+  "regSentAt": "Registered on",
+  "updateAvailableTitle": "New version available",
+  "updateAvailableBody": "A newer version of the GeniusWay app is ready. Download it and install it to get the latest changes.",
+  "later": "Later",
+  "downloadUpdate": "Download update",
+  "upToDate": "You have the latest version"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/update/app_update.dart';
 import '../../core/reload/reload.dart';
 import '../../core/utils.dart';
 import '../../data/providers.dart';
@@ -163,9 +164,11 @@ class RefreshBar extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8),
             child: TextButton.icon(
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-              onPressed: () {
+              onPressed: () async {
                 refreshAllData(ref);
-                if (!reloadApp()) context.toast(l.refreshed);
+                if (reloadApp()) return;
+                if (await checkForAppUpdate(context)) return;
+                if (context.mounted) context.toast(l.refreshed);
               },
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: Text(l.refresh),
