@@ -239,14 +239,17 @@ function rowEl(r) {
       'aria-selected': String(selected.has(e.p)), title: `${e.name}\n${e.cat === 'folder' ? '' : bytes(e.size) + (e.cloud ? ' (على OneDrive فقط)' : '')}`,
     }, h('div', { class: 'stand' }, face(e)), h('div', { class: 'name' }, h('bdi', {}, e.name)))));
 }
-const live = new Map();
+const live = new Map(); // row key -> its element
+/** Equal keys mean equal rows, so a redraw while the disk is being read leaves them alone. */
+const rowKey = (r) => (r.head ? `${r.y}|${r.cat}|${r.total}|${r.brief}`
+  : [r.y, r.from, columns, ...r.files.map((e) => `${e.p}|${e.mtime}|${e.icon ? e.icon.id + e.icon.color : ''}`)].join('\n'));
 /** Only the rows near the screen exist, so a hundred thousand files scroll smoothly. */
 function paint() {
   const v = $('view'), from = v.scrollTop - 500, to = v.scrollTop + v.clientHeight + 500;
-  const wanted = new Set(rows.filter((r) => r.y + SHELF > from && r.y < to));
-  for (const [r, el] of live) if (!wanted.has(r)) { el.remove(); live.delete(r); }
+  const wanted = new Map(rows.filter((r) => r.y + SHELF > from && r.y < to).map((r) => [r.key ||= rowKey(r), r]));
+  for (const [k, el] of live) if (!wanted.has(k)) { el.remove(); live.delete(k); }
   const canvas = v.firstElementChild;
-  for (const r of wanted) if (!live.has(r)) { const el = rowEl(r); live.set(r, el); canvas.append(el); }
+  for (const [k, r] of wanted) if (!live.has(k)) { const el = rowEl(r); live.set(k, el); canvas.append(el); }
 }
 function draw() {
   drawNav();
@@ -255,16 +258,20 @@ function draw() {
   $('back').disabled = !past.length;
   $('forward').disabled = !future.length;
   $('search').hidden = $('sort').hidden = view.kind === 'dupes';
-  live.clear();
-  if (view.kind === 'dupes') { rows = []; drawDupes(); return; }
+  if (view.kind === 'dupes') { rows = []; live.clear(); drawDupes(); return; }
   const v = $('view'), at = v.scrollTop, focused = document.activeElement?.dataset?.i;
   const height = layout();
   anchor = Math.min(anchor, Math.max(0, shown.length - 1));
-  if (!rows.length) { v.replaceChildren(emptyNote()); return; }
-  v.replaceChildren(h('div', { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': 'الملفات', style: `position:relative;height:${height + 20}px` }));
+  if (!rows.length) { live.clear(); v.replaceChildren(emptyNote()); return; }
+  if (v.firstElementChild?.getAttribute('role') !== 'listbox') {
+    live.clear();
+    v.replaceChildren(h('div', { role: 'listbox', 'aria-multiselectable': 'true', 'aria-label': 'الملفات', style: 'position:relative' }));
+  }
+  v.firstElementChild.style.height = `${height + 20}px`;
   v.scrollTop = at;
   paint();
-  if (focused != null) focusItem(anchor);
+  markSelection();
+  if (focused != null && document.activeElement?.dataset?.i == null) focusItem(anchor);
 }
 function emptyNote() {
   const note = (t, p, ...b) => h('div', { class: 'note' }, h('h3', {}, t), p && h('p', {}, p), h('div', { class: 'row' }, b));
