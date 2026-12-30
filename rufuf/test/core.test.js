@@ -116,3 +116,76 @@ test('icons are suggested from folder names', async () => {
   assert.equal(id('zzz'), undefined);
   assert.ok(search('ديسك', icons).some((i) => i.id === 'discord'));
 });
+
+test('text is taken from documents and searched whatever the spelling', async (t) => {
+  const { extractText, find } = require('../lib/text');
+  const { zipSync, strToU8 } = require('fflate');
+  const d = temp(t);
+  const zip = (parts) => Buffer.from(zipSync(Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, strToU8(v)]))));
+  const docx = put(d, 'a.docx', zip({ 'word/document.xml': '<w:p><w:r><w:t>عقد </w:t></w:r><w:r><w:t>الإيجار &amp; الصيانة</w:t></w:r></w:p><w:p><w:t>ثانيًا</w:t></w:p>' }));
+  assert.equal(await extractText(docx), 'عقد الإيجار & الصيانة\nثانيًا\n');
+  const xlsx = put(d, 'b.xlsx', zip({
+    'xl/sharedStrings.xml': '<sst><si><t>البند</t></si><si><t>أسمنت</t></si></sst>',
+    'xl/worksheets/sheet1.xml': '<row r="1"><c r="A1" t="s"><v>0</v></c></row><row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2"><v>450</v></c></row>',
+  }));
+  assert.equal(await extractText(xlsx), 'البند\nأسمنت\t450');
+  assert.equal(await extractText(put(d, 'c.txt', Buffer.from([0xe3, 0xd1, 0xcd, 0xc8, 0xc7]))), 'مرحبا');
+  assert.equal(find('نسخة من عقد الإيجار النهائي', 'الايجار').hit, 'الإيجار');
+  assert.equal(find('المدرسة', 'مدرسه').hit, 'مدرسة');
+  assert.equal(find('abc', 'xyz'), null);
+});
+
+test('text is taken from a PDF', async (t) => {
+  const { extractText } = require('../lib/text');
+  assert.match(await extractText(path.join(__dirname, 'fixtures/example.pdf')), /Concrete quantities/);
+});
+
+test('sizes add up through the folders, and follow a deletion', async (t) => {
+  const { Usage } = require('../lib/usage');
+  const d = temp(t);
+  put(d, 'a/1.bin', Buffer.alloc(1000)); put(d, 'a/b/2.bin', Buffer.alloc(3000)); put(d, 'c.bin', Buffer.alloc(500));
+  put(d, 'Windows/x.dll', Buffer.alloc(100));
+  const u = new Usage(d);
+  const s = await u.measure();
+  assert.equal(s.total, 4600);
+  assert.equal(s.big[0].name, '2.bin');
+  assert.equal(s.big.find((f) => f.name === 'x.dll').system, true);
+  assert.deepEqual((await u.children(d)).items.map((i) => [i.name, i.size]), [['a', 4000], ['c.bin', 500], ['Windows', 100]]);
+  u.remove(path.join(d, 'a', 'b'), 3000);
+  assert.equal(u.summary().total, 1600);
+  assert.equal(u.dirs.get(path.join(d, 'a')), 1000);
+});
+
+test('downloads are tidied without replacing anything, and put back', async (t) => {
+  const { plan, tidy, undo } = require('../lib/tidy');
+  const d = temp(t);
+  put(d, 'photo.jpg', 'new'); put(d, 'صور/photo.jpg', 'old'); put(d, 'a.pdf', 'x'); put(d, 'setup.exe', 'x');
+  put(d, 'odd.xyz', 'x'); put(d, 'film.mp4', 'x'); put(d, 'film.mp4.crdownload', 'x'); put(d, 'empty.pdf', '');
+  assert.deepEqual(await plan(d), { moves: [], pending: true }); // all just arrived
+  assert.equal((await plan(d, { since: Date.now() + 1000 })).moves.length, 0);
+  const { moves } = await plan(d, { quiet: 0 });
+  assert.deepEqual(moves.map((m) => m.name).sort(), ['a.pdf', 'photo.jpg', 'setup.exe']);
+  const { done } = await tidy(d, moves);
+  assert.equal(fs.readFileSync(path.join(d, 'صور/photo.jpg'), 'utf8'), 'old');
+  assert.equal(fs.readFileSync(path.join(d, 'صور/photo (2).jpg'), 'utf8'), 'new');
+  assert.deepEqual((await undo(done)).failed, []);
+  assert.equal(fs.readFileSync(path.join(d, 'photo.jpg'), 'utf8'), 'new');
+  assert.ok(!fs.existsSync(path.join(d, 'PDF')) && fs.existsSync(path.join(d, 'صور/photo.jpg')));
+});
+
+test('of equal pictures the HEIC stays, otherwise the one with more pixels', () => {
+  const { bestFirst } = require('../lib/similar');
+  const f = (name, w, h, size) => ({ name, p: name, w, h, size });
+  assert.equal(bestFirst([f('a.jpg', 4000, 3000, 4e6), f('a.heic', 4000, 3000, 2e6)])[0].name, 'a.heic');
+  assert.equal(bestFirst([f('a.heic', 1000, 750, 2e6), f('a.jpg', 4000, 3000, 4e6)])[0].name, 'a.jpg');
+});
+
+test('a JPG made from HEIC keeps the date and the colour profile', () => {
+  const { readHeicMeta, addToJpeg } = require('../lib/heicmeta');
+  const m = readHeicMeta(fs.readFileSync(path.join(__dirname, 'fixtures/exif.heic')));
+  assert.ok(m.tiff.includes('2024:05:01 10:20:30') && m.tiff.includes('TestCam'));
+  assert.equal(m.icc.toString('latin1', 36, 40), 'acsp');
+  const j = addToJpeg(Buffer.from([0xff, 0xd8, 0xff, 0xd9]), m);
+  assert.equal(j.toString('latin1', 6, 10), 'Exif');
+  assert.deepEqual(readHeicMeta(Buffer.from('not a heic')), { tiff: null, icc: null });
+});

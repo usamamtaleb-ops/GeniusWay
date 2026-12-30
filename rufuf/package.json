@@ -1,7 +1,7 @@
 {
   "name": "rufuf",
   "productName": "رفوف",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "متصفح ملفات لويندوز: كل نوع على رف، ويفتح HEIC، ويجد المكرر",
   "author": "GeniusWay",
@@ -14,7 +14,10 @@
     "icons": "node tools/build-icons.mjs"
   },
   "dependencies": {
-    "heic-decode": "^2.1.0"
+    "fflate": "^0.8.4",
+    "heic-decode": "^2.1.0",
+    "image-size": "^2.4.0",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "electron": "^45.8.3",
@@ -34,7 +37,13 @@
       "lib/**",
       "ui/**",
       "package.json",
-      "!node_modules/libheif-js/libheif-wasm/*.mjs"
+      "!node_modules/libheif-js/libheif-wasm/*.mjs",
+      "!node_modules/pdfjs-dist/**",
+      "node_modules/pdfjs-dist/{package.json,LICENSE}",
+      "node_modules/pdfjs-dist/build/{pdf,pdf.worker,pdf.renderer}.min.mjs",
+      "node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.mjs",
+      "node_modules/pdfjs-dist/{cmaps,standard_fonts,wasm}/**",
+      "!node_modules/@napi-rs/**"
     ],
     "electronLanguages": [
       "ar",
@@ -64,6 +73,10 @@
         "description": "HEIC photo",
         "icon": "build/icon.ico"
       }
+    ],
+    "asarUnpack": [
+      "node_modules/pdfjs-dist/legacy/**",
+      "node_modules/pdfjs-dist/package.json"
     ]
   }
 }

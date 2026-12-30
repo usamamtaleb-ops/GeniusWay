@@ -68,4 +68,4 @@ async function walk(roots, { onBatch, cancelled = () => false }) {
   return { unreadable };
 }
 
-module.exports = { walk, listDir };
+module.exports = { walk, listDir, SKIP, isCloudOnly };

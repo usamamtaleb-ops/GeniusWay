@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' picture: data: blob:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' picture: data: blob:; media-src picture:; font-src 'self' data: blob:; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'">
 <title>رفوف</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -17,6 +17,7 @@
     <button id="forward" class="icon-btn" aria-label="تقدّم" title="تقدّم"></button>
     <div id="where"></div>
     <input id="search" type="search" placeholder="ابحث بالاسم هنا" aria-label="بحث بالاسم">
+    <button id="deep" class="outline" hidden>داخل الملفات</button>
     <select id="sort" aria-label="الترتيب">
       <option value="new">الأحدث أولًا</option>
       <option value="old">الأقدم أولًا</option>
@@ -28,7 +29,7 @@
   <div id="view" tabindex="-1"></div>
   <footer id="selection" hidden></footer>
 </main>
-<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="عارض الصور"></div>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="معاينة"></div>
 <div id="menu" role="menu" hidden></div>
 <dialog id="dialog"></dialog>
 <div id="toast" role="status"></div>

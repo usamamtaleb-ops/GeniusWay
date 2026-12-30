@@ -40,10 +40,12 @@ function count(n, [one, two, few, many]) {
   const r = plural.select(n);
   return `${num(n)} ${r === 'few' || n === 0 ? few : r === 'many' ? many : one.split(' ')[0]}`;
 }
-const FILES = ['ملف واحد', 'ملفان', 'ملفات', 'ملفًا'];
-const ITEMS = ['عنصر واحد', 'عنصران', 'عناصر', 'عنصرًا'];
-const COPIES = ['نسخة واحدة', 'نسختان', 'نسخ', 'نسخة'];
-const FOLDERS = ['مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا'];
+// The dual is in the form that follows a verb or another noun, so every sentence is built that way.
+const FILES = ['ملف واحد', 'ملفين', 'ملفات', 'ملفًا'];
+const ITEMS = ['عنصر واحد', 'عنصرين', 'عناصر', 'عنصرًا'];
+const PHOTOS = ['صورة واحدة', 'صورتين', 'صور', 'صورة'];
+const COPIES = ['نسخة واحدة', 'نسختين', 'نسخ', 'نسخة'];
+const FOLDERS = ['مجلد واحد', 'مجلدين', 'مجلدات', 'مجلدًا'];
 function bytes(n) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
@@ -97,11 +99,16 @@ let shown = [];            // files in the order they appear on screen
 let selected = new Set();  // paths
 let anchor = 0;
 let ids = 0;
-const dupes = { state: 'idle', roots: null, groups: [], going: new Map(), cat: null };
+const newHunt = () => ({ state: 'idle', roots: null, groups: [], going: new Map(), cat: null });
+const hunts = { dupes: newHunt(), similar: newHunt() }; // same files, and pictures that look the same
+const usage = { state: 'idle' };
+const finding = { state: 'idle', hits: [] };
+// Pages that are not shelves, and how each is drawn.
+const PAGES = { dupes: () => drawHunt(), similar: () => drawHunt(), usage: () => drawUsage(), find: () => drawFind() };
 const iconById = (id) => icons.find((i) => i.id === id);
 
 /* ---------- navigation ---------- */
-const same = (a, b) => a.kind === b.kind && a.dir === b.dir && a.cat === b.cat;
+const same = (a, b) => a.kind === b.kind && a.dir === b.dir && a.cat === b.cat && a.q === b.q;
 function go(next, { replace } = {}) {
   if (!replace && !same(next, view)) { past.push({ ...view, scroll: $('view').scrollTop }); future.length = 0; }
   show(next);
@@ -111,7 +118,19 @@ function step(from, to) {
   to.push({ ...view, scroll: $('view').scrollTop });
   show(from.pop());
 }
+let deep = localStorage.getItem('deep') !== 'no'; // a folder shows what its inner folders hold too
+let inside = null; // { id, top } of the walk that fills the open folder
+async function readInside(at) {
+  const id = `i${++ids}`;
+  inside = { id, top: new Set(entries.map((e) => e.p)), busy: true };
+  drawWhere();
+  await api.walk(id, [at.dir]);
+  if (inside?.id !== id) return;
+  inside.busy = false;
+  draw();
+}
 async function show(next) {
+  if (inside) { api.cancel(inside.id); inside = null; }
   view = next;
   selected.clear();
   error = null;
@@ -121,7 +140,7 @@ async function show(next) {
     draw();
     const r = await api.list(`l${++ids}`, view.dir);
     if (view !== next) return; // already elsewhere
-    if (r.error) error = r.error; else entries = r.data;
+    if (r.error) error = r.error; else { entries = r.data; if (deep) readInside(next); }
   } else entries = library;
   draw();
   $('view').scrollTop = next.scroll || 0;
@@ -139,9 +158,15 @@ async function readHome() {
 }
 let drawSoon;
 api.onBatch((id, batch) => {
+  if (id === inside?.id) {
+    // The folder's own files are listed already.
+    for (const e of batch) if (!inside.top.has(e.p)) entries.push(e);
+    drawSoon ||= setTimeout(() => { drawSoon = null; draw(); }, 600);
+    return;
+  }
   if (id !== libraryId) return;
   for (const e of batch) library.push(e);
-  drawSoon ||= setTimeout(() => { drawSoon = null; if (view.kind !== 'dupes') draw(); else drawNav(); }, 600);
+  drawSoon ||= setTimeout(() => { drawSoon = null; if (!(view.kind in PAGES) && view.kind !== 'dir') draw(); else drawNav(); }, 600);
 });
 
 /* ---------- side panel ---------- */
@@ -154,13 +179,17 @@ function drawNav() {
   const at = $('nav').scrollTop;
   $('nav').replaceChildren(
     btn('البيت', { kind: 'home' }),
+    h('h2', {}, 'توفير المساحة'),
     btn('الملفات المكررة', { kind: 'dupes' }),
+    btn('الصور المتشابهة', { kind: 'similar' }),
+    btn('ما يملأ القرص', { kind: 'usage' }),
     h('h2', {}, 'حسب النوع'),
     ...CATS.filter(([id]) => n[id]).map(([id, name]) => btn(name, { kind: 'cat', cat: id }, { color: id, count: n[id] })),
     h('h2', {}, 'الأماكن'),
     ...home.map((d) => btn(PLACES[base(d).toLowerCase()] || base(d), { kind: 'dir', dir: d }, { title: d })),
     ...drives.map((d) => btn(d === '/' ? 'النظام' : `القرص ${d[0]}`, { kind: 'dir', dir: d })),
-    h('button', { onclick: editHome }, 'مجلدات البيت…'));
+    h('button', { onclick: editHome }, 'مجلدات البيت…'),
+    h('button', { onclick: tidyDialog }, 'ترتيب التنزيلات…'));
   $('nav').scrollTop = at;
 }
 const PLACES = { desktop: 'سطح المكتب', documents: 'المستندات', downloads: 'التنزيلات', pictures: 'مجلد الصور', videos: 'مجلد الفيديو', music: 'مجلد الموسيقى' };
@@ -236,7 +265,7 @@ function rowEl(r) {
   return h('div', { class: 'shelf', role: 'row', style: `top:${r.y}px;--c:var(--${r.cat});grid-template-columns:repeat(${columns},1fr)` },
     r.files.map((e, i) => h('div', {
       class: 'item', role: 'option', tabindex: r.from + i === anchor ? 0 : -1, 'data-i': r.from + i,
-      'aria-selected': String(selected.has(e.p)), title: `${e.name}\n${e.cat === 'folder' ? '' : bytes(e.size) + (e.cloud ? ' (على OneDrive فقط)' : '')}`,
+      'aria-selected': String(selected.has(e.p)), title: `${e.p}\n${e.cat === 'folder' ? '' : bytes(e.size) + (e.cloud ? ' (على OneDrive فقط)' : '')}`,
     }, h('div', { class: 'stand' }, face(e)), h('div', { class: 'name' }, h('bdi', {}, e.name)))));
 }
 const live = new Map(); // row key -> its element
@@ -257,8 +286,9 @@ function draw() {
   drawSelection();
   $('back').disabled = !past.length;
   $('forward').disabled = !future.length;
-  $('search').hidden = $('sort').hidden = view.kind === 'dupes';
-  if (view.kind === 'dupes') { rows = []; live.clear(); drawDupes(); return; }
+  $('search').hidden = $('sort').hidden = view.kind in PAGES;
+  $('deep').hidden = view.kind in PAGES || !$('search').value.trim();
+  if (view.kind in PAGES) { rows = []; shown = []; live.clear(); PAGES[view.kind](); return; }
   const v = $('view'), at = v.scrollTop, focused = document.activeElement?.dataset?.i;
   const height = layout();
   anchor = Math.min(anchor, Math.max(0, shown.length - 1));
@@ -278,18 +308,21 @@ function emptyNote() {
   if (error) {
     return note('تعذّر فتح هذا المجلد', error === 'ENOENT' ? 'المجلد غير موجود. ربما نُقل أو حُذف أو فُصل القرص.' : error === 'EPERM' || error === 'EACCES' ? 'ويندوز لا يسمح لحسابك بقراءته.' : `رمز الخطأ: ${error}`);
   }
-  if ($('search').value.trim()) return note('لا يوجد اسم مطابق', 'جرّب كلمة أقصر، أو ابحث من البيت لتشمل كل مجلداتك.');
+  if ($('search').value.trim()) return note('لا يوجد اسم مطابق', 'جرّب كلمة أقصر، أو ابحث عن الكلمة داخل الملفات نفسها.', h('button', { class: 'main', onclick: searchInside }, 'ابحث داخل الملفات'));
   if (view.kind === 'dir') return note('هذا المجلد فارغ');
   if (walking) return note('أقرأ ملفاتك…');
   return note('لا توجد ملفات في البيت', 'أضف المجلدات التي تحفظ فيها ملفاتك.', h('button', { class: 'main', onclick: editHome }, 'إضافة مجلد'));
 }
 function drawWhere() {
   const w = $('where');
-  if (view.kind !== 'dir') { w.replaceChildren({ home: 'البيت', dupes: 'الملفات المكررة', cat: catName[view.cat] }[view.kind]); return; }
+  if (view.kind !== 'dir') { w.replaceChildren({ home: 'البيت', dupes: 'الملفات المكررة', similar: 'الصور المتشابهة', usage: 'ما يملأ القرص', find: `«${view.q}» داخل الملفات`, cat: catName[view.cat] }[view.kind]); return; }
   const parts = [];
   for (let d = view.dir; ; d = parent(d)) { parts.unshift(d); if (parent(d) === d || parent(d).length >= d.length) break; }
   w.replaceChildren(...parts.flatMap((d, i) => [i ? h('span', { class: 'sep' }, '‹') : null,
-    h('button', { title: d, onclick: () => go({ kind: 'dir', dir: d }) }, h('bdi', {}, base(d)))]).filter(Boolean));
+    h('button', { title: d, onclick: () => go({ kind: 'dir', dir: d }) }, h('bdi', {}, base(d)))]).filter(Boolean),
+  h('label', { class: 'deep', title: 'يعرض ملفات كل المجلدات التي بداخله مهما كان عمقها' },
+    h('input', { type: 'checkbox', checked: deep, onchange: (ev) => { deep = ev.target.checked; localStorage.setItem('deep', deep ? 'yes' : 'no'); reload(); } }),
+    inside?.busy ? 'أقرأ ما بداخله…' : 'مع ما بداخل مجلداته'));
 }
 
 /* ---------- selecting and acting ---------- */
@@ -329,6 +362,9 @@ async function openEntry(e) {
     openViewer(list.includes(e) ? list : [e], e);
     return;
   }
+  openOutside(e);
+}
+async function openOutside(e) {
   const problem = await api.open(e.p);
   if (problem) toast(`لم يُفتح الملف. قد لا يوجد على الجهاز برنامج يفتح ${ext(e.name)}.`);
 }
@@ -337,11 +373,18 @@ function forget(paths) {
   library = library.filter((e) => !gone.has(e.p));
   entries = view.kind === 'dir' ? entries.filter((e) => !gone.has(e.p)) : library;
   for (const p of paths) selected.delete(p);
+  for (const S of Object.values(hunts)) {
+    for (const g of S.groups) { g.files = g.files.filter((f) => !gone.has(f.p)); for (const p of paths) S.going.get(g.id).delete(p); }
+    S.groups = S.groups.filter((g) => g.files.length > 1);
+    // With copies gone from elsewhere, one still has to stay.
+    for (const g of S.groups) { const m = S.going.get(g.id); if (m.size >= g.files.length) m.delete(g.files[0].p); }
+  }
+  finding.hits = finding.hits.filter((e) => !gone.has(e.p));
 }
 async function trashEntries(list) {
   if (!list.length) return false;
   const what = list.length === 1 ? `«${list[0].name}»` : count(list.length, ITEMS);
-  if (!await confirmBox('نقل إلى سلة المحذوفات؟', `سيُنقل ${what} إلى سلة المحذوفات، ويمكنك استعادته منها.`, 'نقل إلى السلة')) return false;
+  if (!await confirmBox('نقل إلى سلة المحذوفات؟', `هذا ينقل ${what} إلى سلة المحذوفات، ويمكنك الاستعادة منها.`, 'نقل إلى السلة')) return false;
   const r = await api.trash(list.map((e) => e.p));
   forget(r.gone);
   draw();
@@ -350,13 +393,15 @@ async function trashEntries(list) {
 }
 function drawSelection() {
   const list = chosen(), bar = $('selection');
-  bar.hidden = !list.length || view.kind === 'dupes';
+  bar.hidden = !list.length || view.kind in PAGES;
   if (bar.hidden) return;
   const size = list.reduce((s, e) => s + e.size, 0);
   const folders = list.filter((e) => e.cat === 'folder');
   bar.replaceChildren(...[
-    h('div', { class: 'what' }, list.length === 1 ? h('bdi', {}, list[0].name) : count(list.length, ITEMS), size ? `  ${bytes(size)}` : ''),
+    h('div', { class: 'what' }, list.length === 1 ? h('bdi', {}, list[0].name) : `حددت ${count(list.length, ITEMS)}`, size ? `  ${bytes(size)}` : ''),
     list.length === 1 && h('button', { onclick: () => openEntry(list[0]) }, 'فتح'),
+    list.length === 1 && previewKind(list[0]) && h('button', { title: 'مسطرة المسافة', onclick: () => preview(list[0]) }, 'معاينة'),
+    list.every(isHeic) && h('button', { onclick: () => convert(list) }, 'تحويل إلى JPG'),
     folders.length === list.length && h('button', { onclick: () => iconDialog(folders) }, 'تغيير الأيقونة'),
     list.length === 1 && h('button', { onclick: () => api.reveal(list[0].p) }, 'إظهار في ويندوز'),
     h('button', { class: 'danger', onclick: () => trashEntries(list) }, 'نقل إلى السلة'),
@@ -370,10 +415,12 @@ function contextMenu(x, y) {
   const one = list.length === 1;
   m.replaceChildren(...[
     one && item('فتح', () => openEntry(list[0])),
+    one && previewKind(list[0]) && item('معاينة', () => preview(list[0])),
+    list.every(isHeic) && item('تحويل إلى JPG…', () => convert(list)),
     one && list[0].cat === 'image' && item('فتح بالبرنامج الافتراضي', () => api.open(list[0].p)),
-    one && list[0].cat !== 'folder' && view.kind !== 'dir' && item('فتح المجلد الذي يحويه', () => go({ kind: 'dir', dir: parent(list[0].p) })),
+    one && parent(list[0].p) !== view.dir && item('فتح المجلد الذي يحويه', () => go({ kind: 'dir', dir: parent(list[0].p) })),
     list.every((e) => e.cat === 'folder') && item('تغيير الأيقونة…', () => iconDialog(list)),
-    one && list[0].cat === 'folder' && item('البحث عن المكرر هنا', () => { go({ kind: 'dupes' }); startDupes([list[0].p]); }),
+    one && list[0].cat === 'folder' && item('البحث عن المكرر هنا', () => { go({ kind: 'dupes' }); startHunt('dupes', [list[0].p]); }),
     one && item('إظهار في ويندوز', () => api.reveal(list[0].p)),
     item('نقل إلى السلة', () => trashEntries(list), 'danger'),
   ].filter(Boolean));
@@ -443,10 +490,24 @@ function suggestDialog() {
       h('button', { onclick: () => d.close() }, 'إلغاء')));
 }
 
-/* ---------- picture viewer ---------- */
+/* ---------- viewer: pictures, and previews of other files ---------- */
 let photo = null;
+const isHeic = (e) => /\.(heic|heif|hif)$/i.test(e.name);
+function previewKind(e) {
+  if (e.cloud) return null; // opening it here would download it
+  if (e.cat === 'image') return 'image';
+  if (e.cat === 'pdf') return 'pdf';
+  if (/\.(docx|docm|dotx|odt|txt|md|csv|xlsx|xlsm|ods|pptx|pptm|ppsx|odp)$/i.test(e.name)) return 'text';
+  if (/\.(mp4|m4v|webm|mov|mkv)$/i.test(e.name)) return 'video';
+  if (/\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)$/i.test(e.name)) return 'audio';
+  return null;
+}
+function preview(e) {
+  const list = shown.filter(previewKind);
+  openViewer(list.includes(e) ? list : [e], e);
+}
 function openViewer(list, e) { photo = { list, at: list.indexOf(e), zoom: 1, x: 0, y: 0 }; drawViewer(); }
-function closeViewer() { photo = null; $('viewer').hidden = true; $('viewer').replaceChildren(); focusItem(anchor); }
+function closeViewer() { photo?.done?.(); photo = null; $('viewer').hidden = true; $('viewer').replaceChildren(); focusItem(anchor); }
 function turn(by) {
   const to = photo.at + by;
   if (to < 0 || to >= photo.list.length) return;
@@ -454,36 +515,109 @@ function turn(by) {
   drawViewer();
 }
 function zoomTo(z) {
+  const img = $('viewer').querySelector('.stage > img');
+  if (!img) return;
   photo.zoom = Math.min(8, Math.max(1, z));
   if (photo.zoom === 1) photo.x = photo.y = 0;
-  const img = $('viewer').querySelector('.stage img');
-  if (img) img.style.transform = `translate(${photo.x}px,${photo.y}px) scale(${photo.zoom})`;
+  img.style.transform = `translate(${photo.x}px,${photo.y}px) scale(${photo.zoom})`;
 }
-function drawViewer() {
-  const e = photo.list[photo.at], v = $('viewer');
-  v.hidden = false;
-  const wait = h('div', { class: 'wait' }, 'أفتح الصورة…');
+function showPicture(e, stage, wait, size) {
   const img = h('img', { alt: e.name, draggable: 'false', src: pic('full', e.p),
     onload: () => { wait.remove(); size.textContent = `\u2066${img.naturalWidth}×${img.naturalHeight}\u2069  ${bytes(e.size)}`; },
     onerror: () => { img.remove(); wait.textContent = 'تعذّر فتح هذه الصورة. قد يكون الملف تالفًا أو بصيغة غير مدعومة.'; } });
-  const size = h('span', {});
-  const stage = h('div', { class: 'stage' }, wait, img,
-    h('button', { class: 'side prev', 'aria-label': 'السابقة', onclick: () => turn(-1), disabled: photo.at === 0 }, svg('right')),
-    h('button', { class: 'side next', 'aria-label': 'التالية', onclick: () => turn(1), disabled: photo.at === photo.list.length - 1 }, svg('left')));
+  stage.append(img);
   stage.addEventListener('wheel', (w) => zoomTo(photo.zoom * (w.deltaY < 0 ? 1.2 : 1 / 1.2)), { passive: true });
   img.addEventListener('dblclick', () => zoomTo(photo.zoom > 1 ? 1 : 2.5));
   img.addEventListener('pointerdown', (p) => { if (photo.zoom > 1) img.setPointerCapture(p.pointerId); });
   img.addEventListener('pointermove', (p) => { if (img.hasPointerCapture(p.pointerId)) { photo.x += p.movementX; photo.y += p.movementY; zoomTo(photo.zoom); } });
+}
+function showMedia(e, stage, wait, kind) {
+  const el = h(kind, { controls: true, src: pic('media', e.p), onloadedmetadata: () => wait.remove(),
+    onerror: () => { el.remove(); wait.textContent = 'لا يمكن تشغيل هذه الصيغة هنا. افتح الملف ببرنامجه.'; } });
+  stage.append(el);
+}
+async function showText(e, stage, wait) {
+  const { data, error: bad } = await api.text(`t${++ids}`, e.p);
+  if (!stage.isConnected) return;
+  if (bad || !data?.trim()) { wait.textContent = bad ? 'تعذّرت قراءة هذا الملف. قد يكون تالفًا أو محميًا بكلمة مرور.' : 'لا يوجد نص في هذا الملف.'; return; }
+  wait.remove();
+  stage.append(h('div', { class: 'reader', tabindex: 0 }, h('small', {}, e.cat === 'word' || e.cat === 'excel' || e.cat === 'slides' ? 'النص فقط، دون التنسيق والصور' : ''),
+    ...data.split('\n').map((l) => h('p', { dir: 'auto' }, l))));
+}
+let pdfjs;
+async function showPdf(e, stage, wait) {
+  const base = new URL('../node_modules/pdfjs-dist/', import.meta.url).href;
+  let task;
+  try {
+    if (!pdfjs) {
+      pdfjs = await import(base + 'build/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = base + 'build/pdf.worker.min.mjs';
+    }
+    task = pdfjs.getDocument({ data: await api.read(e.p), cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/', wasmUrl: base + 'wasm/', isEvalSupported: false, useSystemFonts: false });
+    const doc = await task.promise;
+    if (!stage.isConnected) { task.destroy(); return; }
+    wait.remove();
+    const pages = h('div', { class: 'pages', tabindex: 0 });
+    stage.append(pages);
+    const first = await doc.getPage(1), shape = first.getViewport({ scale: 1 });
+    // Pages are drawn when they come near the screen.
+    const watch = new IntersectionObserver(async (seen) => {
+      for (const { isIntersecting, target } of seen) {
+        if (!isIntersecting) continue;
+        watch.unobserve(target);
+        const page = await doc.getPage(+target.dataset.page), box = page.getViewport({ scale: 1 });
+        const at = page.getViewport({ scale: (target.clientWidth / box.width) * Math.min(2, devicePixelRatio) });
+        target.style.aspectRatio = `${box.width}/${box.height}`;
+        target.width = at.width; target.height = at.height;
+        await page.render({ canvas: target, canvasContext: target.getContext('2d'), viewport: at }).promise.catch(() => {});
+      }
+    }, { root: pages, rootMargin: '600px' });
+    for (let i = 1; i <= doc.numPages; i++) {
+      const c = h('canvas', { dir: 'ltr', 'data-page': i, // letters are placed from their left edge
+        'aria-label': `صفحة ${i}`, style: `aspect-ratio:${shape.width}/${shape.height}` });
+      pages.append(c);
+      watch.observe(c);
+    }
+    photo.done = () => { watch.disconnect(); task.destroy(); };
+  } catch (err) {
+    task?.destroy();
+    wait.textContent = err?.name === 'PasswordException' ? 'هذا الملف محمي بكلمة مرور. افتحه ببرنامجه.' : 'تعذّرت معاينة هذا الملف. قد يكون تالفًا.';
+  }
+}
+function drawViewer() {
+  const e = photo.list[photo.at], v = $('viewer'), kind = previewKind(e) || 'image';
+  photo.done?.();
+  photo.done = null;
+  v.hidden = false;
+  const wait = h('div', { class: 'wait' }, 'أفتح الملف…');
+  const size = h('span', {}, bytes(e.size));
+  const stage = h('div', { class: 'stage' }, wait,
+    h('button', { class: 'side prev', 'aria-label': 'السابق', onclick: () => turn(-1), disabled: photo.at === 0 }, svg('right')),
+    h('button', { class: 'side next', 'aria-label': 'التالي', onclick: () => turn(1), disabled: photo.at === photo.list.length - 1 }, svg('left')));
   v.replaceChildren(h('div', { class: 'top' },
     h('button', { class: 'icon-btn', 'aria-label': 'إغلاق', title: 'إغلاق (Esc)', onclick: closeViewer }, svg('close')),
     h('div', { class: 'title' }, h('bdi', {}, e.name), size),
     photo.list.length > 1 && h('span', {}, `${num(photo.at + 1)} من ${num(photo.list.length)}`),
+    kind !== 'image' && h('button', { onclick: () => openOutside(e) }, 'فتح ببرنامجه'),
+    isHeic(e) && h('button', { onclick: () => convert([e]) }, 'تحويل إلى JPG'),
     h('button', { onclick: () => api.reveal(e.p) }, 'إظهار في ويندوز'),
     h('button', { class: 'danger', onclick: deletePhoto }, 'نقل إلى السلة')), stage);
+  ({ image: showPicture, pdf: showPdf, text: showText, video: showMedia, audio: showMedia })[kind](e, stage, wait, kind === 'image' ? size : kind);
   v.querySelector('button').focus();
   const next = photo.list[photo.at + 1];
-  if (next) setTimeout(() => { if (photo?.list[photo.at] === e) new Image().src = pic('full', next.p); }, 400);
+  if (next?.cat === 'image') setTimeout(() => { if (photo?.list[photo.at] === e) new Image().src = pic('full', next.p); }, 400);
 }
+async function convert(list) {
+  if (list.length > 1 && !await confirmBox(`تحويل ${count(list.length, PHOTOS)} إلى JPG؟`, 'تُحفظ نسخة JPG بجانب كل صورة ومعها تاريخ التصوير ومكانه، وتبقى صور HEIC كما هي. نسخ JPG أكبر حجمًا غالبًا.', 'تحويل')) return;
+  const id = `c${++ids}`;
+  converting = id;
+  toast('أحوّل الصور…');
+  const r = await api.toJpg(id, list.map((e) => e.p));
+  converting = null;
+  toast(r.failed.length ? `حُوّلت ${num(r.made.length)} وتعذّر تحويل ${num(r.failed.length)}.` : r.made.length === 1 ? `حُفظت: ${base(r.made[0])}` : `انتهى تحويل ${count(r.made.length, PHOTOS)}، وكل نسخة بجانب أصلها`);
+  if (!photo) reload();
+}
+let converting = null;
 async function deletePhoto() {
   const e = photo.list[photo.at];
   if (!await trashEntries([e])) return;
@@ -493,86 +627,108 @@ async function deletePhoto() {
   drawViewer();
 }
 
-/* ---------- duplicates ---------- */
-async function startDupes(roots) {
-  const id = `d${++ids}`;
-  Object.assign(dupes, { state: 'busy', id, roots, groups: [], going: new Map(), cat: null, progress: null });
+/* ---------- copies: identical files, and pictures that look the same ---------- */
+const HUNT = {
+  dupes: {
+    title: 'ابحث عن الملفات المكررة', none: 'لا توجد ملفات مكررة', busy: 'أبحث عن المكرر…', over: 'انتهى البحث عن المكرر',
+    text: 'أقارن محتوى الملفات نفسه لا أسماءها، فأجد النسخ حتى لو تغيّر اسمها. لا يُحذف شيء قبل أن تراجعه وتوافق عليه.',
+    hint: 'النسخة المقترح إبقاؤها هي الأقرب لأن تكون الأصلية. غيّر العلامات كما تشاء، وتبقى نسخة واحدة على الأقل دائمًا.',
+  },
+  similar: {
+    title: 'ابحث عن الصور المتشابهة', none: 'لا توجد صور متشابهة', busy: 'أبحث عن الصور المتشابهة…', over: 'انتهى البحث عن الصور المتشابهة',
+    text: 'أجد الصورة نفسها بصيغتين مثل HEIC وJPG، أو بحجم أصغر كالمرسلة عبر واتساب. قد يستغرق أول بحث وقتًا طويلًا إن كانت الصور كثيرة.',
+    hint: 'راجع كل مجموعة بعينك: اللقطات المتتابعة تتشابه وهي صور مختلفة. لذلك لا أضع علامة على شيء قبل أن تطلب.',
+  },
+};
+async function startHunt(kind, roots) {
+  const id = `d${++ids}`, S = hunts[kind];
+  Object.assign(S, newHunt(), { state: 'busy', id, roots });
   draw();
-  const r = await api.dupes(id, roots);
-  if (dupes.id !== id) return;
-  dupes.state = r.data ? 'done' : r.error ? 'failed' : 'idle';
-  dupes.groups = r.data || [];
+  const r = await api.dupes(id, roots, kind);
+  if (S.id !== id) return;
+  S.state = r.data ? 'done' : r.error ? 'failed' : 'idle';
+  S.groups = r.data || [];
   // One copy stays in each group: the one most likely to be the original.
-  for (const g of dupes.groups) dupes.going.set(g.id, new Set(g.files.slice(1).map((f) => f.p)));
-  if (view.kind === 'dupes') draw(); else toast('انتهى البحث عن المكرر');
+  for (const g of S.groups) S.going.set(g.id, new Set(kind === 'dupes' ? g.files.slice(1).map((f) => f.p) : []));
+  if (view.kind === kind) draw(); else toast(HUNT[kind].over);
 }
+const progressText = (p) => ({
+  scan: () => `قرأت ${count(p.done, FILES)}`,
+  compare: () => `أقارن ${num(p.done)} من ${num(p.total)}`,
+  verify: () => `أتأكد من التطابق الكامل: ${bytes(p.done)} من ${bytes(p.total)}`,
+  look: () => `نظرت في ${num(p.done)} من ${num(p.total)}`,
+  measure: () => `قست ${count(p.done, FILES)}، ${bytes(p.bytes)}`,
+  read: () => `قرأت ${num(p.done)} من ${num(p.total)}`,
+}[p.stage]());
 api.onProgress((id, p) => {
-  if (id !== dupes.id || dupes.state !== 'busy') return;
-  dupes.progress = p;
-  const t = document.getElementById('dupe-text'), b = document.getElementById('dupe-bar');
-  if (!t) return;
-  t.textContent = p.stage === 'scan' ? `قرأت ${count(p.done, FILES)}` : p.stage === 'compare' ? `أقارن ${num(p.done)} من ${num(p.total)}` : `أتأكد من التطابق الكامل: ${bytes(p.done)} من ${bytes(p.total)}`;
-  if (p.stage === 'scan') b.removeAttribute('value'); else { b.max = p.total; b.value = p.done; }
+  if (id === converting) { toast(`حوّلت ${num(p.done)} من ${num(p.total)}`); return; }
+  const now = hunts[view.kind] || (view.kind === 'usage' ? usage : finding);
+  const t = document.getElementById('busy-text'), b = document.getElementById('busy-bar');
+  if (id !== now.id || now.state !== 'busy' || !t) return;
+  t.textContent = progressText(p);
+  if (p.total == null) b.removeAttribute('value'); else { b.max = p.total; b.value = p.done; }
 });
+const busyNote = (title, id) => h('div', { class: 'note' }, h('h3', {}, title), h('p', { id: 'busy-text' }, 'أقرأ الملفات'),
+  h('progress', { id: 'busy-bar' }), h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'outline', onclick: () => api.cancel(id) }, 'إيقاف')));
 const LIMIT = 1500;
-const visibleGroups = () => dupes.groups.filter((g) => !dupes.cat || g.cat === dupes.cat).slice(0, LIMIT);
-function going() {
+const visibleGroups = (S) => S.groups.filter((g) => !S.cat || g.cat === S.cat).slice(0, LIMIT);
+function going(S) {
   const picks = [];
   let n = 0, size = 0;
-  for (const g of visibleGroups()) {
-    const paths = [...dupes.going.get(g.id)];
-    if (paths.length) picks.push({ id: g.id, paths });
-    n += paths.length; size += paths.length * g.size;
+  for (const g of visibleGroups(S)) {
+    const marked = g.files.filter((f) => S.going.get(g.id).has(f.p));
+    if (marked.length) picks.push({ id: g.id, paths: marked.map((f) => f.p) });
+    n += marked.length; size += marked.reduce((x, f) => x + f.size, 0);
   }
   return { picks, n, size };
 }
-function drawDupes() {
-  const v = $('view');
-  const pickAndStart = async () => { const p = await api.pickFolder(); if (p) startDupes([p]); };
-  const starts = () => [h('button', { class: 'main', onclick: () => startDupes(null) }, 'ابحث في البيت كله'), h('button', { class: 'outline', onclick: pickAndStart }, 'اختر مجلدًا أو قرصًا')];
-  if (dupes.state === 'idle' || dupes.state === 'failed') {
-    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, dupes.state === 'failed' ? 'توقف البحث بسبب خطأ. جرّب مرة أخرى.' : 'ابحث عن الملفات المكررة'),
-      h('p', {}, 'أقارن محتوى الملفات نفسه لا أسماءها، فأجد النسخ حتى لو تغيّر اسمها. لا يُحذف شيء قبل أن تراجعه وتوافق عليه.'), h('div', { class: 'row' }, starts())));
+function drawHunt() {
+  const v = $('view'), kind = view.kind, S = hunts[kind], T = HUNT[kind];
+  const starts = () => [h('button', { class: 'main', onclick: () => startHunt(kind, null) }, 'ابحث في البيت كله'),
+    h('button', { class: 'outline', onclick: async () => { const p = await api.pickFolder(); if (p) startHunt(kind, [p]); } }, 'اختر مجلدًا أو قرصًا')];
+  if (S.state === 'idle' || S.state === 'failed') {
+    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, S.state === 'failed' ? 'توقف البحث بسبب خطأ. جرّب مرة أخرى.' : T.title), h('p', {}, T.text), h('div', { class: 'row' }, starts())));
     return;
   }
-  if (dupes.state === 'busy') {
-    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, 'أبحث عن المكرر…'), h('p', { id: 'dupe-text' }, 'أقرأ الملفات'),
-      h('progress', { id: 'dupe-bar' }), h('div', { class: 'row', style: 'margin-top:16px' }, h('button', { class: 'outline', onclick: () => api.cancel(dupes.id) }, 'إيقاف'))));
-    return;
-  }
-  if (!dupes.groups.length) {
-    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, 'لا توجد ملفات مكررة'), h('p', {}, dupes.roots ? h('bdi', {}, dupes.roots[0]) : 'فحصت كل مجلدات البيت.'), h('div', { class: 'row' }, starts())));
+  if (S.state === 'busy') { v.replaceChildren(busyNote(T.busy, S.id)); return; }
+  if (!S.groups.length) {
+    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, T.none), h('p', {}, S.roots ? h('bdi', {}, S.roots[0]) : 'فحصت كل مجلدات البيت.'), h('div', { class: 'row' }, starts())));
     return;
   }
   const at = v.scrollTop;
   const total = {};
-  for (const g of dupes.groups) total[g.cat] = (total[g.cat] || 0) + 1;
-  const chip = (label, cat) => h('button', { class: 'chip', 'aria-pressed': String(dupes.cat === cat), onclick: () => { dupes.cat = cat; v.scrollTop = 0; drawDupes(); } }, label);
-  const action = h('button', { class: 'main', onclick: trashDupes });
-  const update = () => { const { n, size } = going(); action.disabled = !n; action.textContent = n ? `نقل ${count(n, COPIES)} إلى السلة (${bytes(size)})` : 'لم تحدد نسخًا'; };
-  const inView = visibleGroups();
+  for (const g of S.groups) total[g.cat] = (total[g.cat] || 0) + 1;
+  const chip = (label, cat) => h('button', { class: 'chip', 'aria-pressed': String(S.cat === cat), onclick: () => { S.cat = cat; v.scrollTop = 0; drawHunt(); } }, label);
+  const action = h('button', { class: 'main', onclick: () => trashCopies(kind) });
+  const update = () => { const { n, size } = going(S); action.disabled = !n; action.textContent = n ? `نقل ${count(n, COPIES)} إلى السلة (${bytes(size)})` : 'لم تحدد نسخًا'; };
+  const mark = (on) => { for (const g of visibleGroups(S)) S.going.set(g.id, new Set(on ? g.files.slice(1).map((f) => f.p) : [])); drawHunt(); };
   v.replaceChildren(h('div', { class: 'dupes' },
-    h('div', { class: 'top' }, chip('الكل', null), ...CATS.filter(([c]) => total[c]).map(([c, n]) => chip(`${n} ${num(total[c])}`, c)),
-      h('span', { style: 'flex:1' }), h('button', { onclick: () => { dupes.state = 'idle'; draw(); } }, 'بحث جديد'), action),
-    h('div', { class: 'top' }, 'النسخة المقترح إبقاؤها هي الأقرب لأن تكون الأصلية. غيّر العلامات كما تشاء، وتبقى نسخة واحدة على الأقل دائمًا.',
-      dupes.groups.length > LIMIT ? ` تظهر أكبر ${num(LIMIT)} مجموعة أولًا.` : ''),
-    inView.map((g) => groupEl(g, update))));
+    h('div', { class: 'top' },
+      ...(kind === 'dupes' ? [chip('الكل', null), ...CATS.filter(([c]) => total[c]).map(([c, n]) => chip(`${n} ${num(total[c])}`, c))]
+        : [`عدد المجموعات: ${num(S.groups.length)}`, h('button', { class: 'outline', onclick: () => mark(true) }, 'أبقِ الأفضل في كل مجموعة'), h('button', { onclick: () => mark(false) }, 'إزالة كل العلامات')]),
+      h('span', { style: 'flex:1' }), h('button', { onclick: () => { S.state = 'idle'; draw(); } }, 'بحث جديد'), action),
+    h('div', { class: 'top' }, T.hint, S.groups.length > LIMIT ? ` تظهر أكبر ${num(LIMIT)} مجموعة أولًا.` : ''),
+    visibleGroups(S).map((g) => (kind === 'dupes' ? groupEl : photosEl)(S, g, update))));
   update();
   v.scrollTop = at;
 }
-function groupEl(g, update) {
-  const marks = dupes.going.get(g.id);
+/** Marks or unmarks a copy, never the last one that stays. */
+function toggle(S, g, p) {
+  const marks = S.going.get(g.id);
+  if (marks.delete(p)) return true;
+  if (marks.size + 1 < g.files.length) { marks.add(p); return true; }
+  toast('يجب أن تبقى نسخة واحدة. أزل العلامة عن نسخة أخرى أولًا.');
+  return false;
+}
+function groupEl(S, g, update) {
   const lines = h('div', { class: 'files' });
   const fill = () => lines.replaceChildren(
-    h('div', { class: 'title' }, h('bdi', {}, g.files[0].name), ' ', h('span', {}, `${count(g.files.length, COPIES)}، حجم الواحدة ${bytes(g.size)}`)),
+    h('div', { class: 'title' }, h('bdi', {}, g.files[0].name), ' ', h('span', {}, `عدد النسخ ${num(g.files.length)}، حجم الواحدة ${bytes(g.size)}`)),
     ...g.files.map((f) => {
-      const goes = marks.has(f.p);
+      const goes = S.going.get(g.id).has(f.p);
       return h('div', { class: `copy${goes ? ' going' : ''}` },
         h('input', { type: 'checkbox', checked: goes, 'aria-label': `حذف ${f.p}`, onchange: (ev) => {
-          if (!ev.target.checked) marks.delete(f.p);
-          else if (marks.size + 1 < g.files.length) marks.add(f.p);
-          else { ev.target.checked = false; toast('يجب أن تبقى نسخة واحدة. أزل العلامة عن نسخة أخرى أولًا.'); return; }
-          fill(); update();
+          if (toggle(S, g, f.p)) { fill(); update(); } else ev.target.checked = false;
         } }),
         h('span', { class: 'state' }, goes ? 'للحذف' : 'تبقى'),
         h('span', { class: 'path', title: f.p }, h('bdi', {}, f.p)),
@@ -581,30 +737,152 @@ function groupEl(g, update) {
   fill();
   return h('div', { class: 'group', style: `--c:var(--${g.cat})` }, h('div', { class: 'pic' }, face(g.files[0])), lines);
 }
-async function trashDupes() {
-  const { picks, n, size } = going();
+function photosEl(S, g, update) {
+  const box = h('div', { class: 'group photos', style: '--c:var(--image)' });
+  const fill = () => box.replaceChildren(...g.files.map((f) => {
+    const goes = S.going.get(g.id).has(f.p);
+    return h('div', { class: `photo${goes ? ' going' : ''}` },
+      h('button', { class: 'see', 'aria-label': `عرض ${f.name}`, title: f.p, onclick: () => openViewer(g.files, f) }, h('img', { alt: '', loading: 'lazy', src: pic('thumb', f.p) })),
+      h('div', { class: 'name' }, h('bdi', {}, f.name)),
+      h('small', {}, `${f.w ? `\u2066${f.w}×${f.h}\u2069  ` : ''}${bytes(f.size)}`),
+      h('label', {}, h('input', { type: 'checkbox', checked: goes, onchange: (ev) => { if (toggle(S, g, f.p)) { fill(); update(); } else ev.target.checked = false; } }), goes ? 'للحذف' : 'تبقى'));
+  }));
+  fill();
+  return box;
+}
+async function trashCopies(kind) {
+  const S = hunts[kind], { picks, n, size } = going(S);
   if (!await confirmBox(`نقل ${count(n, COPIES)} إلى السلة؟`, `تبقى نسخة من كل ملف في مكانها. تتحرر المساحة (${bytes(size)}) بعد أن تفرغ سلة المحذوفات من ويندوز، ويمكنك استعادة أي ملف قبل ذلك.`, 'نقل إلى السلة')) return;
   toast('أنقل النسخ إلى السلة…');
   const r = await api.trashDupes(picks);
-  const gone = new Set(r.gone);
   forget(r.gone);
-  for (const g of dupes.groups) { g.files = g.files.filter((f) => !gone.has(f.p)); for (const p of [...dupes.going.get(g.id)]) if (gone.has(p)) dupes.going.get(g.id).delete(p); }
-  dupes.groups = dupes.groups.filter((g) => g.files.length > 1);
   draw();
-  toast(r.failed.length ? `نُقلت ${num(r.gone.length)}، وبقيت ${num(r.failed.length)} لأنها تغيّرت بعد البحث أو مفتوحة في برنامج آخر.` : `نُقلت ${count(r.gone.length, COPIES)}. أفرغ سلة المحذوفات لتتحرر المساحة.`);
+  toast(r.failed.length ? `نُقلت ${num(r.gone.length)}، وبقيت ${num(r.failed.length)} لأنها تغيّرت بعد البحث أو مفتوحة في برنامج آخر.` : `انتهى نقل ${count(r.gone.length, COPIES)}. أفرغ سلة المحذوفات لتتحرر المساحة.`);
 }
+
+/* ---------- what fills the disk ---------- */
+async function measure(dir) {
+  const id = `u${++ids}`;
+  Object.assign(usage, { state: 'busy', id, root: dir, dir, tab: 'folders' });
+  draw();
+  const r = await api.usage(id, dir);
+  if (usage.id !== id) return;
+  usage.state = r.data ? 'done' : r.error ? 'failed' : 'idle';
+  usage.sum = r.data;
+  if (r.data) { usage.root = r.data.root; await openUsage(r.data.root); } else if (view.kind === 'usage') draw();
+}
+async function openUsage(dir) {
+  const r = await api.usageDir(`v${++ids}`, dir);
+  if (r.error) { toast('تعذّرت قراءة هذا المجلد.'); return; }
+  Object.assign(usage, { dir, list: r.data });
+  if (view.kind === 'usage') { $('view').scrollTop = 0; draw(); }
+}
+function drawUsage() {
+  const v = $('view');
+  if (usage.state === 'busy') { v.replaceChildren(busyNote('أقيس الأحجام…', usage.id)); return; }
+  if (usage.state !== 'done' || !usage.list) {
+    v.replaceChildren(h('div', { class: 'note' }, h('h3', {}, usage.state === 'failed' ? 'توقف القياس بسبب خطأ. جرّب مرة أخرى.' : 'اعرف ما يملأ القرص'),
+      h('p', {}, 'أقيس كل المجلدات وأرتبها من الأكبر، وأعرض أكبر 100 ملف. القياس لا يغيّر شيئًا.'),
+      h('div', { class: 'row' }, drives.map((d, i) => h('button', { class: i ? 'outline' : 'main', onclick: () => measure(d) }, d === '/' ? 'النظام' : `القرص ${d[0]}`)),
+        h('button', { class: 'outline', onclick: async () => { const p = await api.pickFolder(); if (p) measure(p); } }, 'اختر مجلدًا'))));
+    return;
+  }
+  const { sum, list, dir, root, tab } = usage;
+  const items = tab === 'folders' ? list.items : sum.big;
+  const top = Math.max(1, items[0]?.size || 1);
+  const crumbs = [];
+  for (let d = dir; ; d = parent(d)) { crumbs.unshift(d); if (d === root || parent(d) === d) break; }
+  const tabBtn = (id, label) => h('button', { class: 'chip', 'aria-pressed': String(tab === id), onclick: () => { usage.tab = id; v.scrollTop = 0; drawUsage(); } }, label);
+  v.replaceChildren(h('div', { class: 'dupes' },
+    h('div', { class: 'top' }, tabBtn('folders', 'المجلدات'), tabBtn('files', 'أكبر الملفات'),
+      h('span', { style: 'flex:1' }, `${bytes(sum.total)} في ${count(sum.files, FILES)}`), h('button', { onclick: () => { usage.state = 'idle'; draw(); } }, 'قياس جديد')),
+    sum.unreadable > 0 && h('div', { class: 'top' }, `لم يسمح ويندوز بقراءة ${count(sum.unreadable, FOLDERS)}، فأحجامها غير محسوبة.`),
+    tab === 'folders' && h('div', { class: 'top' }, crumbs.flatMap((d, i) => [i ? '‹' : null, h('button', { disabled: d === dir, onclick: () => openUsage(d) }, h('bdi', {}, base(d)))])),
+    items.length ? items.map((e) => h('div', { class: 'use' },
+      h(e.folder ? 'button' : 'div', { class: 'what', title: e.p, onclick: e.folder ? () => openUsage(e.p) : null },
+        h('span', { class: 'name' }, h('bdi', {}, e.name), tab === 'files' && h('small', {}, h('bdi', {}, parent(e.p)))),
+        h('span', { class: 'bar' }, h('i', { style: `width:${Math.max(0.5, (e.size / top) * 100)}%;background:var(--${e.folder ? 'folder' : 'other'})` })),
+        h('span', { class: 'size' }, bytes(e.size))),
+      h('button', { onclick: () => api.reveal(e.p) }, 'إظهار'),
+      e.system ? h('small', { class: 'sys', title: 'يخص ويندوز أو البرامج. حذفه يدويًا قد يعطّلها.' }, 'للنظام') : h('button', { class: 'danger', onclick: () => trashUsage(e) }, 'حذف')))
+      : h('p', { class: 'top' }, 'هذا المجلد فارغ.')));
+}
+async function trashUsage(e) {
+  if (!await trashEntries([{ ...e, cat: e.folder ? 'folder' : 'other' }])) return;
+  usage.sum = (await api.usageRemoved(`r${++ids}`, e.p, e.size)).data || usage.sum;
+  await openUsage(usage.dir);
+}
+
+/* ---------- searching inside files ---------- */
+async function searchInside() {
+  const q = $('search').value.trim();
+  if (!q) return;
+  const dir = view.kind === 'dir' ? view.dir : null, id = `s${++ids}`;
+  if (finding.state === 'busy') api.cancel(finding.id);
+  Object.assign(finding, { state: 'busy', id, hits: [], q, dir, sum: null });
+  go({ kind: 'find', q, dir });
+  const r = await api.search(id, dir && [dir], q);
+  if (finding.id !== id) return;
+  finding.state = 'done';
+  finding.sum = r.data;
+  if (view.kind === 'find') draw();
+}
+api.onHit((id, e) => {
+  if (id !== finding.id) return;
+  finding.hits.push(e);
+  const list = document.getElementById('hits');
+  if (list && finding.hits.length <= 500) list.append(hitEl(e));
+});
+const hitEl = (e) => h('div', { class: 'hit', style: `--c:var(--${e.cat})` },
+  h('button', { class: 'what', onclick: () => (previewKind(e) ? openViewer(finding.hits, e) : openOutside(e)) },
+    h('b', {}, h('bdi', {}, e.name)), h('small', {}, h('bdi', {}, parent(e.p))),
+    h('span', { dir: 'auto' }, '…', e.hit.before, h('mark', {}, e.hit.hit), e.hit.after, '…')),
+  h('button', { onclick: () => openOutside(e) }, 'فتح'), h('button', { onclick: () => go({ kind: 'dir', dir: parent(e.p) }) }, 'مجلده'));
+function drawFind() {
+  const v = $('view'), F = finding, at = v.scrollTop;
+  const where = F.dir ? `في «${base(F.dir)}»` : 'في البيت';
+  v.replaceChildren(h('div', { class: 'dupes' },
+    F.state === 'busy' ? busyNote(`أبحث ${where}…`, F.id)
+      : h('div', { class: 'top' }, F.sum?.stopped ? 'توقف البحث قبل أن يكتمل.' : F.hits.length ? `الملفات التي وجدتها ${where}: ${num(F.hits.length)}` : '',
+        F.hits.length > 500 && ' تظهر أول 500.', F.sum?.unread > 0 && ` تعذّرت قراءة ${count(F.sum.unread, FILES)} (تالفة أو محمية بكلمة مرور).`),
+    F.state === 'done' && !F.hits.length && h('div', { class: 'note' }, h('h3', {}, `لم أجد «${F.q}» ${where}`),
+      h('p', {}, 'أبحث في وورد وإكسل وباوربوينت وPDF والنصوص. لا أقرأ الصور ولا PDF الممسوح ضوئيًا ولا الصيغ القديمة doc وxls وppt.')),
+    h('div', { id: 'hits' }, F.hits.slice(0, 500).map(hitEl))));
+  v.scrollTop = at;
+}
+
+/* ---------- tidying the downloads folder ---------- */
+async function tidyDialog() {
+  const p = await api.tidyPlan();
+  const by = new Map();
+  for (const m of p.moves) by.set(m.folder, (by.get(m.folder) || 0) + 1);
+  const auto = h('input', { type: 'checkbox', checked: p.auto, onchange: () => { api.tidyAuto(auto.checked); toast(auto.checked ? 'سأرتب كل ملف جديد بعد أن يكتمل تنزيله' : 'توقف الترتيب التلقائي'); } });
+  const act = async (fn, text) => { d.close(); const r = await fn(); toast(text(r)); reload(); };
+  const d = openDialog(false, h('h2', {}, 'ترتيب التنزيلات'),
+    h('p', {}, p.moves.length ? `عدد الملفات خارج المجلدات في التنزيلات: ${num(p.moves.length)}. ينتقل كل نوع إلى مجلده:` : 'لا توجد ملفات تحتاج إلى ترتيب في مجلد التنزيلات.'),
+    h('ul', {}, [...by].map(([f, n]) => h('li', {}, `${f}: ${num(n)}`))),
+    p.moves.length > 0 && h('p', {}, 'هذا ينقل الملفات فعلًا داخل مجلد التنزيلات، ولا يحذف شيئًا. يمكنك التراجع عنه.'),
+    h('label', { class: 'auto' }, auto, h('span', {}, 'رتّب كل ملف جديد تلقائيًا', h('small', {}, 'يبقى البرنامج يعمل بجانب الساعة بعد إغلاق نافذته، ويبدأ مع ويندوز. لا يمسّ الملفات الموجودة الآن.'))),
+    h('div', { class: 'row' },
+      p.moves.length > 0 && h('button', { class: 'main', onclick: () => act(api.tidy, (r) => (r.failed.length ? `رُتّبت ${num(r.done.length)}، وبقيت ${num(r.failed.length)} لأنها مفتوحة.` : `انتهى ترتيب ${count(r.done.length, FILES)}`)) }, 'رتّب الآن'),
+      p.canUndo && h('button', { class: 'outline', onclick: () => act(api.tidyUndo, (r) => (r.failed.length ? `تعذّر إرجاع ${count(r.failed.length, FILES)}.` : 'عادت الملفات إلى أماكنها')) }, 'تراجع عن آخر ترتيب'),
+      h('button', { onclick: () => d.close() }, 'إغلاق')));
+}
+api.onTidied((n) => { toast(`انتهى ترتيب ${count(n, FILES)} في التنزيلات`); if (view.kind !== 'dir') readHome(); });
 
 /* ---------- events ---------- */
 $('back').append(svg('right')); $('forward').append(svg('left')); $('reload').append(svg('reload'));
 $('back').onclick = () => step(past, future);
 $('forward').onclick = () => step(future, past);
-const reload = () => { if (view.kind === 'dir') show({ ...view, scroll: $('view').scrollTop }); else if (view.kind !== 'dupes') readHome(); };
+const reload = () => { if (view.kind === 'dir') show({ ...view, scroll: $('view').scrollTop }); else if (!(view.kind in PAGES)) readHome(); };
 $('reload').onclick = reload;
+$('deep').onclick = searchInside;
+$('search').onkeydown = (ev) => { if (ev.key === 'Enter') searchInside(); };
 $('search').oninput = () => { $('view').scrollTop = 0; draw(); };
 $('sort').onchange = draw;
 $('view').addEventListener('scroll', () => { if (rows.length) paint(); }, { passive: true });
 let resizing;
-addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (view.kind !== 'dupes') draw(); }, 80); });
+addEventListener('resize', () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!(view.kind in PAGES)) draw(); }, 80); });
 const indexOf = (ev) => { const el = ev.target.closest?.('.item'); return el ? +el.dataset.i : -1; };
 $('view').addEventListener('click', (ev) => {
   const i = indexOf(ev);
@@ -630,7 +908,8 @@ addEventListener('keydown', (ev) => {
     return;
   }
   if (photo) {
-    if (ev.key === 'Escape') closeViewer();
+    if (ev.key === 'Escape' || (ev.key === ' ' && !/VIDEO|AUDIO|BUTTON/.test(ev.target.tagName))) { ev.preventDefault(); closeViewer(); return; }
+    if (/VIDEO|AUDIO/.test(ev.target.tagName)) return; // its own keys
     if (ev.key === 'ArrowLeft') turn(1);
     if (ev.key === 'ArrowRight') turn(-1);
     if (ev.key === '+' || ev.key === '=') zoomTo(photo.zoom * 1.3);
@@ -642,12 +921,13 @@ addEventListener('keydown', (ev) => {
   if (ev.ctrlKey && ev.code === 'KeyF') { ev.preventDefault(); $('search').focus(); return; }
   if (ev.altKey && ev.key === 'ArrowLeft') { step(past, future); return; }
   if (ev.altKey && ev.key === 'ArrowRight') { step(future, past); return; }
-  if (/INPUT|SELECT/.test(ev.target.tagName) || view.kind === 'dupes') return;
+  if (/INPUT|SELECT/.test(ev.target.tagName) || view.kind in PAGES) return;
   if (ev.key === 'Backspace' && view.kind === 'dir') { go({ kind: 'dir', dir: parent(view.dir) }); return; }
   if (ev.ctrlKey && ev.code === 'KeyA') { ev.preventDefault(); selected = new Set(shown.map((e) => e.p)); markSelection(); return; }
   if (ev.target.closest('button') || !shown.length) return;
   const to = { ArrowLeft: 1, ArrowRight: -1, ArrowDown: columns, ArrowUp: -columns }[ev.key];
   if (to) { ev.preventDefault(); pick(Math.max(0, Math.min(shown.length - 1, anchor + to))); }
+  if (ev.key === ' ' && shown[anchor]) { ev.preventDefault(); if (previewKind(shown[anchor])) preview(shown[anchor]); return; }
   if (ev.key === 'Enter' && shown[anchor]) openEntry(shown[anchor]);
   if (ev.key === 'Delete') trashEntries(chosen());
   if (ev.key === 'Escape') { selected.clear(); markSelection(); }

@@ -21,8 +21,15 @@ put('الصور/تالفة.heic', 'not a picture');
 const copy = put('التنزيلات/IMG_2041 (1).HEIC', heic);
 for (const n of ['تقرير المشروع.docx', 'ملاحظات.txt', 'سيرة ذاتية.docx', 'عقد إيجار.pdf', 'فاتورة يناير.pdf', 'ميزانية.xlsx', 'عرض.pptx', 'مخطط.dwg']) put(`المستندات/${n}`, n);
 for (const n of ['ملفات كلود', 'شات جي بي تي', 'الديسكورد', 'مشاريع Revit', 'AutoCAD 2024', 'فوتوشوب', 'صور العائلة', 'الفواتير', 'جامعة', 'أشياء']) put(`${n}/ملف.txt`, n);
+put('أعمال/2024/يناير/موقع/عمق.heic', heic.subarray(0)); // three folders down; the same photo again
+put('أعمال/2024/مرسلة.jpg', fs.readFileSync(path.join(__dirname, 'fixtures/same.jpg')));
+put('أعمال/كميات.pdf', fs.readFileSync(path.join(__dirname, 'fixtures/example.pdf')));
+put('أعمال/مذكرة.txt', 'اجتماع بخصوص الأساسات يوم الأحد');
+const downloads = path.join(root, 'downloads');
+fs.mkdirSync(downloads);
+fs.writeFileSync(path.join(downloads, 'كشف.pdf'), 'x');
 fs.mkdirSync(data);
-fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ home: [files] }));
+fs.writeFileSync(path.join(data, 'settings.json'), JSON.stringify({ home: [files], tidy: { dir: downloads } }));
 
 const env = { ...process.env, RUFUF_DATA: data, XDG_DATA_HOME: path.join(root, 'xdg') };
 const exe = process.env.RUFUF_EXE;
@@ -45,7 +52,7 @@ let current; // for the report when a step fails
   await page.waitForFunction(() => document.querySelectorAll('.shelf-head').length >= 4);
   const heads = await page.locator('.shelf-head h3').allTextContents();
   assert.deepEqual(heads.slice(0, 4), ['المجلدات', 'الصور', 'وورد ونصوص', 'PDF']);
-  await page.waitForFunction(() => /صور4وورد ونصوص13PDF2/.test(document.querySelector('#nav').textContent));
+  await page.waitForFunction(() => /صور6وورد ونصوص14PDF3/.test(document.querySelector('#nav').textContent));
   step('home groups by type, with every file counted');
 
   // HEIC thumbnail, then the picture itself.
@@ -99,15 +106,107 @@ let current; // for the report when a step fails
   await page.getByRole('button', { name: 'ابحث في البيت كله' }).click();
   await page.locator('.group').first().waitFor({ timeout: 15000 });
   assert.equal(await page.locator('.group').count(), 1);
+  assert.equal(await page.locator('.copy').count(), 3);
   await shot('duplicates');
   await page.locator('.copy input').first().click(); // the only copy left: refused
-  assert.equal(await page.locator('.copy.going').count(), 1);
-  await page.getByRole('button', { name: /^نقل نسخة/ }).click();
+  assert.equal(await page.locator('.copy.going').count(), 2);
+  await page.getByRole('button', { name: /^نقل نسختين/ }).click();
   await shot('confirm');
   await page.locator('dialog').getByRole('button', { name: 'نقل إلى السلة' }).click();
   await page.getByText('لا توجد ملفات مكررة').waitFor({ timeout: 15000 });
   assert.ok(fs.existsSync(photo) && !fs.existsSync(copy));
   step('duplicate went to the bin');
+
+  const nav = (name) => page.locator('#nav').getByRole('button', { name: new RegExp(`^${name}\\d*$`) }).click();
+
+  // A folder shows everything inside it, however deep, by type.
+  put('أعمال/2024/يناير/موقع/عمق.heic', heic);
+  await nav('ملفاتي');
+  await item('أعمال').dblclick();
+  await item('عمق.heic').waitFor();
+  assert.deepEqual(await page.locator('.shelf-head h3').allTextContents(), ['المجلدات', 'الصور', 'وورد ونصوص', 'PDF']);
+  await shot('inside');
+  step('a folder shows what its inner folders hold');
+
+  // Previews without opening another program.
+  await item('كميات.pdf').click();
+  await page.keyboard.press('Space');
+  await page.waitForFunction(() => {
+    const c = document.querySelector('.pages canvas');
+    return c?.width > 300 && c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 0 && v < 90);
+  });
+  await shot('pdf');
+  await page.keyboard.press('Escape');
+  await item('مذكرة.txt').click();
+  await page.keyboard.press('Space');
+  await page.locator('.reader', { hasText: 'الأساسات' }).waitFor();
+  await page.keyboard.press('Escape');
+  step('PDF and text previews');
+
+  // Words inside files, in any spelling; and in a PDF.
+  for (const [word, name] of [['الاساسات', 'مذكرة.txt'], ['concrete', 'كميات.pdf']]) {
+    await nav('البيت');
+    await page.locator('#search').fill(word);
+    await page.keyboard.press('Enter');
+    await page.locator('.hit', { hasText: name }).waitFor();
+    await page.getByText('الملفات التي وجدتها في البيت: 1').waitFor();
+  }
+  await shot('search');
+  step('search inside files');
+
+  // HEIC and a smaller JPG of the same photo.
+  await nav('الصور المتشابهة');
+  await page.getByRole('button', { name: 'ابحث في البيت كله' }).click();
+  await page.locator('.photos').first().waitFor({ timeout: 60000 });
+  assert.equal(await page.locator('.photos').count(), 1);
+  assert.equal(await page.locator('.photo.going').count(), 0);
+  await page.getByRole('button', { name: 'أبقِ الأفضل في كل مجموعة' }).click();
+  assert.match(await page.locator('.photo.going').allTextContents().then((t) => t.join()), /مرسلة\.jpg/);
+  assert.doesNotMatch(await page.locator('.photo:not(.going)').textContent(), /jpg/);
+  await shot('similar');
+  step('similar pictures');
+
+  // HEIC to JPG.
+  await nav('ملفاتي');
+  await item('IMG_2041.HEIC').click();
+  await page.getByRole('button', { name: 'تحويل إلى JPG' }).click();
+  await page.getByText('حُفظت: IMG_2041.jpg').waitFor();
+  const jpg = photo.replace('.HEIC', '.jpg');
+  assert.ok(fs.statSync(jpg).size > 50000 && Math.abs(fs.statSync(jpg).mtimeMs - fs.statSync(photo).mtimeMs) < 2000);
+  step('HEIC to JPG');
+
+  // What fills the disk.
+  await nav('ما يملأ القرص');
+  await app.evaluate(({ dialog }, dir) => { dialog.showOpenDialog = async () => ({ filePaths: [dir] }); }, files);
+  await page.getByRole('button', { name: 'اختر مجلدًا' }).click();
+  await page.locator('.use').first().waitFor();
+  await shot('usage');
+  await page.locator('.use .what', { hasText: 'أعمال' }).click();
+  await page.locator('.use', { hasText: '2024' }).waitFor();
+  await page.getByRole('button', { name: 'أكبر الملفات' }).click();
+  assert.match(await page.locator('.use').first().textContent(), /IMG_2041|عمق/);
+  step('disk usage');
+
+  // Downloads: by hand, back again, then by itself.
+  await nav('ترتيب التنزيلات…');
+  await shot('tidy');
+  await page.getByRole('button', { name: 'رتّب الآن' }).click();
+  await page.getByText('انتهى ترتيب ملف واحد').waitFor();
+  assert.ok(fs.existsSync(path.join(downloads, 'PDF', 'كشف.pdf')));
+  await nav('ترتيب التنزيلات…');
+  await page.getByRole('button', { name: 'تراجع عن آخر ترتيب' }).click();
+  await page.getByText('عادت الملفات إلى أماكنها').waitFor();
+  assert.ok(fs.existsSync(path.join(downloads, 'كشف.pdf')));
+  await nav('ترتيب التنزيلات…');
+  await page.locator('.auto input').check();
+  await page.locator('dialog').getByRole('button', { name: 'إغلاق' }).click();
+  fs.writeFileSync(path.join(downloads, 'جديد.png'), png);
+  await page.getByText('انتهى ترتيب ملف واحد في التنزيلات').waitFor({ timeout: 40000 });
+  assert.ok(fs.existsSync(path.join(downloads, 'صور', 'جديد.png')) && fs.existsSync(path.join(downloads, 'كشف.pdf')));
+  await nav('ترتيب التنزيلات…');
+  await page.locator('.auto input').uncheck();
+  await page.locator('dialog').getByRole('button', { name: 'إغلاق' }).click();
+  step('downloads tidied, undone, and tidied automatically');
 
   // Opening a photo from Windows while the program is running.
   const [cmd, args] = command(photo);
