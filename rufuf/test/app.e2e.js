@@ -40,12 +40,15 @@ let current; // for the report when a step fails
 (async () => {
   let app = await launch();
   let page = current = await app.firstWindow();
+  // The size of a small laptop screen, so what is below the fold is the same everywhere.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1000, 700));
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => { if (m.type() === 'error') console.log('console:', m.text()); });
   page.setDefaultTimeout(20000);
   const shot = async (n) => { if (process.env.SHOTS) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(process.env.SHOTS, `${n}.png`) }); } };
   const item = (name) => page.locator('.item', { hasText: name }).first();
+  const nav = (name) => page.locator('#nav').getByRole('button', { name: new RegExp(`^${name}[\\s\\d]*$`) }).click();
   const step = (t) => console.log('ok', t);
 
   // The home shelves, each type by itself.
@@ -55,11 +58,12 @@ let current; // for the report when a step fails
   await page.waitForFunction(() => /صور6وورد ونصوص14PDF3/.test(document.querySelector('#nav').textContent));
   step('home groups by type, with every file counted');
 
+  await shot('home');
   // HEIC thumbnail, then the picture itself.
+  await nav('الصور');
   const thumb = item('IMG_2041.HEIC').locator('img');
   await thumb.waitFor();
   await page.waitForFunction(() => [...document.querySelectorAll('.item')].some((i) => i.textContent.includes('IMG_2041') && i.querySelector('img')?.naturalWidth > 0), null, { timeout: 15000 });
-  await shot('home');
   await item('IMG_2041.HEIC').dblclick();
   await page.waitForFunction(() => document.querySelector('#viewer .stage img')?.naturalWidth > 1000, null, { timeout: 15000 });
   step('HEIC opens');
@@ -117,8 +121,6 @@ let current; // for the report when a step fails
   assert.ok(fs.existsSync(photo) && !fs.existsSync(copy));
   step('duplicate went to the bin');
 
-  const nav = (name) => page.locator('#nav').getByRole('button', { name: new RegExp(`^${name}\\d*$`) }).click();
-
   // A folder shows everything inside it, however deep, by type.
   put('أعمال/2024/يناير/موقع/عمق.heic', heic);
   await nav('ملفاتي');
@@ -167,7 +169,7 @@ let current; // for the report when a step fails
   step('similar pictures');
 
   // HEIC to JPG.
-  await nav('ملفاتي');
+  await nav('الصور');
   await item('IMG_2041.HEIC').click();
   await page.getByRole('button', { name: 'تحويل إلى JPG' }).click();
   await page.getByText('حُفظت: IMG_2041.jpg').waitFor();
