@@ -1,0 +1,69 @@
+{
+  "name": "rufuf",
+  "productName": "رفوف",
+  "version": "1.0.0",
+  "private": true,
+  "description": "متصفح ملفات لويندوز: كل نوع على رف، ويفتح HEIC، ويجد المكرر",
+  "author": "GeniusWay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "test:app": "node test/app.e2e.js",
+    "dist": "electron-builder --win --x64 --publish never",
+    "icons": "node tools/build-icons.mjs"
+  },
+  "dependencies": {
+    "heic-decode": "^2.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "lucide-static": "^1.97.0",
+    "playwright-core": "^1.66.1",
+    "si-old": "npm:simple-icons@^11.0.0",
+    "simple-icons": "^16.42.0"
+  },
+  "build": {
+    "appId": "com.geniusway.rufuf",
+    "productName": "Rufuf",
+    "copyright": "GeniusWay",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "ui/**",
+      "package.json",
+      "!node_modules/libheif-js/libheif-wasm/*.mjs"
+    ],
+    "electronLanguages": [
+      "ar",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "shortcutName": "رفوف",
+      "artifactName": "Rufuf-Setup-${version}.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "heic",
+          "heif",
+          "hif"
+        ],
+        "name": "Rufuf.Heic",
+        "description": "HEIC photo",
+        "icon": "build/icon.ico"
+      }
+    ]
+  }
+}

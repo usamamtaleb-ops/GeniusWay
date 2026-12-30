@@ -1,0 +1,54 @@
+name: Rufuf (Windows)
+
+# Builds the installer of the Windows file browser, installs it, and tests the
+# installed program. The installer is under Artifacts on the run's page.
+on:
+  push:
+    paths: ['rufuf/**', '.github/workflows/rufuf-windows.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: rufuf
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: rufuf/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Install silently and check that HEIC photos open with it
+        run: |
+          $setup = (Get-Item dist/Rufuf-Setup-*.exe).FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\rufuf\Rufuf.exe"
+          if (!(Test-Path $exe)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Depth 1; throw 'not installed' }
+          $command = (Get-ItemProperty 'HKCU:\Software\Classes\Rufuf.Heic\shell\open\command').'(default)'
+          $command
+          if ($command -notlike '*Rufuf.exe*%1*') { throw 'HEIC is not associated' }
+          "RUFUF_EXE=$exe" >> $env:GITHUB_ENV
+      - name: Test the installed program
+        run: |
+          New-Item -ItemType Directory -Force shots | Out-Null
+          $env:SHOTS = "$PWD\shots"
+          npm run test:app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rufuf-screenshots
+          path: rufuf/shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rufuf-setup
+          path: rufuf/dist/Rufuf-Setup-*.exe
